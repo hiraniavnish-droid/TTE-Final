@@ -1,3 +1,4 @@
+import { TicketsTimedRouting } from '../components/TicketsTimedRouting';
 import TeamRannWebhookSettings from '../components/TeamRannWebhookSettings';
 import SonaliWebhookSettings from '../components/SonaliWebhookSettings';
 import GoogleContactsSettings from '../components/GoogleContactsSettings';
@@ -361,6 +362,7 @@ export const TeamSettings = () => {
         </div>
 
         <LeadRoutingCard agents={users.filter(u => u.role === 'agent')} />
+        <TicketsTimedRouting agents={users.filter(u => u.role === 'agent')} />
         <GoogleContactsSettings />
         {user?.role === 'admin' && <MaxAutomationSettings />}
         {user?.role === 'admin' && <SonaliWebhookSettings />}
