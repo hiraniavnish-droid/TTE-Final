@@ -84,8 +84,9 @@ const LeadRoutingCard: React.FC<{ agents: UserType[] }> = ({ agents }) => {
   const [rotation, setRotation] = useState<RoundRobinSettings>({ enabled: false, employeeIds: [] });
   const [rotationDraft, setRotationDraft] = useState<RoundRobinSettings | null>(null);
   const editedRotation = rotationDraft ?? rotation;
+  const rotationOptions = [...agents, { id: "__unassigned__", name: "Unassigned" }];
   const selectedAgents = editedRotation.employeeIds.flatMap(id => {
-    const agent = agents.find(employee => employee.id === id);
+    const agent = rotationOptions.find(employee => employee.id === id);
     return agent ? [agent] : [];
   });
 
@@ -231,8 +232,8 @@ const LeadRoutingCard: React.FC<{ agents: UserType[] }> = ({ agents }) => {
                   </label>
                   {editedRotation.enabled && (
                     <fieldset className="space-y-1">
-                      <legend className="text-xs font-semibold mb-1">Include employees</legend>
-                      {agents.map(agent => (
+                      <legend className="text-xs font-semibold mb-1">Include in rotation</legend>
+                      {rotationOptions.map(agent => (
                         <label key={agent.id} className="flex items-center gap-2 py-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
