@@ -16,7 +16,10 @@ export function TicketsTimedRouting({ agents }: { agents: User[] }) {
   const [draft, setDraft] = useState<Settings | null>(null);
   const [status, setStatus] = useState('');
   const [saving, setSaving] = useState(false);
-  const roster = staffOrder.flatMap(name => agents.filter(agent => agent.name.trim().toLowerCase() === name.toLowerCase()));
+  const roster = [
+    ...staffOrder.flatMap(name => agents.filter(agent => agent.name.trim().toLowerCase() === name.toLowerCase())),
+    { id: '__unassigned__', name: 'Unassigned (shared WhatsApp)' },
+  ];
 
   useEffect(() => {
     let active = true;
@@ -74,7 +77,7 @@ export function TicketsTimedRouting({ agents }: { agents: User[] }) {
               </select>
             </label>
             <fieldset>
-              <legend className="font-semibold text-sm">Include employees</legend>
+              <legend className="font-semibold text-sm">Include in rotation</legend>
               {roster.map(agent => (
                 <label key={agent.id} className="flex items-center gap-2 min-h-[44px]">
                   <input type="checkbox" checked={draft.tickets_timed_employee_ids.includes(agent.id)}
