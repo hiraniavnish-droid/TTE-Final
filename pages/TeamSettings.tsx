@@ -41,7 +41,6 @@ interface LeadRoutingConfig {
 const WEBSITE_ROUTES: Array<Pick<LeadRoutingRule, 'source_key' | 'source_label'> & { subtitle: string }> = [
   { source_key: 'soubooking', source_label: 'SOU Booking website', subtitle: 'Leads submitted on soubooking.in' },
   { source_key: 'rannutsav_website', source_label: 'Rann Utsav website', subtitle: 'Leads submitted on rannutsav.in' },
-  { source_key: 'rannutsav_tickets', source_label: 'Rann Utsav Tickets · default assignment', subtitle: 'For enquiry forms and WhatsApp submissions outside timed routing' },
 ];
 
 const toConfig = (settings: StoredAutoAssignSettings): LeadRoutingConfig => {
@@ -171,7 +170,6 @@ const LeadRoutingCard: React.FC<{ agents: UserType[] }> = ({ agents }) => {
       <fieldset disabled={saving} aria-busy={saving} className="grid gap-3 lg:grid-cols-2 disabled:opacity-60">
         {WEBSITE_ROUTES.map(route => {
           const rule = config.routes[route.source_key];
-          const isTickets = route.source_key === 'rannutsav_tickets';
           const supportsRotation = route.source_key === 'rannutsav_website';
           const rotates = supportsRotation && rotation.enabled;
           const updateRule = (patch: Partial<typeof rule>) => save({
@@ -211,11 +209,9 @@ const LeadRoutingCard: React.FC<{ agents: UserType[] }> = ({ agents }) => {
                 </select>
               </div>
               <p className={cn('text-[11px] opacity-55', getTextColor())}>
-                {isTickets
-                  ? (rule.enabled ? `Default owner: ${rule.assignTo || 'Unassigned'}.` : 'Default assignment paused.')
-                  : rule.enabled
-                    ? (rotates ? 'Round robin is active for new leads.' : rule.assignTo ? `New leads go directly to ${rule.assignTo}.` : 'New leads will remain unassigned.')
-                    : 'Paused — new leads from this website remain unassigned.'}
+                {rule.enabled
+                  ? (rotates ? 'Round robin is active for new leads.' : rule.assignTo ? `New leads go directly to ${rule.assignTo}.` : 'New leads will remain unassigned.')
+                  : 'Paused — new leads from this website remain unassigned.'}
               </p>
               {supportsRotation && (
                 <div className="border-t border-slate-500/20 pt-3 space-y-3">
