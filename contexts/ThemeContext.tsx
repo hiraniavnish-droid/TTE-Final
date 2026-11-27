@@ -3,9 +3,12 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { ThemeMode } from '../types';
 import { localStore } from '../lib/browserStorage';
 
+type ThemePreference = 'light' | 'dark' | 'system';
+
 interface ThemeContextType {
   theme: ThemeMode;
-  setTheme: (theme: ThemeMode) => void;
+  preference: ThemePreference;
+  setTheme: (theme: ThemePreference) => void;
   getGlassClass: (opacity?: string) => string;
   getTextColor: () => string;
   getSecondaryTextColor: () => string;
@@ -17,14 +20,24 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<ThemeMode>(() => {
+  const [preference, setTheme] = useState<ThemePreference>(() => {
     const stored = localStore.getItem('tte:theme');
-    return stored === 'dark' || stored === 'ocean' ? stored : 'light';
+    if (stored === 'dark' || stored === 'ocean') return 'dark';
+    return stored === 'light' ? 'light' : 'system';
   });
+  const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
   useEffect(() => {
+    const query = window.matchMedia('(prefers-color-scheme: dark)');
+    const sync = () => setSystemDark(query.matches);
+    query.addEventListener('change', sync);
+    sync();
+    return () => query.removeEventListener('change', sync);
+  }, []);
+  const theme = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
+  React.useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
-    localStore.setItem('tte:theme', theme);
-  }, [theme]);
+    localStore.setItem('tte:theme', preference);
+  }, [theme, preference]);
 
   const getGlassClass = () => 'bg-[var(--crm-surface)] border border-[var(--crm-border)] rounded-2xl shadow-sm';
   const getTextColor = () => 'text-[color:var(--crm-text)] tracking-tight';
@@ -36,6 +49,7 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   return (
     <ThemeContext.Provider value={{
       theme,
+      preference,
       setTheme,
       getGlassClass,
       getTextColor,

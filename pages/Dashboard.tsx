@@ -60,7 +60,6 @@ import {
 import { useTheme } from '../contexts/ThemeContext';
 import { motion } from 'framer-motion';
 import '../components/dashboard/travel-desk.css';
-import { TravelObject } from '../components/ui/TravelObject';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Lead, ActivityLog } from '../types';
 import { getAgentColor } from '../lib/agentColor';
@@ -228,7 +227,7 @@ const ActivityMonitor = ({ logs }: { logs: ActivityLog[] }) => {
             <div className="overflow-x-auto">
                 <table className={cn("w-full text-left text-sm", getTextColor())}>
                     <thead>
-                        <tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'opacity-50' : 'opacity-75')}>
+                        <tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'text-[color:var(--crm-muted)]' : 'opacity-75')}>
                             <th className="pb-3 pl-2">Agent</th>
                             <th className="pb-3 text-center">Created</th>
                             <th className="pb-3 text-center">Proposal moves</th>
@@ -440,7 +439,7 @@ const AdminLeaderboard = ({ leads }: { leads: Lead[] }) => {
                                     <td className="py-3.5 pl-3 font-semibold">
                                         <div className="flex items-center gap-2.5">
                                             <div className="relative" style={{ width: 30, height: 30, flexShrink: 0 }}>
-                                                <UserAvatar name={agent.name} size={30} animate={false} />
+                                                <UserAvatar name={agent.name} size={30} />
                                             </div>
                                             <span>{agent.name}</span>
                                             {rankIcon}
@@ -521,16 +520,16 @@ const AdminLeaderboard = ({ leads }: { leads: Lead[] }) => {
 
 // --- Standard Agent Dashboard Components ---
 
-const KPICard = ({ collectedLabel = 'Collected', pendingLabel = 'Pending', title, value, rawValue, formatFn, subtext, breakdown, icon: Icon, objectKind, colorClass, onClick, delta, deltaLabel, emptyHint, extraFaded, collected, pending, loading, unavailable }: any) => {
+const KPICard = ({ collectedLabel = 'Collected', pendingLabel = 'Pending', title, value, rawValue, formatFn, subtext, breakdown, icon: Icon, colorClass, onClick, delta, deltaLabel, emptyHint, extraFaded, collected, pending, loading, unavailable }: any) => {
 
     const empty = typeof rawValue === 'number' && rawValue === 0;
     const displayValue = empty && value === 'TBD' ? '₹0' : typeof rawValue === 'number' && formatFn ? <AnimatedNumber value={rawValue} format={formatFn}/> : value;
     return <div className="crm-kpi" role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick}
       onKeyDown={event => { if (onClick && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onClick(); } }}>
-      <div className="crm-kpi-title"><span>{title}</span>{objectKind ? <span className="report-object-bezel" aria-hidden="true"><TravelObject kind={objectKind} size={44}/></span> : <Icon size={17} aria-hidden="true"/>}</div>
+      <div className="crm-kpi-title"><span>{title}</span><Icon size={17} aria-hidden="true"/></div>
       {unavailable ? <p className="crm-kpi-caption" role="status">Payment totals unavailable</p> : loading ? <div className="h-8 w-24 bg-slate-100 rounded animate-pulse mt-3" role="status" aria-label={`Loading ${title}`}/> : <>
         <h3 className="crm-kpi-value">{displayValue}</h3>
-        {delta && <p className="crm-kpi-caption"><span className={delta.isUp === true ? 'text-emerald-600' : delta.isUp === false ? 'text-rose-600' : ''}>{delta.text}</span>{deltaLabel && ` vs ${deltaLabel}`}</p>}
+        {delta && <p className="crm-kpi-caption"><span className={delta.isUp === true ? 'crm-text-success' : delta.isUp === false ? 'text-rose-600' : ''}>{delta.text}</span>{deltaLabel && ` vs ${deltaLabel}`}</p>}
         {subtext && <p className="crm-kpi-caption">{subtext}</p>}
         {breakdown && !empty && <div className="crm-kpi-breakdown">{breakdown}</div>}
         {empty && emptyHint && <p className="crm-kpi-caption">{emptyHint}</p>}
@@ -936,7 +935,6 @@ export const Dashboard = () => {
                 breakdown={revenueBreakdown}
                 collected={stats.revenueCollected}
                 pending={stats.revenuePending}
-                objectKind="coin"
                 icon={IndianRupee}
                 colorClass="bg-emerald-500"
                 delta={deltas?.revenue}
@@ -1070,7 +1068,7 @@ export const Dashboard = () => {
                 <div className="flex items-center gap-2 mb-6"><div className={cn("p-1.5 rounded bg-teal-500/10 text-teal-500")}><Package size={16} strokeWidth={2.5} /></div><h3 className={cn("font-bold tracking-tight", getTextColor())}>Product Matrix</h3></div>
                 <div className="overflow-x-auto">
                     <table className={cn("w-full text-left text-sm", getTextColor())}>
-                        <thead><tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'opacity-50' : 'opacity-75')}><th className="pb-3 font-bold pl-2">Service</th><th className="pb-3 font-bold text-center">Activity</th><th className="pb-3 font-bold text-center">Won</th><th className="pb-3 font-bold text-right pr-2">Value</th></tr></thead>
+                        <thead><tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'text-[color:var(--crm-muted)]' : 'opacity-75')}><th className="pb-3 font-bold pl-2">Service</th><th className="pb-3 font-bold text-center">Activity</th><th className="pb-3 font-bold text-center">Won</th><th className="pb-3 font-bold text-right pr-2">Value</th></tr></thead>
                         <tbody className="divide-y divide-gray-500/10">
                             {stats.productStats.map((prod, idx) => (
                                 <tr key={prod.name} className="group hover:bg-gray-500/5 transition-colors">
@@ -1089,7 +1087,7 @@ export const Dashboard = () => {
                 <div className="flex items-center gap-2 mb-6"><div className={cn("p-1.5 rounded bg-purple-500/10 text-purple-500")}><MapPin size={16} strokeWidth={2.5} /></div><h3 className={cn("font-bold tracking-tight", getTextColor())}>Destination Matrix</h3></div>
                 <div className="overflow-x-auto">
                     <table className={cn("w-full text-left text-sm", getTextColor())}>
-                        <thead><tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'opacity-50' : 'opacity-75')}><th className="pb-3 font-bold pl-2">Dest</th><th className="pb-3 font-bold text-center">Trend</th><th className="pb-3 font-bold text-center">Won</th><th className="pb-3 font-bold text-right pr-2">Value</th></tr></thead>
+                        <thead><tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'text-[color:var(--crm-muted)]' : 'opacity-75')}><th className="pb-3 font-bold pl-2">Dest</th><th className="pb-3 font-bold text-center">Trend</th><th className="pb-3 font-bold text-center">Won</th><th className="pb-3 font-bold text-right pr-2">Value</th></tr></thead>
                         <tbody className="divide-y divide-gray-500/10">
                             {stats.topDestinations.map((dest, idx) => (
                                 <tr key={dest.name} className="group hover:bg-gray-500/5 transition-colors">
@@ -1121,7 +1119,7 @@ export const Dashboard = () => {
           ] as const).filter(([k]) => (k !== 'pipeline' || pipelineSection) && (k !== 'sources' || hasSources)).map(([k, label]) => (
               <button key={k} aria-pressed={activeMobileTab === k} onClick={() => setMobileAnalyticsTab(k)} className={cn(
                   "flex-1 px-2 py-1.5 rounded-lg transition-all active:scale-[0.97]",
-                  activeMobileTab === k ? (theme === 'light' ? 'bg-slate-900 text-white' : 'bg-slate-600 text-white') : 'opacity-50'
+                  activeMobileTab === k ? (theme === 'light' ? 'bg-slate-900 text-white' : 'bg-slate-600 text-white') : 'text-[color:var(--crm-muted)]'
               )}>{label}</button>
           ))}
       </div>
@@ -1144,7 +1142,7 @@ export const Dashboard = () => {
                   return (
                       <div key={r.name} className={cn("p-3 rounded-lg border", theme === 'light' ? 'bg-slate-50 border-slate-200' : 'bg-slate-800/40 border-slate-700/40')}>
                           <div className="flex items-center gap-2 mb-2">
-                              <UserAvatar name={r.name} size={26} animate={false} />
+                              <UserAvatar name={r.name} size={26} />
                               <span className={cn("font-bold text-sm", getTextColor())}>{r.name}</span>
                               {idx === 0 && <Trophy size={13} strokeWidth={2.5} className="text-amber-500" />}
                           </div>
@@ -1372,7 +1370,7 @@ export const Dashboard = () => {
                     )}
                   />
                   {customOverride && (
-                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600 ml-1">
+                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-100 crm-text-success ml-1">
                       Active
                     </span>
                   )}

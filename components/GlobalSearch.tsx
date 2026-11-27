@@ -16,7 +16,7 @@ import {
   Plus,
   Sun,
   Moon,
-  Droplets,
+  Monitor,
   Building2,
   Map,
 } from "lucide-react";
@@ -145,7 +145,7 @@ export const GlobalSearch: React.FC = () => {
       },
       {
         id: "light",
-        label: "Switch to Light Theme",
+        label: "Switch to Day Mode",
         description: "Appearance",
         icon: Sun,
         action: () => {
@@ -155,7 +155,7 @@ export const GlobalSearch: React.FC = () => {
       },
       {
         id: "dark",
-        label: "Switch to Dark Theme",
+        label: "Switch to Night Mode",
         description: "Appearance",
         icon: Moon,
         action: () => {
@@ -164,12 +164,12 @@ export const GlobalSearch: React.FC = () => {
         },
       },
       {
-        id: "ocean",
-        label: "Switch to Ocean Theme",
+        id: "system",
+        label: "Follow System Appearance",
         description: "Appearance",
-        icon: Droplets,
+        icon: Monitor,
         action: () => {
-          setTheme("ocean");
+          setTheme("system");
           close();
         },
       },

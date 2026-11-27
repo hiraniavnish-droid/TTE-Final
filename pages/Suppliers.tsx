@@ -390,7 +390,7 @@ export const Suppliers = () => {
                 <div className="work-heading flex items-center justify-between gap-4">
                     <div className="flex items-baseline gap-2.5">
                         <h1 className={cn("text-2xl font-bold tracking-tight", getTextColor())}>Suppliers</h1>
-                        <span className={cn("text-sm font-medium", theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
+                        <span className={cn("text-sm font-medium", 'text-[color:var(--crm-muted)]')}>
                             {suppliers.length} {suppliers.length === 1 ? 'partner' : 'partners'}
                         </span>
                     </div>
@@ -442,7 +442,7 @@ export const Suppliers = () => {
                         <p className={cn("text-base font-semibold", getTextColor())}>
                             {searchQuery ? `No partners match "${searchQuery}"` : 'No suppliers yet'}
                         </p>
-                        <p className={cn("text-sm mt-1 mb-5", theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
+                        <p className={cn("text-sm mt-1 mb-5", 'text-[color:var(--crm-muted)]')}>
                             {searchQuery ? 'Try a different search term.' : 'Add your first DMC, hotelier, or service provider.'}
                         </p>
                         <button

@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>The Tourism Experts · CRM</title>
+    <script>
+      (() => {
+        let preference;
+        try { preference = localStorage.getItem('tte:theme'); } catch {}
+        const night = preference === 'dark' || preference === 'ocean' ||
+          (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = night ? 'dark' : 'light';
+      })();
+    </script>
     <script src="/app-recovery.js"></script>
     <link rel="preload" href="/studio-fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <style>@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:200 800;font-display:swap;src:url('/studio-fonts/plus-jakarta-sans-latin.woff2') format('woff2')}</style>
@@ -11,7 +20,7 @@
       /* ── Global Foundation ───────────────────────────────────────────────── */
       body {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        background-color: #f5f5ed;
+        background-color: var(--crm-bg, #f3f6fb);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         letter-spacing: -0.01em;
@@ -34,12 +43,12 @@
       .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       ::-webkit-scrollbar { width: 4px; height: 4px; }
       ::-webkit-scrollbar-track { background: transparent; }
-      ::-webkit-scrollbar-thumb { background: rgba(64,90,71,0.24); border-radius: 99px; }
-      ::-webkit-scrollbar-thumb:hover { background: rgba(64,90,71,0.48); }
-      * { scrollbar-width: thin; scrollbar-color: rgba(64,90,71,0.24) transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(70,101,147,0.24); border-radius: 99px; }
+      ::-webkit-scrollbar-thumb:hover { background: rgba(70,101,147,0.48); }
+      * { scrollbar-width: thin; scrollbar-color: rgba(70,101,147,0.24) transparent; }
 
       /* ── Selection & Focus ───────────────────────────────────────────────── */
-      ::selection { background: #9aba9950; color: inherit; }
+      ::selection { background: #76a9ee50; color: inherit; }
       :focus-visible { outline: 2px solid rgba(99,102,241,0.5); outline-offset: 3px; border-radius: 8px; }
 
       /* ── Cursor ──────────────────────────────────────────────────────────── */
@@ -47,7 +56,8 @@
 
       /* ── Typography ──────────────────────────────────────────────────────── */
       .tabular-nums, [class*="font-mono"] { font-variant-numeric: tabular-nums; }
-      html { overflow-y: scroll; }
+      html[data-theme="dark"] { color-scheme: dark; background-color: #0b1423; }
+      html[data-theme="dark"] body { background-color: var(--crm-bg, #0b1423); }
 
       /* ── Premium Ambient Shadow System ───────────────────────────────────── */
       .shadow-ambient-sm {

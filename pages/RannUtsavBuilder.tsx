@@ -1,4 +1,3 @@
-import { TravelObject } from '../components/ui/TravelObject';
 import { QuoteStepper } from '../components/ui/QuoteStepper';
 import '../styles/work-areas.css';
 import { DateField, SegmentedControl } from '../components/ui/WorkspaceControls';
@@ -414,7 +413,7 @@ export const RannUtsavBuilder: React.FC = () => {
       {/* Header */}
       <div className="work-heading quote-heading flex items-center gap-2.5 mb-3">
         <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
-        <span className="quote-heading-object" aria-hidden="true"><TravelObject kind="tent" size={38}/></span>
+        <span className="quote-heading-object" aria-hidden="true"><Tent size={19} aria-hidden="true"/></span>
         <h1 className={cn('text-lg font-bold tracking-tight leading-none', getTextColor())}>Rann Utsav Quotation</h1>
         <span className={cn('text-[11.5px]', getSecondaryTextColor())}>Season 2026-27 · Tent City, Tent Resort &amp; Namak</span>
       </div>
@@ -488,11 +487,11 @@ export const RannUtsavBuilder: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className={labelCls}>{extraLabel} <span className="opacity-50 normal-case">(not discounted)</span></label>
+                <label className={labelCls}>{extraLabel} <span className="text-[color:var(--crm-muted)] normal-case">(not discounted)</span></label>
                 <QuoteStepper label="extra guests" value={extraPersons} set={setExtraPersons} />
               </div>
               <div>
-                <label className={labelCls}>Children under 6 <span className="opacity-50 normal-case">(free)</span></label>
+                <label className={labelCls}>Children under 6 <span className="text-[color:var(--crm-muted)] normal-case">(free)</span></label>
                 <QuoteStepper label="children" value={children} set={setChildren} />
               </div>
             </div>
@@ -557,7 +556,7 @@ export const RannUtsavBuilder: React.FC = () => {
               <div className="space-y-1 text-[13px]">
                 {quote.tcTierUsed && (
                   <div className={cn('flex items-center gap-1.5 text-[10.5px] font-bold mb-1.5 px-2 py-1 rounded-md',
-                    quote.tcTierUsed === 's2' ? 'bg-rose-50 text-rose-600' : quote.tcTierUsed === 's1' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600')}>
+                    quote.tcTierUsed === 's2' ? 'bg-rose-50 text-rose-600' : quote.tcTierUsed === 's1' ? 'bg-amber-50 text-amber-600' : 'crm-tint-success')}>
                     <Moon size={10} /> {TC_TIER_LABEL[quote.tcTierUsed]}
                   </div>
                 )}
@@ -599,7 +598,7 @@ export const RannUtsavBuilder: React.FC = () => {
                   </button>
                 </div>
                 <button onClick={openWhatsApp}
-                  className="w-full flex items-center justify-center gap-1.5 py-2 mt-1.5 rounded-lg bg-emerald-600 text-white text-[12.5px] font-bold hover:bg-emerald-500 active:scale-[0.97] transition">
+                  className="w-full flex items-center justify-center gap-1.5 py-2 mt-1.5 rounded-lg bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)] text-[12.5px] font-bold hover:bg-[var(--crm-primary-hover)] active:scale-[0.97] transition">
                   Share on WhatsApp
                 </button>
               </div>
@@ -655,7 +654,7 @@ export const RannUtsavBuilder: React.FC = () => {
                 </div>
               </div>
               <div className="col-span-1 lg:col-span-2">
-                <label className={labelCls}>Discount % <span className="opacity-50 normal-case">(internal)</span></label>
+                <label className={labelCls}>Discount % <span className="text-[color:var(--crm-muted)] normal-case">(internal)</span></label>
                 <div className="relative">
                   <input type="number" inputMode="decimal" min={0} max={100} step={0.5} value={discount}
                     onChange={e => { const n = parseFloat(e.target.value); setDiscount(!isNaN(n) && n >= 0 ? Math.min(n, 100) : 0); }}
@@ -664,7 +663,7 @@ export const RannUtsavBuilder: React.FC = () => {
                 </div>
               </div>
               <div className="col-span-1 lg:col-span-2">
-                <label className={labelCls}>Commission % <span className="opacity-50 normal-case">(internal)</span></label>
+                <label className={labelCls}>Commission % <span className="text-[color:var(--crm-muted)] normal-case">(internal)</span></label>
                 <div className={cn('flex rounded-lg border overflow-hidden', theme === 'light' ? 'border-slate-200' : 'border-white/10')}>
                   {COMMISSION_OPTIONS.map(c => (
                     <button key={c} onClick={() => setCompareCommission(c)}
@@ -676,7 +675,7 @@ export const RannUtsavBuilder: React.FC = () => {
               </div>
               <div className="col-span-2 flex items-end">
                 <div className={cn('w-full flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-bold',
-                  compare.outOfSeason ? 'bg-slate-100 text-slate-400' : tcTier(checkIn) === 's2' ? 'bg-rose-50 text-rose-600' : tcTier(checkIn) === 's1' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600')}>
+                  compare.outOfSeason ? 'bg-slate-100 text-slate-400' : tcTier(checkIn) === 's2' ? 'bg-rose-50 text-rose-600' : tcTier(checkIn) === 's1' ? 'bg-amber-50 text-amber-600' : 'crm-tint-success')}>
                   <Moon size={11} /> {compare.tierLabel}
                 </div>
               </div>
@@ -812,7 +811,7 @@ export const RannUtsavBuilder: React.FC = () => {
                   </button>
                 </div>
                 <button onClick={shareCompare}
-                  className="w-full flex items-center justify-center gap-1.5 py-2.5 mt-2 rounded-lg bg-emerald-600 text-white text-[13px] font-bold hover:bg-emerald-500 active:scale-[0.97] transition">
+                  className="w-full flex items-center justify-center gap-1.5 py-2.5 mt-2 rounded-lg bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)] text-[13px] font-bold hover:bg-[var(--crm-primary-hover)] active:scale-[0.97] transition">
                   Share on WhatsApp
                 </button>
               </>

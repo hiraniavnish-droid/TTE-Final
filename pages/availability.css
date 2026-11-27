@@ -14,6 +14,7 @@
 
 .desk-page .desk-mast { padding:clamp(12px,2vw,22px); border:1px solid var(--edge); border-radius:18px; background:var(--panel); }
 .desk-mast .desk-eyebrow { color:var(--muted); }
-.desk-page .desk-controls .desk-primary,.desk-page .desk-table-wrap td button { background:#2d493a; color:#f8fcf5; border-color:#2d493a; }
-.desk-page .desk-kpis article:first-child { box-shadow:inset 0 3px #93b593; }
+.desk-page .desk-controls .desk-primary,.desk-page .desk-table-wrap td button { background:var(--crm-primary); color:var(--crm-on-primary); border-color:var(--crm-primary); }
+.desk-page .desk-kpis article:first-child { box-shadow:inset 0 3px var(--crm-accent); }
 @media(max-width:639px) { .desk-page .desk-controls button { min-height:44px; white-space:normal; }.desk-page .desk-tabs { display:flex; overflow-x:auto; }.desk-page .desk-tabs>button { flex:1 0 auto; min-height:44px; } }
+.desk-page { --good:var(--crm-success); }

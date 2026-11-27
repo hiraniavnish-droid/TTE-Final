@@ -9,7 +9,7 @@ import { Card } from '../components/ui/Card';
 import {
   Search, Building2, MapPin, ArrowLeft, ChevronRight,
   Calculator, Calendar, Users, Info, RefreshCw, BedDouble,
-  Utensils, Sun, Moon, Star, Sparkles, TrendingUp, Hotel,
+  Utensils, Sun, Moon, Star, TrendingUp, Hotel,
   Copy, Check, SortAsc, SortDesc, EyeOff, Filter
 } from 'lucide-react';
 
@@ -25,24 +25,6 @@ const OCC_TYPES  = ['Single', 'Double', 'Triple'] as const;
 const FEATURED_CITIES = [
   'Agra', 'Jaipur', 'Goa', 'Udaipur', 'Shimla',
   'Manali', 'Darjeeling', 'Varanasi', 'Mysore', 'Ooty',
-];
-
-const CITY_EMOJI: Record<string, string> = {
-  'Agra': '🕌', 'Jaipur': '🌸', 'Goa': '🌊', 'Udaipur': '🏰', 'Shimla': '🏔️',
-  'Manali': '❄️', 'Darjeeling': '🍵', 'Varanasi': '🪔', 'Mysore': '👑', 'Ooty': '🌿',
-};
-
-const CITY_GRADIENT: string[] = [
-  'from-amber-500 to-orange-500',   // #1
-  'from-slate-400 to-slate-600',    // #2
-  'from-orange-400 to-red-400',     // #3
-  'from-blue-500 to-indigo-500',
-  'from-emerald-500 to-teal-500',
-  'from-purple-500 to-pink-500',
-  'from-rose-400 to-pink-500',
-  'from-cyan-500 to-blue-500',
-  'from-violet-500 to-purple-500',
-  'from-teal-400 to-emerald-500',
 ];
 
 const getPriceTier = (rate: number): { label: string; light: string; dark: string } => {
@@ -752,7 +734,7 @@ export const BlockedRates = () => {
   const goHome    = () => { setView('home'); setHotelLimit(HOTELS_PAGE_SIZE); };
 
   const headerBg = theme === 'light' ? 'bg-white border-slate-100 shadow-sm' : theme === 'ocean' ? 'bg-blue-900/60 border-blue-700/40 shadow-xl shadow-black/20' : 'bg-slate-800/90 border-slate-700/50 shadow-xl shadow-black/20';
-  const inputBg  = theme === 'light' ? 'bg-slate-50 border-slate-200 focus-within:border-blue-400 focus-within:bg-white' : theme === 'ocean' ? 'bg-blue-900/50 border-blue-700/40 focus-within:border-blue-400' : 'bg-slate-800 border-slate-700/50 focus-within:border-blue-400';
+  const inputBg = 'bg-[var(--crm-surface)] border-[var(--crm-border)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--crm-accent)]';
   const cityCard = theme === 'light' ? 'bg-white border-slate-200 hover:border-blue-300 hover:shadow-md' : theme === 'ocean' ? 'bg-blue-900/50 border-blue-700/40 hover:border-blue-500/70 hover:bg-blue-800/60 hover:shadow-lg' : 'bg-slate-800 border-slate-700/50 hover:border-blue-500/50 hover:bg-slate-700 hover:shadow-lg';
   const hotelCard = theme === 'light' ? 'bg-white border-slate-200 hover:border-blue-300 hover:shadow-md' : theme === 'ocean' ? 'bg-blue-900/50 border-blue-700/40 hover:border-blue-500/60 hover:bg-blue-800/60 hover:shadow-md' : 'bg-slate-800 border-slate-700/50 hover:border-blue-500/40 hover:bg-slate-700 hover:shadow-md';
 
@@ -799,10 +781,10 @@ export const BlockedRates = () => {
           {/* Search */}
           <div className={cn('flex items-center gap-3 px-4 py-3 rounded-xl border transition-all', inputBg)}>
             <Search size={15} className="opacity-40 shrink-0" />
-            <input type="text" value={search} onChange={e => setSearch(e.target.value)}
+            <input type="text" aria-label="Search city or hotel" value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Search city or hotel…"
-              className="flex-1 bg-transparent outline-none text-sm font-medium placeholder:opacity-40" />
-            {search && <button onClick={() => setSearch('')} className="text-[10px] opacity-40 hover:opacity-70 font-mono uppercase tracking-wider">Clear</button>}
+              className="flex-1 min-w-0 bg-transparent outline-none text-sm font-medium placeholder:text-[color:var(--crm-muted)]" />
+            {search && <button onClick={() => setSearch('')} className="text-[11px] text-[color:var(--crm-accent)] font-semibold">Clear</button>}
           </div>
 
           {/* ── Search results ── */}
@@ -849,7 +831,7 @@ export const BlockedRates = () => {
                 </div>
               )}
               {searchResults.cities.length === 0 && searchResults.hotels.length === 0 && (
-                <div className="py-16 text-center opacity-40 flex flex-col items-center gap-3">
+                <div className="py-16 text-center text-[color:var(--crm-muted)] flex flex-col items-center gap-3">
                   <Search size={32} className="opacity-30" />
                   <p className={cn('font-medium text-sm', getTextColor())}>No results for "{search}"</p>
                 </div>
@@ -862,41 +844,24 @@ export const BlockedRates = () => {
             <>
               {/* ── Section 1: Top 10 Destinations ── */}
               <div>
-                <SectionLabel icon={<Sparkles size={12} className="text-amber-500" />} label="Top 10 Destinations" getTextColor={getTextColor} />
+                <SectionLabel icon={<MapPin size={14} aria-hidden="true" />} label="Featured destinations" getTextColor={getTextColor} />
                 {loading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-3">
                     {Array.from({ length: 10 }).map((_, i) => <Skeleton key={i} className="h-20" style={{ animationDelay: `${i * 50}ms` }} />)}
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-3">
-                    {featuredCities.map((city, i) => {
+                    {featuredCities.map(city => {
                       const count = Array.from(new Set(rates.filter(r => r.City === city).map(r => r.HOTEL))).length;
                       const cheapest = getCheapestRateInfo(rates.filter(r => r.City === city));
                       return (
                         <button key={city} onClick={() => goToCity(city)}
-                          className={cn('group text-left p-3.5 rounded-xl border transition-all duration-200 relative overflow-hidden hover:-translate-y-1 hover:shadow-xl', cityCard)}>
-                          {/* Gradient accent bar */}
-                          <div className={cn('absolute left-0 top-0 bottom-0 w-1.5 rounded-l-xl bg-gradient-to-b', CITY_GRADIENT[i] || 'from-blue-400 to-indigo-400')} />
-                          {/* Rank badge */}
-                          <span className={cn('absolute top-2 right-2 text-[9px] font-mono px-1.5 py-0.5 rounded-full font-bold border',
-                            i === 0 ? 'bg-amber-100 text-amber-700 border-amber-300' :
-                            i === 1 ? 'bg-slate-200 text-slate-600 border-slate-300' :
-                            i === 2 ? 'bg-orange-100 text-orange-700 border-orange-200' :
-                            theme === 'light' ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-white/10 text-white/50 border-white/10'
-                          )}>
-                            #{i + 1}
-                          </span>
-                          {/* City emoji */}
-                          <div className="text-2xl mb-1.5 ml-1.5">{CITY_EMOJI[city] || '📍'}</div>
-                          <p className={cn('font-bold text-sm ml-1.5', getTextColor())}>{city}</p>
-                          <div className="flex items-center gap-2 ml-1.5 mt-1">
-                            <p className={cn('text-[10px] opacity-55', getSecondaryTextColor())}>{count} hotels</p>
-                            {cheapest && (
-                              <p className={cn('text-[11px] font-mono font-bold', theme === 'light' ? 'text-emerald-600' : 'text-emerald-400')}>
-                                ₹{cheapest.rate.toLocaleString('en-IN')}+
-                              </p>
-                            )}
-                          </div>
+                          className="rate-destination">
+                          <span className="rate-destination-icon"><MapPin size={18} aria-hidden="true"/></span>
+                          <strong>{city}</strong>
+                          <small>{count} {count === 1 ? 'hotel' : 'hotels'}</small>
+                          {cheapest && <span className="rate-destination-price">From ₹{cheapest.rate.toLocaleString('en-IN')}</span>}
+                          <ChevronRight size={15} className="rate-destination-arrow" aria-hidden="true"/>
                         </button>
                       );
                     })}

@@ -78,7 +78,7 @@ const Stepper: React.FC<{ label: string; value: number; set: (n: number) => void
 export const RateWallControls: React.FC<Props> = ({ values, cities, jumps, allLabel, onChange }) => {
   const { theme, getInputClass, getSecondaryTextColor } = useTheme();
 
-  const labelCls = cn('text-[10px] font-bold uppercase tracking-wider mb-0.5 block', theme === 'light' ? 'text-slate-500' : 'text-white/50');
+  const labelCls = 'text-[11px] font-bold uppercase tracking-wider mb-0.5 block text-[color:var(--crm-muted)]';
   const fieldCls = cn('px-2 py-1.5 rounded-lg border text-[13px] transition-colors cursor-pointer', getInputClass());
   const stepBtn = cn('px-1.5 py-1.5 border rounded-lg opacity-70 hover:opacity-100 active:scale-90 transition',
     theme === 'light' ? 'border-slate-200 bg-white hover:border-slate-300' : 'border-white/10 bg-white/5 hover:border-white/25');
@@ -93,7 +93,7 @@ export const RateWallControls: React.FC<Props> = ({ values, cities, jumps, allLa
       <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
         <div>
           <label className={labelCls}>City</label>
-          <select aria-label="City" value={values.city} className={cn(fieldCls, 'w-[150px] [&>option]:text-black')} onChange={e => onChange({ city: e.target.value })}>
+          <select aria-label="City" value={values.city} className={cn(fieldCls, 'w-[150px] [&>option]:text-[color:var(--crm-text)]')} onChange={e => onChange({ city: e.target.value })}>
             <option value="ALL">{allLabel}</option>
             {cities.map(c => <option key={c} value={c}>{c}</option>)}
           </select>

@@ -1,4 +1,3 @@
-import { TravelObject } from '../components/ui/TravelObject';
 import { QuoteStepper } from '../components/ui/QuoteStepper';
 import '../styles/work-areas.css';
 import { DateField, SegmentedControl } from '../components/ui/WorkspaceControls';
@@ -7,7 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { cn } from '../utils/helpers';
 import toast from 'react-hot-toast';
-import {
+import { Tent,
   Home, ArrowLeft, Percent, IndianRupee, Download, Copy,
   Loader2, AlertTriangle, Minus, Plus, Flame,
 } from 'lucide-react';
@@ -185,7 +184,7 @@ export const SouTentCityBuilder: React.FC = () => {
       {/* Header */}
       <div className="work-heading quote-heading flex items-center gap-3 mb-6">
         <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={20} /></button>
-        <span className="quote-heading-object" aria-hidden="true"><TravelObject kind="tent" size={38}/></span>
+        <span className="quote-heading-object" aria-hidden="true"><Tent size={19} aria-hidden="true"/></span>
         <div>
           <h1 className={cn('text-2xl font-bold tracking-tight leading-none', getTextColor())}>SOU Tent City-1 Quotation</h1>
           <p className={cn('text-[12px] mt-1', getSecondaryTextColor())}>1 Jul 2026 – 31 Mar 2027 · Cottage & Villa rate builder</p>
@@ -274,11 +273,11 @@ export const SouTentCityBuilder: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className={labelCls}>Extra mattress <span className="opacity-50 normal-case">(not discounted)</span></label>
+                <label className={labelCls}>Extra mattress <span className="text-[color:var(--crm-muted)] normal-case">(not discounted)</span></label>
                 <QuoteStepper label="extra mattresses" value={extraMattress} set={setExtraMattress} />
               </div>
               <div>
-                <label className={labelCls}>Children under 6 <span className="opacity-50 normal-case">(free)</span></label>
+                <label className={labelCls}>Children under 6 <span className="text-[color:var(--crm-muted)] normal-case">(free)</span></label>
                 <QuoteStepper label="children" value={children} set={setChildren} />
               </div>
             </div>
@@ -347,7 +346,7 @@ export const SouTentCityBuilder: React.FC = () => {
                       <div key={i} className="flex justify-between text-[12px]">
                         <span className={getSecondaryTextColor()}>
                           {fmtDate(p.date)}
-                          {p.peak && <span className="ml-1.5 inline-flex items-center gap-0.5 text-amber-500 font-bold"><Flame size={10} />{p.peak}</span>}
+                          {p.peak && <span className="ml-1.5 inline-flex items-center gap-0.5 crm-text-warning font-bold"><Flame size={10} />{p.peak}</span>}
                         </span>
                         <span className={cn('font-mono', getTextColor())}>{fmtINR(p.perPerson)}{p.peak ? ` +${fmtINR(p.peakAmount)}/cottage` : ''}</span>
                       </div>
@@ -377,7 +376,7 @@ export const SouTentCityBuilder: React.FC = () => {
                   </button>
                 </div>
                 <button onClick={openWhatsApp}
-                  className="w-full flex items-center justify-center gap-1.5 py-2.5 mt-2 rounded-lg bg-emerald-600 text-white text-[13px] font-bold hover:bg-emerald-500 active:scale-[0.97] transition">
+                  className="w-full flex items-center justify-center gap-1.5 py-2.5 mt-2 rounded-lg bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)] text-[13px] font-bold hover:bg-[var(--crm-primary-hover)] active:scale-[0.97] transition">
                   Share on WhatsApp
                 </button>
               </div>

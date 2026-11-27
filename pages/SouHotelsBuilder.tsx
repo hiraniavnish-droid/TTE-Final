@@ -1,4 +1,3 @@
-import { TravelObject } from '../components/ui/TravelObject';
 import { QuoteStepper } from '../components/ui/QuoteStepper';
 import '../styles/work-areas.css';
 import { DateField } from '../components/ui/WorkspaceControls';
@@ -23,7 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { cn } from '../utils/helpers';
 import toast from 'react-hot-toast';
-import {
+import { Hotel,
   Landmark, ArrowLeft, Minus, Plus, Check, Download, Copy, Loader2, ListChecks, AlertTriangle,
 } from 'lucide-react';
 import { buildSouHotelOptions, listSouHotels, type SouOptionNights } from '../services/souHotelOptions';
@@ -296,7 +295,7 @@ export const SouHotelsBuilder: React.FC = () => {
       {/* Header */}
       <div className="work-heading quote-heading flex items-center gap-2.5 mb-3">
         <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
-        <span className="quote-heading-object" aria-hidden="true"><TravelObject kind="suitcase" size={38}/></span>
+        <span className="quote-heading-object" aria-hidden="true"><Hotel size={19} aria-hidden="true"/></span>
         <h1 className={cn('text-lg font-bold tracking-tight leading-none', getTextColor())}>Statue of Unity Hotels</h1>
         <span className={cn('text-[11.5px]', getSecondaryTextColor())}>Kevadiya hotel comparison</span>
       </div>
@@ -331,7 +330,7 @@ export const SouHotelsBuilder: React.FC = () => {
                 <div className={cn('flex rounded-lg border overflow-hidden', theme === 'light' ? 'border-slate-200' : 'border-white/10')}>
                   {ALL_DURATIONS.map(n => (
                     <button key={n} onClick={() => toggleNights(n)}
-                      className={cn('flex-1 py-1.5 text-[11.5px] font-bold transition', selectedNights.includes(n) ? 'bg-slate-900 text-white' : cn(theme === 'light' ? 'bg-white text-slate-500' : 'bg-white/5 text-white/50'))}>
+                      className={cn('flex-1 py-1.5 text-[11.5px] font-bold transition', selectedNights.includes(n) ? 'bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)]' : 'bg-[var(--crm-muted-surface)] text-[color:var(--crm-muted)]')}>
                       {n}N
                     </button>
                   ))}
@@ -342,7 +341,7 @@ export const SouHotelsBuilder: React.FC = () => {
                 <div className={cn('flex rounded-lg border overflow-hidden', theme === 'light' ? 'border-slate-200' : 'border-white/10')}>
                   {(['cp', 'map'] as PlanChoice[]).map(p => (
                     <button key={p} onClick={() => setPlan(p)}
-                      className={cn('flex-1 py-1.5 text-[11.5px] font-bold uppercase transition', plan === p ? 'bg-slate-900 text-white' : cn(theme === 'light' ? 'bg-white text-slate-500' : 'bg-white/5 text-white/50'))}>
+                      className={cn('flex-1 py-1.5 text-[11.5px] font-bold uppercase transition', plan === p ? 'bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)]' : 'bg-[var(--crm-muted-surface)] text-[color:var(--crm-muted)]')}>
                       {p}
                     </button>
                   ))}
@@ -353,13 +352,13 @@ export const SouHotelsBuilder: React.FC = () => {
                 <div className="flex gap-1">
                   <div className={cn('flex rounded-lg border overflow-hidden shrink-0', theme === 'light' ? 'border-slate-200' : 'border-white/10')}>
                     {(['percent', 'flat'] as MarkupMode[]).map(m => (
-                      <button key={m} onClick={() => setMarkupMode(m)}
-                        className={cn('px-2 py-1.5 text-[11px] font-bold transition', markupMode === m ? 'bg-slate-900 text-white' : cn(theme === 'light' ? 'bg-white text-slate-500' : 'bg-white/5 text-white/50'))}>
+                      <button key={m} onClick={() => setMarkupMode(m)} aria-pressed={markupMode === m}
+                        className={cn('px-2 py-1.5 text-[11px] font-bold transition', markupMode === m ? 'bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)]' : 'bg-[var(--crm-muted-surface)] text-[color:var(--crm-muted)]')}>
                         {m === 'percent' ? '%' : '₹'}
                       </button>
                     ))}
                   </div>
-                  <input type="number" inputMode="decimal" min={0} value={markupValue}
+                  <input type="number" inputMode="decimal" aria-label={markupMode === 'percent' ? 'Markup percentage' : 'Markup in rupees'} min={0} value={markupValue}
                     onChange={e => { const n = parseFloat(e.target.value); setMarkupValue(!isNaN(n) && n >= 0 ? n : 0); }}
                     className={cn(inputCls, 'font-mono flex-1 py-1.5')} />
                 </div>
@@ -410,7 +409,7 @@ export const SouHotelsBuilder: React.FC = () => {
                     <div className={cn('flex rounded-lg border overflow-hidden', theme === 'light' ? 'border-slate-200' : 'border-white/10')}>
                       {(Object.values(SOU_ITINERARIES)).map(p => (
                         <button key={p.nights} onClick={() => setItineraryNights(p.nights)}
-                          className={cn('flex-1 py-1.5 text-[12px] font-bold transition', itineraryNights === p.nights ? 'bg-slate-900 text-white' : cn(theme === 'light' ? 'bg-white text-slate-500' : 'bg-white/5 text-white/50'))}>
+                          className={cn('flex-1 py-1.5 text-[12px] font-bold transition', itineraryNights === p.nights ? 'bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)]' : 'bg-[var(--crm-muted-surface)] text-[color:var(--crm-muted)]')}>
                           {p.label}
                         </button>
                       ))}
@@ -510,7 +509,7 @@ export const SouHotelsBuilder: React.FC = () => {
                             on ? 'bg-slate-900 border-slate-900 text-white'
                                : cell?.clientNote ? cn(theme === 'light' ? 'bg-amber-50 border-amber-300 text-slate-700' : 'bg-amber-500/10 border-amber-500/40 text-white/70')
                                : cn(theme === 'light' ? 'bg-white border-slate-200 text-slate-700 hover:border-slate-400' : 'bg-white/5 border-white/10 text-white/70 hover:border-white/30'))}>
-                          <span className={cn('text-[9px] font-sans font-bold normal-case opacity-60')}>{n}N</span>
+                          <span className={cn('text-[9px] font-sans font-bold normal-case text-[color:var(--crm-muted)]')}>{n}N</span>
                           {cell && !hiddenByBudget ? (
                             <>
                               <span className="flex items-center gap-1">
@@ -522,11 +521,11 @@ export const SouHotelsBuilder: React.FC = () => {
                                 {cell.clientNote && <AlertTriangle size={9} className={on ? 'text-amber-300' : 'text-amber-600'} />}
                               </span>
                               {cell.planLabel && (
-                                <span className={cn('text-[8.5px] font-sans font-semibold normal-case truncate max-w-full', on ? 'text-white/70' : 'opacity-50')}>{cell.planLabel}</span>
+                                <span className={cn('text-[8.5px] font-sans font-semibold normal-case truncate max-w-full', on ? 'text-white/85' : 'text-[color:var(--crm-muted)]')}>{cell.planLabel}</span>
                               )}
                               <span title={budget ? (budget.bucket === 'best-fit' ? 'Best fit' : budget.bucket === 'under' ? 'Under budget' : 'Over budget') : undefined}
                                 className={cn('text-[8.5px] font-sans font-bold normal-case px-1.5 py-0.5 rounded-full',
-                                  !budget ? (on ? 'text-white/60' : 'opacity-50')
+                                  !budget ? (on ? 'text-white/85' : 'text-[color:var(--crm-muted)]')
                                     // Best fit: the most visible fill — this is the number an agent wants to spot first.
                                     : budget.bucket === 'best-fit' ? cn(on ? 'bg-emerald-400/30 text-emerald-100' : theme === 'light' ? 'bg-emerald-500/25 text-emerald-700' : 'bg-emerald-400/25 text-emerald-200')
                                     // Under budget: room to upsell, not urgent — kept the softest/most transparent of the three.

@@ -70,7 +70,7 @@ export function TicketsTimedRouting({ agents }: { agents: User[] }) {
             </label>
             <label className="flex flex-wrap items-center gap-2">
               Rotation interval (IST)
-              <select value={draft.tickets_timed_minutes} className="rounded-lg border p-2 text-slate-800 bg-white"
+              <select value={draft.tickets_timed_minutes} className="rounded-lg border border-[var(--crm-control-border)] p-2 text-[color:var(--crm-text)] bg-[var(--crm-surface)]"
                 onChange={event => setDraft({ ...draft, tickets_timed_minutes: Number(event.target.value) })}>
                 <option value={30}>Every 30 minutes</option>
                 <option value={60}>Every hour</option>
@@ -91,7 +91,7 @@ export function TicketsTimedRouting({ agents }: { agents: User[] }) {
                 </label>
               ))}
             </fieldset>
-            <p className="text-sm opacity-70">An empty roster sends new enquiries to the shared queue.</p>
+            <p className="text-sm text-[color:var(--crm-muted)]">An empty roster sends new enquiries to the shared queue.</p>
             <Button type="submit" size="sm">Save Tickets routing</Button>
           </fieldset>
         </form>

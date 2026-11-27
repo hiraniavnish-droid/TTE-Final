@@ -15,13 +15,13 @@ export const RajarshiHub: React.FC = () => {
       title: 'Ready Packages', subtitle: 'Kutch 2026–27', icon: Compass,
       description: 'Five complete Kutch itineraries with day plans, category-wise prices and one-click WhatsApp text sharing for your team.',
       meta: `${RAJARSHI_READY_PACKAGES.length} packages ready to share`, action: 'Open Ready Packages',
-      path: '/rajarshi-builder/packages', tone: 'from-orange-500 via-amber-500 to-rose-500', iconTone: 'bg-orange-500/15 text-orange-600',
+      path: '/rajarshi-builder/packages', tone: 'from-orange-500 via-amber-500 to-rose-500', iconTone: 'bg-orange-500/15 text-[color:var(--crm-accent)]',
     },
     {
       title: 'Hotels', subtitle: 'Live rate workspace', icon: Hotel,
       description: 'Compare Kutch hotel options, apply your own markup and prepare a custom multi-hotel quotation for a specific travel date.',
       meta: 'Rate wall · custom package builder', action: 'Open Hotels',
-      path: '/rajarshi-builder/hotels', tone: 'from-sky-500 via-cyan-500 to-blue-600', iconTone: 'bg-sky-500/15 text-sky-600',
+      path: '/rajarshi-builder/hotels', tone: 'from-sky-500 via-cyan-500 to-blue-600', iconTone: 'bg-sky-500/15 text-[color:var(--crm-accent)]',
     },
   ];
 
@@ -60,7 +60,7 @@ export const RajarshiHub: React.FC = () => {
                 <p className={cn('mt-2 text-sm leading-relaxed min-h-[64px]', getSecondaryTextColor())}>{item.description}</p>
                 <div className={cn('border-t mt-6 pt-4 flex items-center justify-between', isLight ? 'border-slate-100' : 'border-white/10')}>
                   <span className={cn('text-[11px] font-semibold', getSecondaryTextColor())}>{item.meta}</span>
-                  <span className={cn('inline-flex items-center gap-1 text-[12px] font-bold transition-transform group-hover:translate-x-1', item.title === 'Ready Packages' ? 'text-orange-600' : 'text-sky-600')}>
+                  <span className={cn('inline-flex items-center gap-1 text-[12px] font-bold transition-transform group-hover:translate-x-1', item.title === 'Ready Packages' ? 'text-[color:var(--crm-accent)]' : 'text-[color:var(--crm-accent)]')}>
                     {item.action} <ChevronRight size={15} />
                   </span>
                 </div>

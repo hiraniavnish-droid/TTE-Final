@@ -60,7 +60,7 @@ export const RajarshiReadyPackages: React.FC = () => {
                 <p className={cn('font-bold text-lg mt-0.5', getTextColor())}>{inr(starter)} <span className={cn('text-[10px] font-medium', getSecondaryTextColor())}>per person</span></p>
               </div>
 
-              <button onClick={() => sharePackage(pkg)} className="relative mt-auto pt-4 w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.985] text-white py-3 text-[13px] font-bold flex justify-center items-center gap-2 transition">
+              <button onClick={() => sharePackage(pkg)} className="relative mt-auto pt-4 w-full rounded-xl bg-[var(--crm-primary)] hover:bg-[var(--crm-primary-hover)] active:scale-[0.985] text-[color:var(--crm-on-primary)] py-3 text-[13px] font-bold flex justify-center items-center gap-2 transition">
                 <MessageCircle size={16} /> Share on WhatsApp
               </button>
             </article>

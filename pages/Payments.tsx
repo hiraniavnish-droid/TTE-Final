@@ -1,4 +1,3 @@
-import { TravelObject } from '../components/ui/TravelObject';
 import '../styles/work-areas.css';
 import { SegmentedControl, SearchSelect, TableToolbar } from '../components/ui/WorkspaceControls';
 import { EmptyState } from '../components/ui/WorkspaceVisuals';
@@ -11,7 +10,7 @@ import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { formatCurrency, formatDate, cn } from '../utils/helpers';
 import toast from 'react-hot-toast';
-import {
+import { Wallet,
   CreditCard, IndianRupee, CheckCircle2, Clock, ExternalLink, RefreshCw, Copy,
   AlertTriangle, Send, User, Phone, Loader2, MessageCircle, Link2, Link2Off, Search, Plus, X, Pencil, Check,
   MapPin, Calendar, Users,
@@ -204,7 +203,7 @@ export const Payments = () => {
       {/* Header toolbar */}
       <div className="work-heading payments-heading flex flex-col md:flex-row md:items-center gap-3 mb-6">
         <div className="shrink-0 flex items-center gap-2.5">
-          <span className="ui-coin-well" aria-hidden="true"><TravelObject kind="coin" size={37}/></span>
+          <span className="ui-coin-well" aria-hidden="true"><Wallet size={21} aria-hidden="true"/></span>
           <div>
             <div className="flex items-center gap-2">
               <h1 className={cn('text-2xl font-bold tracking-tight leading-none', getTextColor())}>Payments</h1>
@@ -213,8 +212,8 @@ export const Payments = () => {
                 {isAdmin ? 'All agents' : 'Your links'}
               </span>
             </div>
-            <p className={cn('text-[11px] mt-1 font-semibold', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
-              <span className="text-emerald-600 font-bold">{formatCurrency(collected)} realized</span>
+            <p className={cn('text-[11px] mt-1 font-semibold', 'text-[color:var(--crm-muted)]')}>
+              <span className="crm-text-success font-bold">{formatCurrency(collected)} realized</span>
               {total - collected > 0 && <span className="opacity-70"> · {formatCurrency(total - collected)} unrealized</span>}
               {' '}· {paidCount}/{records.length} paid
             </p>
@@ -249,7 +248,7 @@ export const Payments = () => {
           ))}
         </div>
       ) : visible.length === 0 ? (
-        <EmptyState art="coin" title={filter === 'all' ? 'Ready for your first payment' : 'No payments in this view'} description={filter === 'all' ? 'Create a payment link and share it when your customer is ready.' : 'Choose another status to see more payment records.'} icon={CreditCard} action={{label:filter==='all'?'New payment':'Show all payments',onClick:filter==='all'?openCreate:()=>setFilter('all')}}/>
+        <EmptyState title={filter === 'all' ? 'Ready for your first payment' : 'No payments in this view'} description={filter === 'all' ? 'Create a payment link and share it when your customer is ready.' : 'Choose another status to see more payment records.'} icon={CreditCard} action={{label:filter==='all'?'New payment':'Show all payments',onClick:filter==='all'?openCreate:()=>setFilter('all')}}/>
       ) : (
         <div className="space-y-2.5">
           {visible.map(rec => {
@@ -268,7 +267,7 @@ export const Payments = () => {
                           {m.icon} {m.label}
                         </span>
                       </div>
-                      <div className={cn('text-[11px] font-mono mt-0.5 truncate', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
+                      <div className={cn('text-[11px] font-mono mt-0.5 truncate', 'text-[color:var(--crm-muted)]')}>
                         {rec.reference_id} · {fmtDate(rec.created_at)}{rec.created_by ? ' · ' + rec.created_by : ''}
                       </div>
                     </div>
@@ -329,35 +328,35 @@ export const Payments = () => {
       <Modal isOpen={createOpen} onClose={() => !creating && setCreateOpen(false)} title="New Payment Link">
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <label className={cn('text-xs font-bold uppercase tracking-wider opacity-60', getTextColor())}>Amount to collect</label>
+            <label className={cn('text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)]')} htmlFor="payment-amount">Amount to collect</label>
             <div className="relative">
               <IndianRupee size={16} className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40" />
-              <input type="number" min={1} value={amount} onChange={e => setAmount(e.target.value)} autoFocus
+              <input id="payment-amount" type="number" min={1} value={amount} onChange={e => setAmount(e.target.value)} autoFocus
                 className={cn('w-full pl-9 pr-3 py-3 rounded-lg border outline-none font-mono text-lg font-bold', getInputClass())} placeholder="0" />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <label className={cn('text-xs font-bold uppercase tracking-wider opacity-60', getTextColor())}>Customer name</label>
+              <label className={cn('text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)]')} htmlFor="payment-name">Customer name</label>
               <div className="relative">
                 <User size={15} className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40" />
-                <input value={custName} onChange={e => setCustName(e.target.value)} className={cn(inputBase, 'pl-9')} placeholder="Full name" />
+                <input id="payment-name" value={custName} onChange={e => setCustName(e.target.value)} className={cn(inputBase, 'pl-9')} placeholder="Full name" />
               </div>
             </div>
             <div className="space-y-1.5">
-              <label className={cn('text-xs font-bold uppercase tracking-wider opacity-60', getTextColor())}>Phone <span className="opacity-50 font-normal normal-case">(optional)</span></label>
+              <label className={cn('text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)]')} htmlFor="payment-phone">Phone <span className="text-[color:var(--crm-muted)] font-normal normal-case">(optional)</span></label>
               <div className="relative">
                 <Phone size={15} className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40" />
-                <input value={custPhone} onChange={e => setCustPhone(e.target.value)} className={cn(inputBase, 'pl-9')} placeholder="10-digit number" />
+                <input id="payment-phone" inputMode="tel" value={custPhone} onChange={e => setCustPhone(e.target.value)} className={cn(inputBase, 'pl-9')} placeholder="10-digit number" />
               </div>
             </div>
           </div>
 
           {/* Link to customer/lead */}
           <div className="space-y-1.5">
-            <label className={cn('text-xs font-bold uppercase tracking-wider opacity-60 flex items-center gap-1.5', getTextColor())}>
-              <Link2 size={12} /> Link to customer <span className="opacity-50 font-normal normal-case">(optional — assign now or later)</span>
+            <label className={cn('text-xs font-bold uppercase tracking-wider flex flex-wrap items-center gap-1.5 text-[color:var(--crm-muted)]')}>
+              <Link2 size={12} /> Link to customer <span className="text-[color:var(--crm-muted)] font-normal normal-case">(optional — assign now or later)</span>
             </label>
             <SearchSelect label="Customer or lead" value={linkLeadId} onChange={onPickLeadInModal} placeholder="Don’t link — assign later" options={sortedLeads.map(lead=>({value:lead.id,label:lead.name,description:lead.tripDetails?.destination}))}/>
           </div>
@@ -367,13 +366,13 @@ export const Payments = () => {
             <input type="checkbox" checked={sendSms} onChange={e => setSendSms(e.target.checked)} className="mt-0.5 w-4 h-4 accent-slate-900 cursor-pointer" />
             <div>
               <div className={cn('font-semibold text-sm flex items-center gap-1.5', getTextColor())}><Phone size={13} /> Send link via SMS</div>
-              <div className="text-[11px] opacity-55">Off — you'll get a copyable link to share on WhatsApp or anywhere.</div>
+              <div className="text-[11px] text-[color:var(--crm-muted)]">Off — you'll get a copyable link to share on WhatsApp or anywhere.</div>
             </div>
           </label>
 
           <div className="flex justify-end gap-3 pt-1">
             <Button variant="secondary" onClick={() => setCreateOpen(false)} disabled={creating}>Cancel</Button>
-            <Button onClick={handleCreate} disabled={creating} className="min-w-[170px] bg-slate-900 hover:bg-slate-800 border-none text-white">
+            <Button onClick={handleCreate} disabled={creating} className="min-w-0">
               {creating ? <><Loader2 size={16} className="animate-spin" /> Creating…</> : sendSms ? <><Send size={16} /> Create &amp; Send</> : <><Copy size={16} /> Create &amp; Copy</>}
             </Button>
           </div>
@@ -388,14 +387,14 @@ export const Payments = () => {
             <div className={cn('rounded-xl border p-3 flex items-center justify-between gap-3', theme === 'light' ? 'bg-slate-50 border-slate-100' : 'bg-white/5 border-white/10')}>
               <div className="min-w-0">
                 <div className={cn('font-bold text-sm truncate', getTextColor())}>{linkRec.customer_name}</div>
-                <div className={cn('text-[11px] font-mono truncate flex items-center gap-1.5', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
+                <div className={cn('text-[11px] font-mono truncate flex items-center gap-1.5', 'text-[color:var(--crm-muted)]')}>
                   {linkRec.reference_id}
                   {linkRec.customer_phone && <><span className="opacity-40">·</span><Phone size={10} /> {linkRec.customer_phone}</>}
                 </div>
               </div>
               <div className="text-right shrink-0">
                 <div className={cn('font-mono font-bold', getTextColor())}>{formatCurrency(linkRec.amount)}</div>
-                <div className={cn('text-[10px] font-semibold', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
+                <div className={cn('text-[10px] font-semibold', 'text-[color:var(--crm-muted)]')}>
                   {leadName(linkRec.leadId) || linkRec.leadName ? `Now: ${leadName(linkRec.leadId) || linkRec.leadName}` : 'Unassigned'}
                 </div>
               </div>
@@ -434,7 +433,7 @@ export const Payments = () => {
                 const isChosen = linkChoice?.id === l.id;
                 const pax = l.tripDetails?.paxConfig;
                 const paxStr = pax ? `${pax.adults || 0}A${pax.children ? ' ' + pax.children + 'C' : ''}` : '';
-                const metaColor = isChosen ? 'text-white/55' : theme === 'light' ? 'text-slate-400' : 'text-white/40';
+                const metaColor = isChosen ? 'text-white/55' : 'text-[color:var(--crm-muted)]';
                 const meta = [
                   l.tripDetails?.destination && { Icon: MapPin, text: l.tripDetails.destination },
                   l.contact?.phone && { Icon: Phone, text: l.contact.phone },

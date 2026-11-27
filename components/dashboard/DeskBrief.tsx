@@ -1,10 +1,7 @@
-import React, { useState } from 'react';
-import { ArrowRight, CalendarDays } from 'lucide-react';
+import React from 'react';
+import { ArrowDownRight, ArrowUpRight, CalendarDays, Inbox, PlaneTakeoff } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { TravelObject } from '../ui/TravelObject';
 import './desk-brief.css';
-
-type BriefView = 'enquiries' | 'departures';
 
 interface Props {
   date: string;
@@ -16,42 +13,38 @@ interface Props {
   unavailable: boolean;
 }
 
-export function DeskBrief({ date, dateLabel, greeting, name, enquiries, departures, unavailable }: Props) {
-  const [view, setView] = useState<BriefView>('enquiries');
-  const isEnquiries = view === 'enquiries';
-  const count = isEnquiries ? enquiries : departures;
-  const countLabel = isEnquiries
-    ? `new enquir${count === 1 ? 'y' : 'ies'} today`
-    : `departure${count === 1 ? '' : 's'} in 7 days`;
-  const readout = <><b>{count?.toLocaleString('en-IN')}</b> {countLabel} <ArrowRight size={15} aria-hidden="true"/></>;
-  return <section className="desk-brief field-hero" data-view={view} aria-label="Daily brief">
-    <div className="brief-atmosphere" aria-hidden="true"><i/><i/></div>
-    <div className="brief-copy">
-      <time dateTime={date}><CalendarDays size={15} aria-hidden="true"/>{dateLabel}</time>
-      <h1>{greeting},<br/><em>{name}.</em></h1>
-      <div className="brief-switch" role="group" aria-label="Daily brief view">
-        <span aria-hidden="true"/>
-        <button type="button" aria-pressed={isEnquiries} onClick={() => setView('enquiries')}>Enquiries</button>
-        <button type="button" aria-pressed={!isEnquiries} onClick={() => setView('departures')}>Departures</button>
+export function DeskBrief({date, dateLabel, greeting, name, enquiries, departures, unavailable}: Props) {
+  const status = unavailable ? 'Unavailable' : 'Loading…';
+  function openDepartures() {
+    const queue = document.getElementById('field-departures');
+    queue?.focus({preventScroll: true});
+    queue?.scrollIntoView({block: 'start'});
+  }
+
+  return (
+    <section className="desk-brief field-hero" aria-label="Daily brief">
+      <div className="brief-copy">
+        <time dateTime={date}><CalendarDays size={15} aria-hidden="true"/>{dateLabel}</time>
+        <h1>{greeting}, {name}.</h1>
       </div>
-      <div className="brief-readout" aria-live="polite" aria-atomic="true">
-        {count === null ? <span>{unavailable ? 'Figures unavailable' : 'Loading figures…'}</span> : isEnquiries
-          ? <Link to={'/leads?from=' + date + '&to=' + date}>{readout}</Link>
-          : <button type="button" onClick={() => {
-            document.getElementById('field-departures')?.focus({ preventScroll: true });
-            document.getElementById('field-departures')?.scrollIntoView({ block:'center', behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-          }}>{readout}</button>}
+      <div className="brief-metrics">
+        <div className="brief-metric">
+          <Inbox size={18} aria-hidden="true"/>
+          {enquiries === null
+            ? <div><span>Enquiries today</span><small>{status}</small></div>
+            : <Link to={'/leads?from=' + date + '&to=' + date}>
+                <span>Enquiries today</span><strong>{enquiries.toLocaleString('en-IN')}</strong><ArrowUpRight size={17} aria-hidden="true"/>
+              </Link>}
+        </div>
+        <div className="brief-metric">
+          <PlaneTakeoff size={18} aria-hidden="true"/>
+          {departures === null
+            ? <div><span>Departures · Next 7 days</span><small>{status}</small></div>
+            : <button type="button" onClick={openDepartures}>
+                <span>Departures · Next 7 days</span><strong>{departures.toLocaleString('en-IN')}</strong><ArrowDownRight size={17} aria-hidden="true"/>
+              </button>}
+        </div>
       </div>
-    </div>
-    <div className="brief-scene" aria-hidden="true">
-      <div className="brief-orbit"/>
-      <div className="brief-orbit inner"/>
-      <div className="brief-plinth"><i/><i/><i/></div>
-      <div key={view} className="brief-models">
-        <div className="brief-back-model"><TravelObject kind={isEnquiries ? 'balloon' : 'tent'} size={78}/></div>
-        <div className="brief-lead-model"><TravelObject kind={isEnquiries ? 'guide' : 'suitcase'} size={170}/></div>
-        <div className="brief-front-model"><TravelObject kind={isEnquiries ? 'map' : 'passport'} size={88}/></div>
-      </div>
-    </div>
-  </section>;
+    </section>
+  );
 }

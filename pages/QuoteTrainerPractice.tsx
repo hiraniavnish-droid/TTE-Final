@@ -339,7 +339,7 @@ export const QuoteTrainerPractice: React.FC = () => {
             ))}
           </div>
           <button type="button" onClick={start}
-            className="mt-4 w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 transition">
+            className="mt-4 w-full flex items-center justify-center gap-2 rounded-xl bg-[var(--crm-primary)] hover:bg-[var(--crm-primary-hover)] text-[color:var(--crm-on-primary)] font-bold py-3 transition">
             <Play size={16} /> Start
           </button>
         </div>
@@ -478,7 +478,7 @@ export const QuoteTrainerPractice: React.FC = () => {
                   </button>
                 ) : (
                   <button type="button" onClick={nextQuestion}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 transition">
+                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-[var(--crm-primary)] hover:bg-[var(--crm-primary-hover)] text-[color:var(--crm-on-primary)] font-bold py-2.5 transition">
                     Next question <ChevronRight size={16} />
                   </button>
                 )}

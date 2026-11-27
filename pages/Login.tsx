@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
-import { ArrowRight, Compass, Eye, EyeOff, KeyRound } from 'lucide-react';
+import { ArrowRight, Compass, Eye, EyeOff, KeyRound, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/Button';
-import { TravelObject } from '../components/ui/TravelObject';
+import { Modal } from '../components/ui/Modal';
+import { AppearanceControl } from '../components/ui/AppearanceControl';
+import { useTheme } from '../contexts/ThemeContext';
 import './login.css';
 
 export const Login = () => {
   const { login } = useAuth();
+  const { theme } = useTheme();
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [passcode, setPasscode] = useState('');
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
@@ -28,21 +32,19 @@ export const Login = () => {
   }
 
   return <main className="entry-workspace">
-    <div className="entry-spread" data-signing-in={loading || undefined}>
-      <div className="entry-atlas" aria-hidden="true">
-        <div className="entry-orbit entry-orbit-outer" />
-        <div className="entry-orbit entry-orbit-inner" />
-        <div className="entry-shelf" />
-        <div className="entry-object entry-sun"><TravelObject kind="sun" size={104}/></div>
-        <div className="entry-object entry-plane"><TravelObject kind="plane" size={140}/></div>
-        <div className="entry-object entry-case"><TravelObject kind="suitcase" size={132}/></div>
-        <div className="entry-object entry-guide"><TravelObject kind="guide" size={330}/></div>
-      </div>
+    <div className="entry-spread">
+      <figure className="entry-atlas">
+        <img src="/quotation-assets/rann-aerial-sunset.jpg" width="900" height="600" fetchPriority="high" alt=""/>
+        <figcaption className="entry-caption"><strong>The White Rann</strong><span>Kutch, Gujarat</span></figcaption>
+      </figure>
       <section className="entry-form" aria-labelledby="sign-in-title">
-        <div className="entry-wordmark"><span className="entry-compass"><Compass size={22} aria-hidden="true" /></span>The Tourism Experts</div>
+        <div className="entry-form-heading">
+          <div className="entry-wordmark"><span className="entry-compass"><Compass size={19} aria-hidden="true"/></span>The Tourism Experts</div>
+          <button type="button" className="entry-theme-button" aria-label="Choose appearance" aria-haspopup="dialog" aria-expanded={appearanceOpen} onClick={event => { event.currentTarget.focus(); setAppearanceOpen(true); }}>{theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}</button>
+        </div>
         <div className="entry-fields">
-          <h1 id="sign-in-title">Welcome <em>back.</em></h1>
-          <p>Sign in to your travel desk.</p>
+          <h1 id="sign-in-title">Welcome back.</h1>
+          <p>Sign in to your CRM.</p>
           <form onSubmit={submit} aria-busy={loading}>
             <label htmlFor="access-code">Team access code</label>
             <div className="entry-field">
@@ -57,5 +59,8 @@ export const Login = () => {
         <p className="entry-help">Need a code? Ask your team administrator.</p>
       </section>
     </div>
+    <Modal title="Appearance" isOpen={appearanceOpen} onClose={() => setAppearanceOpen(false)}>
+      <AppearanceControl showLabel={false}/>
+    </Modal>
   </main>;
 };

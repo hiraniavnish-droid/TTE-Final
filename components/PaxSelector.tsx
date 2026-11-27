@@ -51,7 +51,7 @@ export const PaxSelector: React.FC<PaxSelectorProps> = ({ value, onChange, readO
   };
 
   const CounterRow = ({ label, count, onUpdate, icon: Icon, min }: { label: string, count: number, onUpdate: (d: number) => void, icon: any, min: number }) => (
-    <div className="flex items-center justify-between py-2">
+    <div className="pax-counter flex items-center justify-between py-2">
       <div className="flex items-center gap-2">
         <div className={cn("p-2 rounded-lg", theme === 'light' ? 'bg-blue-50 text-blue-600' : 'bg-white/10 text-blue-300')}>
             <Icon size={18} />
@@ -95,8 +95,8 @@ export const PaxSelector: React.FC<PaxSelectorProps> = ({ value, onChange, readO
     <div className={cn("rounded-xl border p-4 space-y-4", getBorderClass(), theme === 'light' ? 'bg-white' : 'bg-white/5')}>
       {/* Header */}
       <div className="flex flex-wrap gap-2 justify-between items-center border-b pb-3 border-gray-500/10">
-        <span className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Passenger Composition</span>
-        <div className="px-2 py-1 rounded-md bg-blue-500/20 text-blue-500 text-xs font-bold border border-blue-500/30">
+        <span className="text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)]">Passenger Composition</span>
+        <div className="px-2 py-1 rounded-md bg-[var(--crm-accent-soft)] text-[color:var(--crm-accent)] text-xs font-bold border border-blue-500/30">
           Total Pax: {value.adults + value.children}
         </div>
       </div>

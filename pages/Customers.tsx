@@ -14,11 +14,10 @@ import { bookingVendors, totalVendors, matchesPayment, groupVendorBalances, Paym
 import { TableToolbar, SearchSelect, DateField, SegmentedControl } from '../components/ui/WorkspaceControls';
 import { DataTable, TableColumn, MetricCard } from '../components/ui/WorkspaceVisuals';
 import { Card } from '../components/ui/Card';
-import { TravelObject } from '../components/ui/TravelObject';
 import { Lead } from '../types';
 import { STATUS_COLUMNS } from '../constants';
 import { cn, formatDate } from '../utils/helpers';
-import {
+import { ContactRound,
   ChevronDown,
   Search,
   User,
@@ -285,10 +284,10 @@ export const Customers = () => {
     {key:'destination',label:'Destination',sortValue:r=>r.lead.tripDetails?.destination || '',render:r=>r.lead.tripDetails?.destination || '—'},
     {key:'date',label:'Booked',sortValue:r=>r.lead.wonAt || '',render:r=>r.lead.wonAt ? formatDate(r.lead.wonAt) : r.lead.status === 'Won' ? 'Date not recorded' : r.lead.status},
     {key:'collected',label:'Collected',align:'right',sortValue:r=>r.collected,render:r=>paymentSummaryLoaded ? fmtAmt(r.collected) : '—'},
-    {key:'paid',label:'Vendor paid',align:'right',sortValue:r=>r.vendor.paid,render:r=><div>{fmtAmt(r.vendor.paid)}{r.vendor.owed>0&&<small className="block text-amber-600">{fmtAmt(r.vendor.owed)} owed</small>}</div>},
+    {key:'paid',label:'Vendor paid',align:'right',sortValue:r=>r.vendor.paid,render:r=><div>{fmtAmt(r.vendor.paid)}{r.vendor.owed>0&&<small className="block crm-text-warning">{fmtAmt(r.vendor.owed)} owed</small>}</div>},
     {key:'vendors',label:'Vendors',render:r=>r.vendorNames || '—'},
     ...(user?.role === 'admin' ? [{key:'agent',label:'Agent',render:(r:AccountRow)=>r.lead.assignedTo || 'Unassigned'}] : []),
-    {key:'open',label:'Booking',render:r=><button type="button" className="crm-button text-xs font-semibold text-blue-600 py-2" aria-label={`View booking ${r.lead.leadCode || r.lead.name}`} onClick={()=>setSelectedLead(r.lead.id)}>View booking ↗</button>},
+    {key:'open',label:'Booking',render:r=><button type="button" className="crm-button text-xs font-semibold text-[color:var(--crm-accent)] py-2" aria-label={`View booking ${r.lead.leadCode || r.lead.name}`} onClick={()=>setSelectedLead(r.lead.id)}>View booking ↗</button>},
   ];
   const vendorColumns: TableColumn<VendorBalance & {bookings:Set<string>}>[] = [
     {key:'vendor',label:'Vendor',sortValue:r=>r.name,render:r=><strong>{r.name}</strong>},
@@ -296,11 +295,11 @@ export const Customers = () => {
     {key:'cost',label:'Vendor cost',align:'right',sortValue:r=>r.cost,render:r=>fmtAmt(r.cost)},
     {key:'paid',label:'Vendor paid',align:'right',sortValue:r=>r.paid,render:r=>fmtAmt(r.paid)},
     {key:'owed',label:'Outstanding',align:'right',sortValue:r=>r.owed,render:r=>fmtAmt(r.owed)},
-    {key:'open',label:'Bookings',render:r=><button type="button" className="crm-button text-xs font-semibold text-blue-600 py-2" onClick={()=>{setVendorFilter(r.key);setView('bookings');}}>View bookings ↗</button>},
+    {key:'open',label:'Bookings',render:r=><button type="button" className="crm-button text-xs font-semibold text-[color:var(--crm-accent)] py-2" onClick={()=>{setVendorFilter(r.key);setView('bookings');}}>View bookings ↗</button>},
   ];
   return <div className={cn('travel-customers relative min-h-[calc(100vh-100px)] space-y-4', getTextColor())}>
     <div className="flex items-center justify-between gap-3 flex-wrap">
-      <div className="crm-directory-heading customer-directory-heading"><span className="directory-passport"><TravelObject kind="passport" size={37}/></span><h1 className="text-2xl font-bold tracking-tight">Customers</h1><span className={cn('text-sm font-medium ml-2', muted)}>{filteredRows.length} of {rows.length} bookings</span></div>
+      <div className="crm-directory-heading customer-directory-heading"><span className="directory-passport"><ContactRound size={20} aria-hidden="true"/></span><h1 className="text-2xl font-bold tracking-tight">Customers</h1><span className={cn('text-sm font-medium ml-2', muted)}>{filteredRows.length} of {rows.length} bookings</span></div>
 
     </div>
 

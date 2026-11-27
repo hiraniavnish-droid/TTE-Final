@@ -1,7 +1,7 @@
 import '../styles/travel-workspace.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, CalendarCheck, CalendarRange, Moon, Sun, Droplets, BookUser, Handshake, CreditCard, LogOut, ShieldCheck, Map, Building2, Search, ChevronLeft, ChevronRight, GraduationCap, Plus, Menu, Bell, ArrowUpRight } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarCheck, CalendarRange, Moon, Sun, Compass, BookUser, Handshake, CreditCard, LogOut, ShieldCheck, Map, Building2, Search, ChevronLeft, ChevronRight, GraduationCap, Plus, Menu, Bell, ArrowUpRight } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useLeads } from '../contexts/LeadContext';
@@ -15,7 +15,7 @@ import { GlobalSearch } from './GlobalSearch';
 import { UserAvatar } from './ui/UserAvatar';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
-import { TravelObject } from './ui/TravelObject';
+import { AppearanceControl } from './ui/AppearanceControl';
 import { useReminderNotifications } from '../hooks/useReminderNotifications';
 
 const navigation = [
@@ -57,8 +57,13 @@ export const Layout = () => {
   const isWide = isBoard || location.pathname.startsWith('/leads/') || /builder|quote-trainer/.test(location.pathname);
   const taskCount = useMemo(() => reminders.filter(r => !r.isCompleted && new Date(r.dueDate) < new Date()).length, [reminders]) + getPendingCount(user?.name || '');
   const search = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }));
-  const toggleTheme = () => setTheme(theme === 'light' ? 'dark' : theme === 'dark' ? 'ocean' : 'light');
-  const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Droplets;
+  const toggleTheme = () => setTheme(theme === 'light' ? 'dark' : 'light');
+  const ThemeIcon = theme === 'light' ? Moon : Sun;
+  function openWorkspaceMenu(event: React.MouseEvent<HTMLButtonElement>) {
+    event.currentTarget.focus();
+    setMenuOpen(true);
+  }
+  const themeAction = theme === 'light' ? 'Switch to Night mode' : 'Switch to Day mode';
 
   useEffect(() => {
     if (!isBoard) mainRef.current?.scrollTo({ top: 0 });
@@ -96,7 +101,7 @@ export const Layout = () => {
       <aside className={cn('crm-sidebar', collapsed && 'is-collapsed')} aria-label="Main navigation">
         <div className="travel-rail-head">
           <Link to="/" className="travel-rail-brand" aria-label="The Tourism Experts home" title="The Tourism Experts">
-            <span className="crm-brand-mark travel-brand-tile"><TravelObject kind="compass" size={32}/></span>
+            <span className="crm-brand-mark travel-brand-tile"><Compass size={20} aria-hidden="true"/></span>
             {!collapsed && <span>The Tourism <strong>Experts</strong></span>}
           </Link>
           <button type="button" onClick={() => setAddLeadModalOpen(true)} className="travel-rail-create" aria-label="New lead" title="New lead"><Plus size={17}/>{!collapsed && 'New lead'}</button>
@@ -109,10 +114,10 @@ export const Layout = () => {
           </div>)}
         </nav>
         <div className="crm-sidebar-footer">
-          <button className="travel-rail-account" onClick={() => setMenuOpen(true)} aria-label="Open account and workspace menu" title="Account and workspace menu">
+          <button className="travel-rail-account" onClick={openWorkspaceMenu} aria-label="Open account and workspace menu" aria-haspopup="dialog" aria-expanded={menuOpen} title="Account and workspace menu">
             <UserAvatar name={user?.name || 'Expert'} size={29}/>{!collapsed && <span>{user?.name}</span>}
           </button>
-          <button className="crm-icon-button" onClick={toggleTheme} aria-label={`Change theme, current ${theme}`} title={`Theme: ${theme}`}><ThemeIcon size={17}/></button>
+          <button className="crm-icon-button" onClick={toggleTheme} aria-label={themeAction} title={themeAction}><ThemeIcon size={17}/></button>
           <button className="crm-icon-button crm-collapse" onClick={toggleSidebar} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}>
             {collapsed ? <ChevronRight size={17}/> : <ChevronLeft size={17}/>}
           </button>
@@ -122,14 +127,14 @@ export const Layout = () => {
       <div className="crm-workspace">
         <header className="crm-topbar">
           <Link to="/" className="crm-mobile-brand" aria-label="The Tourism Experts home">
-            <span className="crm-brand-mark travel-brand-tile"><TravelObject kind="compass" size={28}/></span>
+            <span className="crm-brand-mark travel-brand-tile"><Compass size={19} aria-hidden="true"/></span>
             <span>The Tourism <strong>Experts</strong></span>
           </Link>
           <div className="crm-topbar-actions">
             <button className="crm-icon-button" onClick={search} aria-label="Search workspace" title="Search workspace"><Search size={19}/></button>
             <Button onClick={() => setAddLeadModalOpen(true)} className="crm-new-lead" aria-label="New lead"><Plus size={16}/><span>New lead</span></Button>
-            <button className="crm-icon-button crm-shell-theme" onClick={toggleTheme} aria-label={`Change theme, current ${theme}`} title={`Theme: ${theme}`}><ThemeIcon size={18}/></button>
-            <button className="crm-icon-button crm-shell-profile" onClick={() => setMenuOpen(true)} aria-label="Open account and workspace menu">
+            <button className="crm-icon-button crm-shell-theme" onClick={toggleTheme} aria-label={themeAction} title={themeAction}><ThemeIcon size={18}/></button>
+            <button className="crm-icon-button crm-shell-profile" onClick={openWorkspaceMenu} aria-label="Open account and workspace menu" aria-haspopup="dialog" aria-expanded={menuOpen}>
               <UserAvatar name={user?.name || 'Expert'} size={30}/>
             </button>
           </div>
@@ -148,7 +153,7 @@ export const Layout = () => {
             <span className="relative"><item.icon size={21}/>{item.path === '/reminders' && taskCount > 0 && <i className="crm-notification-dot"/>}</span>
             <span>{item.path === '/' ? 'Overview' : item.path === '/reminders' ? 'Tasks' : item.label}</span>
           </NavLink>)}
-          <button className={cn('crm-bottom-link', dockIndex === primaryNavigation.length && 'is-active')} onClick={() => setMenuOpen(true)} aria-haspopup="dialog" aria-expanded={menuOpen}><Menu size={21}/><span>More</span></button>
+          <button className={cn('crm-bottom-link', dockIndex === primaryNavigation.length && 'is-active')} onClick={openWorkspaceMenu} aria-haspopup="dialog" aria-expanded={menuOpen}><Menu size={21}/><span>More</span></button>
         </nav>
       </div>
       <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title="Your workspace">
@@ -160,7 +165,7 @@ export const Layout = () => {
           </section>)}
         </nav>
         <div className="crm-menu-settings">
-          <button onClick={toggleTheme}><ThemeIcon size={18}/><span>Appearance: {theme}</span><ChevronRight size={16}/></button>
+          <AppearanceControl/>
           {'Notification' in window && Notification.permission !== 'granted' && <button onClick={async () => {
             try { const result = await Notification.requestPermission(); setNotificationMessage(result === 'granted' ? 'Reminder alerts enabled' : 'Browser alerts are not enabled'); }
             catch { setNotificationMessage('This browser does not support reminder alerts'); }

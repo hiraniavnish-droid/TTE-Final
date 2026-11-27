@@ -123,7 +123,7 @@ export const RateWallCard: React.FC<Props> = ({ entry, bandTone, selectedKeys, o
     if (!isQuotable(row)) {
       return (
         <span key={row.key}
-          className={cn('flex items-center gap-1.5 w-full px-2 py-0.5 rounded-lg border border-dashed opacity-60',
+          className={cn('flex items-center gap-1.5 w-full px-2 py-0.5 rounded-lg border border-dashed',
             small ? 'text-[10px]' : 'text-[10.5px]', cellBorder, getSecondaryTextColor())}>
           {row.planLabel && <span className="truncate">{row.planLabel}</span>}
           <span className="ml-auto shrink-0 font-semibold">{row.blockedReason}</span>
@@ -303,7 +303,7 @@ export const RateWallCard: React.FC<Props> = ({ entry, bandTone, selectedKeys, o
           when something ISN'T straightforward, so it now only appears as the
           amber flag below when resolutionOk is false. */}
       {!entry.resolutionOk && !entry.festiveFlag && (
-        <div className={cn('flex items-center gap-1 text-[9.5px] mt-0.5', 'text-amber-500')}>
+        <div className={cn('flex items-center gap-1 text-[9.5px] mt-0.5', 'crm-text-warning')}>
           <Wand2 size={9} className="shrink-0" /> {entry.resolutionChip}
         </div>
       )}

@@ -1,12 +1,11 @@
 import '../styles/work-areas.css';
-import { TravelObject } from '../components/ui/TravelObject';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useTasks, TeamTask, TaskPriority, TaskStatus } from '../contexts/TaskContext';
 import { cn, formatDate, timeAgo, generateId } from '../utils/helpers';
-import {
+import { CircleCheck,
   Plus, Send, CheckCircle2, Clock, AlertTriangle, Flame,
   ArrowRight, User, Calendar, Tag, Link, MessageSquare,
   Trash2, X, ChevronRight, Check, ExternalLink
@@ -18,7 +17,7 @@ const PRIORITY_CONFIG: Record<TaskPriority, { label: string; color: string; dot:
   low:    { label: 'Low',    color: 'bg-slate-100 text-slate-500', dot: 'bg-slate-400' },
   normal: { label: 'Normal', color: 'bg-blue-100 text-blue-600',  dot: 'bg-blue-400' },
   high:   { label: 'High',   color: 'bg-amber-100 text-amber-700',dot: 'bg-amber-400' },
-  urgent: { label: 'Urgent', color: 'bg-red-100 text-red-600',    dot: 'bg-red-500' },
+  urgent: { label: 'Urgent', color: 'crm-tint-danger',    dot: 'bg-red-500' },
 };
 
 const STATUS_CONFIG: Record<TaskStatus, { label: string; color: string }> = {
@@ -145,7 +144,7 @@ const TaskThread: React.FC<{
                 {msg.author[0].toUpperCase()}
               </div>
               <div className={cn('max-w-[75%] space-y-0.5', isMe ? 'items-end' : 'items-start', 'flex flex-col')}>
-                <div className={cn('text-[9px] font-bold flex items-center gap-1', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
+                <div className={cn('text-[9px] font-bold flex items-center gap-1', 'text-[color:var(--crm-muted)]')}>
                   {msg.author} {isAdmin && !isMe && <span className={cn('px-1 py-0 rounded text-[8px]', theme === 'light' ? 'bg-slate-200 text-slate-600' : 'bg-white/15 text-white/70')}>ADMIN</span>}
                   · {timeAgo(msg.createdAt)}
                 </div>
@@ -255,7 +254,7 @@ const TaskCard: React.FC<{
               <button id={`open-task-${task.id}`} onClick={e => { e.stopPropagation(); onSelect(); }} className="task-open">{task.title}</button>
             </h4>
             {task.description && (
-              <p className={cn('text-[11px] mt-0.5 line-clamp-1', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
+              <p className={cn('text-[11px] mt-0.5 line-clamp-1', 'text-[color:var(--crm-muted)]')}>
                 {task.description}
               </p>
             )}
@@ -271,7 +270,7 @@ const TaskCard: React.FC<{
           <User size={8} /> {task.assignedTo}
         </span>
         {task.dueDate && (
-          <span className={cn('text-[9px] px-1.5 py-0.5 rounded-full flex items-center gap-1 font-semibold', isOverdue ? 'bg-red-100 text-red-600' : (theme === 'light' ? 'bg-slate-100 text-slate-500' : 'bg-white/10 text-white/40'))}>
+          <span className={cn('text-[9px] px-1.5 py-0.5 rounded-full flex items-center gap-1 font-semibold', isOverdue ? 'crm-tint-danger' : (theme === 'light' ? 'bg-slate-100 text-slate-500' : 'bg-white/10 text-white/40'))}>
             <Calendar size={8} /> {isOverdue ? 'Overdue · ' : ''}{formatDate(task.dueDate)}
           </span>
         )}
@@ -471,12 +470,12 @@ export const Reminders = () => {
           <div className="flex items-baseline gap-2.5 mb-1">
             <h1 className={cn('text-2xl font-bold tracking-tight', getTextColor())}>Tasks &amp; follow-ups</h1>
             {pendingCount > 0 && !isAdmin && (
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-600">
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full crm-tint-danger">
                 {pendingCount} pending
               </span>
             )}
           </div>
-          <p className={cn('text-sm', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
+          <p className={cn('text-sm', 'text-[color:var(--crm-muted)]')}>
             {isAdmin ? 'Assign and track tasks across your team' : 'Your assigned tasks and conversations'}
           </p>
         </div>
@@ -556,7 +555,7 @@ export const Reminders = () => {
             <div>
               <div className="flex items-center gap-2 mb-2.5">
                 <div className="w-2 h-2 rounded-full bg-blue-400" />
-                <span className="text-[10px] font-bold uppercase tracking-wider opacity-50">In Progress</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--crm-muted)]">In Progress</span>
               </div>
               <div className="space-y-2">
                 {grouped.in_progress.map(t => (
@@ -572,7 +571,7 @@ export const Reminders = () => {
             <div>
               <div className="flex items-center gap-2 mb-2.5">
                 <div className="w-2 h-2 rounded-full bg-slate-400" />
-                <span className="text-[10px] font-bold uppercase tracking-wider opacity-50">Pending</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--crm-muted)]">Pending</span>
               </div>
               <div className="space-y-2">
                 {grouped.pending.map(t => (
@@ -588,7 +587,7 @@ export const Reminders = () => {
             <div>
               <div className="flex items-center gap-2 mb-2.5">
                 <div className="w-2 h-2 rounded-full bg-emerald-400" />
-                <span className="text-[10px] font-bold uppercase tracking-wider opacity-50">Completed</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--crm-muted)]">Completed</span>
               </div>
               <div className="space-y-2">
                 {grouped.completed.map(t => (
@@ -616,7 +615,7 @@ export const Reminders = () => {
       <div role="status" aria-live="polite" className="task-receipt-slot">
         {finishedTask && tasks.some(t => t.id === finishedTask.id && t.status === 'completed') &&
           <span key={finishedTask.id} className="task-receipt">
-            <span className="task-receipt-seal" aria-hidden="true"><TravelObject kind="check" size={44}/></span>
+            <span className="task-receipt-seal" aria-hidden="true"><CircleCheck size={21} aria-hidden="true"/></span>
             <span className="task-receipt-copy"><small>Task completed</small><strong>{finishedTask.title}</strong></span>
           </span>}
       </div>

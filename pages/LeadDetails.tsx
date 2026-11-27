@@ -224,7 +224,7 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                         <div className="space-y-1">
-                            <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>
+                            <label className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>
                                 Total Selling Price
                             </label>
                             <div className={cn("text-2xl font-mono font-bold", getTextColor())}>
@@ -233,7 +233,7 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
                         </div>
 
                         <div className="space-y-1">
-                            <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>
+                            <label className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>
                                 Total Net Cost
                             </label>
                             <div className={cn("text-2xl font-mono font-medium opacity-70", getTextColor())}>
@@ -246,7 +246,7 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
 
             <Card className={cn("transition-all duration-500 border", marginBg || "border-transparent")}>
                 <div className="flex items-center gap-2.5 mb-3 border-b border-gray-500/10 pb-3">
-                    <div className={cn("p-2 rounded-lg", theme === 'light' ? 'bg-emerald-50 text-emerald-600' : 'bg-emerald-500/20 text-emerald-300')}>
+                    <div className={cn("p-2 rounded-lg", theme === 'light' ? 'crm-tint-success' : 'bg-emerald-500/20 text-emerald-300')}>
                         <TrendingUp size={18} strokeWidth={2.5} />
                     </div>
                     <h3 className={cn("text-base font-bold font-serif", getTextColor())}>Profit Analysis</h3>
@@ -254,7 +254,7 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
 
                 <div className="grid grid-cols-2 gap-8 items-center">
                     <div>
-                        <p className={cn("text-xs font-bold uppercase tracking-wider opacity-60 mb-1", getTextColor())}>Gross Profit</p>
+                        <p className={cn("text-xs font-bold uppercase tracking-wider mb-1", getTextColor())}>Gross Profit</p>
                         <div className={cn("text-4xl font-bold font-mono tracking-tight", marginColor)}>
                             {formatCurrency(grossProfit)}
                         </div>
@@ -266,7 +266,7 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
                     </div>
 
                     <div className="flex flex-col items-end">
-                        <p className={cn("text-xs font-bold uppercase tracking-wider opacity-60 mb-1", getTextColor())}>Margin</p>
+                        <p className={cn("text-xs font-bold uppercase tracking-wider mb-1", getTextColor())}>Margin</p>
                         <div className={cn("text-3xl font-bold font-mono flex items-center gap-1", marginColor)}>
                             {marginPercent.toFixed(1)}%
                         </div>
@@ -493,10 +493,10 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                       {/* Contact */}
                       <div className="space-y-4">
-                          <h4 className={cn("text-xs font-bold uppercase tracking-wider opacity-50", getTextColor())}>Contact Info</h4>
+                          <h4 className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>Contact Info</h4>
                           <div className="space-y-3">
                               <div>
-                                  <label className="text-[10px] opacity-50 block mb-1">Name</label>
+                                  <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Name</label>
                                   {isEditing ? (
                                       <input
                                           aria-label="Name" value={formData.name}
@@ -509,7 +509,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                                   )}
                               </div>
                               <div>
-                                  <label className="text-[10px] opacity-50 block mb-1">Phone</label>
+                                  <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Phone</label>
                                   {isEditing ? (
                                       <input
                                           aria-label="Phone" value={formData.contact.phone}
@@ -529,7 +529,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                                   )}
                               </div>
                               <div>
-                                  <label className="text-[10px] opacity-50 block mb-1">Email</label>
+                                  <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Email</label>
                                   {isEditing ? (
                                       <input
                                           aria-label="Email" value={formData.contact.email}
@@ -541,7 +541,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                                   )}
                               </div>
                               <div>
-                                  <label className="text-[10px] opacity-50 block mb-1">Assigned To</label>
+                                  <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Assigned To</label>
                                   {isEditing && user?.role === 'admin' ? (
                                       <SearchSelect label="Assigned employee" value={formData.assignedTo || 'Unassigned'} allowClear={false} disabled={profileSaving} options={[{ value: 'Unassigned', label: 'Unassigned' }, ...users.filter(u => u.role === 'agent').map(u => ({ value: u.name, label: u.name }))]} onChange={value => setFormData({...formData, assignedTo: value === 'Unassigned' ? null : value})} />
                                   ) : (
@@ -549,7 +549,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                                   )}
                               </div>
                               <div>
-                                  <label className="text-[10px] opacity-50 block mb-1">Lead Source</label>
+                                  <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Lead Source</label>
                                   <span className="text-sm font-medium">{lead.source || 'Manual CRM entry'}</span>
                               </div>
                           </div>
@@ -557,11 +557,11 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
 
                       {/* Key Details */}
                       <div className="space-y-4">
-                          <h4 className={cn("text-xs font-bold uppercase tracking-wider opacity-50", getTextColor())}>Trip Basics</h4>
+                          <h4 className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>Trip Basics</h4>
                           <div className="space-y-3">
                               <div className="grid grid-cols-2 gap-4">
                                   <div>
-                                      <label className="text-[10px] opacity-50 block mb-1">Destination</label>
+                                      <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Destination</label>
                                       {isEditing ? (
                                           <input
                                               aria-label="Destination" value={formData.tripDetails.destination}
@@ -573,7 +573,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                                       )}
                                   </div>
                                   <div className="ui-trip-date">
-                                      <label className="text-[10px] opacity-50 block mb-1">Start Date</label>
+                                      <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Start Date</label>
                                       {isEditing ? (
                                           <DateField label="Trip start date"
                                               value={formData.tripDetails.startDate}
@@ -587,7 +587,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                               </div>
                               <div className="grid grid-cols-2 gap-4">
                                   <div>
-                                      <label className="text-[10px] opacity-50 block mb-1">Nights</label>
+                                      <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Nights</label>
                                       {isEditing ? (
                                           <input
                                               type="number"
@@ -601,7 +601,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                                       )}
                                   </div>
                                   <div>
-                                      <label className="text-[10px] opacity-50 block mb-1">Budget</label>
+                                      <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Budget</label>
                                       {isEditing ? (
                                           <input
                                               type="number"
@@ -610,7 +610,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                                               className={editInputClass}
                                           />
                                       ) : (
-                                          <span className="text-sm font-mono font-bold text-emerald-600">{formatCurrency(lead.tripDetails.budget)}</span>
+                                          <span className="text-sm font-mono font-bold crm-text-success">{formatCurrency(lead.tripDetails.budget)}</span>
                                       )}
                                   </div>
                               </div>
@@ -639,7 +639,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
 
                   {Object.keys(lead.tripDetails.websiteFields || {}).length > 0 && (
                       <div className="mt-6 pt-5 border-t border-gray-500/10">
-                          <p className={cn("text-xs font-bold uppercase tracking-wider opacity-50 mb-3", getTextColor())}>Website Enquiry Details</p>
+                          <p className={cn("text-xs font-bold uppercase tracking-wider mb-3", getTextColor())}>Website Enquiry Details</p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
                               {Object.entries(lead.tripDetails.websiteFields || {}).map(([label, value]) => (
                                   <div key={label} className="min-w-0">
@@ -690,7 +690,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                   <div className="h-3.5 w-px bg-current opacity-20"></div>
                   <div className="flex items-center gap-1.5">
                       <DollarSign size={15} strokeWidth={2.5} className="text-emerald-500" />
-                      <span className="font-mono font-bold tracking-tight text-emerald-600">{formatCurrency(lead.tripDetails.budget)}</span>
+                      <span className="font-mono font-bold tracking-tight crm-text-success">{formatCurrency(lead.tripDetails.budget)}</span>
                   </div>
                   <div className="h-3.5 w-px bg-current opacity-20"></div>
                   <div className="flex items-center gap-1.5">
@@ -751,7 +751,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                   </Button>
               </div><Card noPadding className="max-h-[300px] flex flex-col">
                   <div className={cn("p-4 border-b border-gray-500/10 flex justify-between items-center", theme === 'light' ? 'bg-slate-50/50' : 'bg-white/5')}>
-                      <span className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Pending Tasks</span>
+                      <span className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>Pending Tasks</span>
                       <span className={cn("text-xs px-2 py-0.5 rounded-full font-bold", theme === 'light' ? 'bg-slate-200 text-slate-600' : 'bg-white/10 text-white')}>{reminders.filter(r => !r.isCompleted).length}</span>
                   </div>
                   <div className="overflow-y-auto p-2 space-y-1">
@@ -765,7 +765,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                               </div>
                               <div className="flex-1 min-w-0">
                                   <p className={cn("text-sm font-medium leading-tight", getTextColor())}>{r.task}</p>
-                                  <p className="text-[10px] opacity-50 mt-1 font-mono">{formatDate(r.dueDate)}</p>
+                                  <p className="text-[10px] text-[color:var(--crm-muted)] mt-1 font-mono">{formatDate(r.dueDate)}</p>
                               </div>
                           </div>
                       ))}
@@ -832,11 +832,11 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
       <Modal isOpen={isReminderModalOpen} onClose={() => setReminderModalOpen(false)} title="Set Follow-up">
           <form onSubmit={handleAddReminder} className="space-y-4">
               <div className="space-y-1.5">
-                  <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Task</label>
+                  <label className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>Task</label>
                   <input name="task" required placeholder="e.g. Call to discuss budget" className={cn("w-full p-3 rounded-lg border outline-none", getInputClass())} autoFocus />
               </div>
               <div className="space-y-1.5">
-                  <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Due Date</label>
+                  <label className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>Due Date</label>
                   <input name="dueDate" type="datetime-local" required className={cn("w-full p-3 rounded-lg border outline-none font-mono", getInputClass())} />
               </div>
               <div className="flex justify-end pt-2">
