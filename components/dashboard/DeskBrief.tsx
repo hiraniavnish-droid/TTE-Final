@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowDownRight, ArrowUpRight, CalendarDays } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { BrandMotif } from '../ui/BrandLogo';
 import { AtlasArt } from '../ui/AtlasArt';
 import './desk-brief.css';
 
@@ -29,6 +30,7 @@ export function DeskBrief({date, dateLabel, greeting, name, enquiries, departure
         <h1>{greeting}, {name}.</h1>
       </div>
       <div className="brief-atlas" aria-hidden="true">
+        <BrandMotif className="brief-brand-motif"/>
         <span className="brief-atlas-ring"/>
         <AtlasArt object="terrain" size={330} className="brief-atlas-terrain"/>
         <AtlasArt object="compass" size={112} className="brief-atlas-compass"/>

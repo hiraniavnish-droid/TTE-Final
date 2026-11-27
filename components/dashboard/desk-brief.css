@@ -124,3 +124,13 @@
   .desk-brief:focus-within .brief-atlas-compass {translate:0 -4px;rotate:-4deg;}
   @keyframes atlas-arrive {from{opacity:.35;translate:0 8px;}}
 }
+
+.brief-brand-motif {
+  position: absolute; width: min(52%, 225px); height: auto;
+  inset: -11% -5% auto auto; opacity: .15; pointer-events: none;
+  filter: drop-shadow(0 0 12px #b2d1ff70);
+}
+@media (max-width: 359px) {
+  .brief-metric > :is(a, button, div) { padding-inline-end: 12px; }
+  .brief-metric > :is(a, button, div) > span { padding-inline-end: 12px; }
+}

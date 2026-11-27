@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowRight, Compass, Eye, EyeOff, KeyRound, Moon, Sun } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, KeyRound, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { AppearanceControl } from '../components/ui/AppearanceControl';
 import { useTheme } from '../contexts/ThemeContext';
+import { BrandLogo, BrandMotif } from '../components/ui/BrandLogo';
 import { AtlasArt } from '../components/ui/AtlasArt';
 import './login.css';
 
@@ -36,12 +37,13 @@ export const Login = () => {
     <div className="entry-spread">
       <figure className="entry-atlas">
         <img src="/quotation-assets/rann-aerial-sunset.jpg" width="900" height="600" fetchPriority="high" alt=""/>
+        <BrandMotif className="entry-brand-motif"/>
         <AtlasArt object="compass" size={220} className="entry-atlas-object"/>
         <figcaption className="entry-caption"><strong>The White Rann</strong><span>Kutch, Gujarat</span></figcaption>
       </figure>
       <section className="entry-form" aria-labelledby="sign-in-title">
         <div className="entry-form-heading">
-          <div className="entry-wordmark"><span className="entry-compass"><Compass size={19} aria-hidden="true"/></span>The Tourism Experts</div>
+          <BrandLogo tone={theme === 'light' ? 'navy' : 'ice'} alt="The Tourism Experts"/>
           <button type="button" className="entry-theme-button" aria-label="Choose appearance" aria-haspopup="dialog" aria-expanded={appearanceOpen} onClick={event => { event.currentTarget.focus(); setAppearanceOpen(true); }}>{theme === 'light' ? <Moon size={17}/> : <Sun size={17}/>}</button>
         </div>
         <div className="entry-fields">
