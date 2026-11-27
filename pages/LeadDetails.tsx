@@ -297,8 +297,8 @@ const LEAD_SECTIONS = [
   { key: 'trip', label: 'Trip details', icon: MapPin },
   { key: 'activity', label: 'Activity & chat', icon: MessageCircle },
   { key: 'payments', label: 'Payments', icon: CreditCard },
-  { key: 'quotes', label: 'Quotations', icon: Calculator },
   { key: 'documents', label: 'Documents', icon: FileText },
+  { key: 'quotes', label: 'Quotations', icon: Calculator },
 ] as const;
 
 type LeadSectionKey = typeof LEAD_SECTIONS[number]['key'];
@@ -357,6 +357,15 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
     if (!section) return;
     section.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true });
     section.scrollIntoView({ block: 'start' });
+    const sidebar = section.parentElement;
+    if (sidebar?.classList.contains('lead-record-sidebar') && sidebar.scrollHeight > sidebar.clientHeight) {
+      const navigation = sidebar.closest('.lead-record')?.querySelector('.lead-section-nav');
+      const visibleTop = Math.max(
+        sidebar.getBoundingClientRect().top + sidebar.clientTop,
+        (navigation?.getBoundingClientRect().bottom ?? 0) + 4
+      );
+      sidebar.scrollTop += section.getBoundingClientRect().top - visibleTop;
+    }
   };
   const openFollowUp = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.currentTarget.focus({ preventScroll: true });
@@ -772,15 +781,15 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
           <LeadRecordSection id={sectionId('payments')} title="Payments" icon={CreditCard} defer>
             <PaymentLinkWidget key={lead.id} lead={lead}/>
           </LeadRecordSection>
+          <LeadRecordSection id={sectionId('documents')} title="Documents" icon={FileText} defer>
+            <DocumentsPanel key={lead.id} leadId={lead.id} uploadedBy={user?.name || 'Unknown'}/>
+          </LeadRecordSection>
         </aside>
         <div className="lead-record-continuation">
           <LeadRecordSection id={sectionId('quotes')} title="Quotations" icon={Calculator}>
             <CommercialsView key={lead.id} lead={lead}
               commercials={formData.commercials || { sellingPrice: 0, netCost: 0, vendorId: '' }}
               onEdit={() => setIsVendorModalOpen(true)} onSaveVendor={handleSaveGeneratedVendor} onLogNote={handleLogQuoteNote}/>
-          </LeadRecordSection>
-          <LeadRecordSection id={sectionId('documents')} title="Documents" icon={FileText} defer>
-            <DocumentsPanel key={lead.id} leadId={lead.id} uploadedBy={user?.name || 'Unknown'}/>
           </LeadRecordSection>
         </div>
       </div>

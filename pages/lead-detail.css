@@ -99,7 +99,7 @@
   .lead-record-sidebar {
     grid-area: actions;
     position: sticky;
-    top: 60px;
+    top: var(--lead-section-top);
     max-height: calc(100dvh - var(--lead-section-top) - 74px);
     overflow-y: auto;
     padding: 2px 3px 4px;
