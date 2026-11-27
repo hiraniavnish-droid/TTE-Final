@@ -93,6 +93,7 @@
     "avoid": []
   },
   "decisions": [
+    "On desktop, Lead Details keeps the guest record and quotes on the left and follow-ups, payments and compact activity shortcuts on the right. WhatsApp and notes open in accessible dialogs. On phones, sections stack in the same record.",
     "Lead Details uses a continuous record with contact and trip facts near the top. Sticky shortcuts scroll to activity, quotations, payments and documents without replacing content.",
     "4 November 2026: User requested a cohesive professional refresh and fixes for phone layout failures and returning-browser load errors. Use a restrained blue and slate system, grouped desktop navigation, four mobile destinations plus a complete More menu, consistent shared controls and clean metric cards.",
     "Replace runtime Tailwind CDN generation with bundled, versioned CSS. Preserve all existing server integrations and quotation engines.",

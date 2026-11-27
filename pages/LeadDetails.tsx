@@ -66,6 +66,7 @@ import {
   ThumbsDown,
   Minus,
   CreditCard,
+  ChevronRight,
   FileText,
   LayoutList
 } from 'lucide-react';
@@ -294,8 +295,8 @@ const LEAD_SECTIONS = [
   { key: 'overview', label: 'Overview', icon: LayoutList },
   { key: 'trip', label: 'Trip details', icon: MapPin },
   { key: 'activity', label: 'Activity & chat', icon: MessageCircle },
-  { key: 'quotes', label: 'Quotations', icon: Calculator },
   { key: 'payments', label: 'Payments', icon: CreditCard },
+  { key: 'quotes', label: 'Quotations', icon: Calculator },
   { key: 'documents', label: 'Documents', icon: FileText },
 ] as const;
 
@@ -338,6 +339,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
   const { theme, getTextColor, getSecondaryTextColor, getInputClass } = useTheme();
 
   const [interactionText, setInteractionText] = useState('');
+  const [notesOpen, setNotesOpen] = useState(false);
   const [interactionType, setInteractionType] = useState<InteractionType>('Note');
   const [interactionSentiment, setInteractionSentiment] = useState<Sentiment>('Neutral');
   const [isReminderModalOpen, setReminderModalOpen] = useState(false);
@@ -369,7 +371,14 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
     if (lead && !isEditing) setFormData(lead);
   }, [lead, isEditing]);
 
-  useEffect(() => { setIsEditing(false); setProfileError(''); }, [id]);
+  useEffect(() => {
+    setIsEditing(false);
+    setProfileError('');
+    setNotesOpen(false);
+    setInteractionText('');
+    setInteractionType('Note');
+    setInteractionSentiment('Neutral');
+  }, [id]);
 
   useEffect(() => { onDirtyChange?.(isEditing && !!lead && !!formData && JSON.stringify(formData)!==JSON.stringify(lead)); }, [isEditing,formData,lead,onDirtyChange]);
 
@@ -377,7 +386,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
   if (!lead && loadError) return <div className="p-8 text-center">{loadError} <button onClick={retryLoad}>Retry</button></div>;
   if (!lead || !formData) return <div className={cn("p-8 text-center opacity-50 font-mono", getTextColor())}>Lead not found</div>;
 
-  const interactions = getLeadInteractions(lead.id);
+  const activity = getLeadInteractions(lead.id).filter(interaction => interaction.type !== 'WhatsApp');
   const reminders = getLeadReminders(lead.id);
   const upcoming = reminders.filter(reminder => !reminder.isCompleted)
       .sort((first, second) => new Date(first.dueDate).getTime() - new Date(second.dueDate).getTime());
@@ -708,89 +717,112 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
       <section className="lead-overview-progress" aria-label="Pipeline">
         <WorkflowStepper currentStatus={lead.status} onStepClick={handleStepClick}/>
       </section>
-      <section className="lead-follow-up" aria-labelledby={recordId + '-follow-up'}>
-        <span className="lead-record-icon"><Clock size={17} aria-hidden="true"/></span>
-        <div className="lead-follow-up-body">
-          <h2 id={recordId + '-follow-up'}>Next follow-up</h2>
-          {nextFollowUp ? <>
-            <strong className="lead-next-task">{nextFollowUp.task}</strong>
-            <div className="lead-overview-meta">
-              {new Date(nextFollowUp.dueDate) < new Date() && <span className="crm-tint-danger">Overdue</span>}
-              <time dateTime={nextFollowUp.dueDate}>{new Date(nextFollowUp.dueDate).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZone:'Asia/Kolkata' })}</time>
+      <div className="lead-record-columns">
+        <LeadRecordSection id={sectionId('trip')} title="Trip details" icon={MapPin}
+          action={!isEditing && <Button variant="secondary" size="sm" className="lead-section-action" onClick={editProfile}><Pencil size={14} aria-hidden="true"/>Edit trip details</Button>}>
+          {profileContent}
+        </LeadRecordSection>
+        <aside className="lead-record-sidebar" aria-label="Lead actions">
+          <section className="lead-follow-up" aria-labelledby={recordId + '-follow-up'}>
+            <span className="lead-record-icon"><Clock size={17} aria-hidden="true"/></span>
+            <div className="lead-follow-up-body">
+              <h2 id={recordId + '-follow-up'}>Next follow-up</h2>
+              {nextFollowUp ? <>
+                <strong className="lead-next-task">{nextFollowUp.task}</strong>
+                <div className="lead-overview-meta">
+                  {new Date(nextFollowUp.dueDate) < new Date() && <span className="crm-tint-danger">Overdue</span>}
+                  <time dateTime={nextFollowUp.dueDate}>{new Date(nextFollowUp.dueDate).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZone:'Asia/Kolkata' })}</time>
+                </div>
+              </> : <p>No follow-up scheduled.</p>}
             </div>
-          </> : <p>No follow-up scheduled.</p>}
+            {upcoming.length > 1 && <details className="lead-remaining-tasks"><summary>{upcoming.length - 1} more follow-ups</summary>
+              <ul>{upcoming.slice(1).map(reminder => <li key={reminder.id}>{reminder.task} · {formatDate(reminder.dueDate)}</li>)}</ul>
+            </details>}
+          </section>
+          <LeadRecordSection id={sectionId('activity')} title="Activity & chat" icon={MessageCircle}>
+            <div className="lead-activity-launchers">
+              <WhatsAppChatWidget key={lead.id} lead={lead}/>
+              <button type="button" className="lead-activity-launcher" aria-haspopup="dialog" onClick={event => {
+                event.currentTarget.focus({preventScroll: true});
+                setNotesOpen(true);
+              }}>
+                <span className="lead-record-icon"><ClipboardList size={16} aria-hidden="true"/></span>
+                <span><strong>Notes & activity</strong><small>{interactionText.trim() ? 'Draft note' : activity.length === 1 ? '1 recorded entry' : activity.length ? `${activity.length} recorded entries` : 'Log a note or call'}</small></span>
+                <ChevronRight size={16} aria-hidden="true"/>
+              </button>
+            </div>
+          </LeadRecordSection>
+          <LeadRecordSection id={sectionId('payments')} title="Payments" icon={CreditCard} defer>
+            <PaymentLinkWidget key={lead.id} lead={lead}/>
+          </LeadRecordSection>
+        </aside>
+        <div className="lead-record-continuation">
+          <LeadRecordSection id={sectionId('quotes')} title="Quotations" icon={Calculator}>
+            <CommercialsView key={lead.id} lead={lead}
+              commercials={formData.commercials || { sellingPrice: 0, netCost: 0, vendorId: '' }}
+              onEdit={() => setIsVendorModalOpen(true)} onSaveVendor={handleSaveGeneratedVendor} onLogNote={handleLogQuoteNote}/>
+          </LeadRecordSection>
+          <LeadRecordSection id={sectionId('documents')} title="Documents" icon={FileText} defer>
+            <DocumentsPanel key={lead.id} leadId={lead.id} uploadedBy={user?.name || 'Unknown'}/>
+          </LeadRecordSection>
         </div>
-        {upcoming.length > 1 && <details className="lead-remaining-tasks"><summary>{upcoming.length - 1} more follow-ups</summary>
-          <ul>{upcoming.slice(1).map(reminder => <li key={reminder.id}>{reminder.task} · {formatDate(reminder.dueDate)}</li>)}</ul>
-        </details>}
-      </section>
+      </div>
 
-      <LeadRecordSection id={sectionId('trip')} title="Trip details" icon={MapPin}
-        action={!isEditing && <Button variant="secondary" size="sm" className="lead-section-action" onClick={editProfile}><Pencil size={14} aria-hidden="true"/>Edit trip details</Button>}>
-        {profileContent}
-      </LeadRecordSection>
-      <LeadRecordSection id={sectionId('activity')} title="Activity & chat" icon={MessageCircle}>
-        <div className="lead-conversation-layout"><div className="lead-activity-column"><Card noPadding className="p-3">
-                      <form onSubmit={handleLogInteraction}>
-                          <label className="lead-activity-kind">Log activity <select value={interactionType} onChange={event => setInteractionType(event.target.value as InteractionType)}><option>Note</option><option>Call</option><option>Email</option></select></label>
-                          <div className="relative">
-                              <input
-                                  aria-label="Log a call, note or update" placeholder="Log a call, note, or update..."
-                                  className={cn("w-full bg-transparent text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--crm-accent)] pr-10", getInputClass(), "border-none shadow-none focus:ring-0")}
-                                  value={interactionText}
-                                  onChange={(e) => setInteractionText(e.target.value)}
-                              />
-                              <button
-                                  aria-label="Save interaction" type="submit"
-                                  disabled={!interactionText.trim()}
-                                  className={cn(
-                                      "absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-full disabled:opacity-30 disabled:hover:bg-transparent transition-all active:scale-90",
-                                      theme === 'light' ? 'text-slate-900 hover:bg-slate-100' : 'text-white hover:bg-white/10'
-                                  )}
-                              >
-                                  <Send size={14} strokeWidth={2.5} />
-                              </button>
-                          </div>
-                          {interactionText.trim() && (
-                              <div className="lead-activity-sentiment flex flex-wrap items-center gap-1.5 mt-2 pt-2 border-t border-gray-100/50">
-                                  <span className={cn("text-[10px] font-semibold opacity-40 mr-0.5", getTextColor())}>Sentiment:</span>
-                                  {(['Positive', 'Neutral', 'Negative'] as Sentiment[]).map(s => (
-                                      <button
-                                          key={s}
-                                          type="button"
-                                          aria-pressed={interactionSentiment === s}
-                                          onClick={() => setInteractionSentiment(s)}
-                                          className={cn(
-                                              "text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all inline-flex items-center gap-1 active:scale-95",
-                                              interactionSentiment === s
-                                                  ? s === 'Positive' ? 'bg-emerald-100 text-emerald-700 border-emerald-300'
-                                                  : s === 'Negative' ? 'bg-rose-100 text-rose-700 border-rose-300'
-                                                  : 'bg-slate-100 text-slate-600 border-slate-300'
-                                                  : 'border-transparent text-gray-400 hover:border-gray-200'
-                                          )}
-                                      >
-                                          {s === 'Positive' ? <ThumbsUp size={11} strokeWidth={2.5} /> : s === 'Negative' ? <ThumbsDown size={11} strokeWidth={2.5} /> : <Minus size={11} strokeWidth={2.5} />}
-                                          {s}
-                                      </button>
-                                  ))}
-                              </div>
-                          )}
-                      </form>
-                  </Card><Card><ActivityTimeline events={interactions.map(interaction => ({ ...interaction, type: interaction.sentiment && interaction.sentiment !== 'Neutral' ? `${interaction.type} · ${interaction.sentiment}` : interaction.type }))}/></Card>
-          </div><WhatsAppChatWidget lead={lead}/>
+      <Modal isOpen={notesOpen} onClose={() => setNotesOpen(false)} title="Notes & activity" size="wide">
+        <div className="lead-notes-content">
+          <Card noPadding className="p-3">
+            <form onSubmit={handleLogInteraction}>
+                <label className="lead-activity-kind">Log activity <select value={interactionType} onChange={event => setInteractionType(event.target.value as InteractionType)}><option>Note</option><option>Call</option><option>Email</option></select></label>
+                <div className="relative">
+                    <input
+                        aria-label="Log a call, note or update" placeholder="Log a call, note, or update..."
+                        className={cn("w-full bg-transparent text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--crm-accent)] pr-10", getInputClass(), "border-none shadow-none focus:ring-0")}
+                        value={interactionText}
+                        onChange={(e) => setInteractionText(e.target.value)}
+                    />
+                    <button
+                        aria-label="Save interaction" type="submit"
+                        disabled={!interactionText.trim()}
+                        className={cn(
+                            "absolute right-0 top-1/2 -translate-y-1/2 p-1.5 rounded-full disabled:opacity-30 disabled:hover:bg-transparent transition-colors active:scale-90",
+                            theme === 'light' ? 'text-slate-900 hover:bg-slate-100' : 'text-white hover:bg-white/10'
+                        )}
+                    >
+                        <Send size={14} strokeWidth={2.5} />
+                    </button>
+                </div>
+                {interactionText.trim() && (
+                    <div className="lead-activity-sentiment flex flex-wrap items-center gap-1.5 mt-2 pt-2 border-t border-[var(--crm-border)]">
+                        <span className={cn("text-[10px] font-semibold opacity-40 mr-0.5", getTextColor())}>Sentiment:</span>
+                        {(['Positive', 'Neutral', 'Negative'] as Sentiment[]).map(s => (
+                            <button
+                                key={s}
+                                type="button"
+                                aria-pressed={interactionSentiment === s}
+                                onClick={() => setInteractionSentiment(s)}
+                                className={cn(
+                                    "text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors inline-flex items-center gap-1 active:scale-95",
+                                    interactionSentiment === s
+                                        ? s === 'Positive' ? 'bg-emerald-100 text-emerald-700 border-emerald-300'
+                                        : s === 'Negative' ? 'bg-rose-100 text-rose-700 border-rose-300'
+                                        : 'bg-slate-100 text-slate-600 border-slate-300'
+                                        : 'border-transparent text-gray-400 hover:border-gray-200'
+                                )}
+                            >
+                                {s === 'Positive' ? <ThumbsUp size={11} strokeWidth={2.5} /> : s === 'Negative' ? <ThumbsDown size={11} strokeWidth={2.5} /> : <Minus size={11} strokeWidth={2.5} />}
+                                {s}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </form>
+          </Card>
+          <Card><ActivityTimeline events={activity.map(interaction => ({
+            ...interaction,
+            type: interaction.sentiment && interaction.sentiment !== 'Neutral' ? `${interaction.type} · ${interaction.sentiment}` : interaction.type,
+          }))}/></Card>
         </div>
-      </LeadRecordSection>
-      <LeadRecordSection id={sectionId('quotes')} title="Quotations" icon={Calculator}>
-        <CommercialsView key={lead.id} lead={lead}
-          commercials={formData.commercials || { sellingPrice: 0, netCost: 0, vendorId: '' }}
-          onEdit={() => setIsVendorModalOpen(true)} onSaveVendor={handleSaveGeneratedVendor} onLogNote={handleLogQuoteNote}/>
-      </LeadRecordSection>
-      <LeadRecordSection id={sectionId('payments')} title="Payments" icon={CreditCard} defer>
-        <PaymentLinkWidget key={lead.id} lead={lead}/>
-      </LeadRecordSection>
-      <LeadRecordSection id={sectionId('documents')} title="Documents" icon={FileText} defer>
-        <DocumentsPanel key={lead.id} leadId={lead.id} uploadedBy={user?.name || 'Unknown'}/>
-      </LeadRecordSection>
+      </Modal>
 
       {/* Reminder Modal */}
       <Modal isOpen={isReminderModalOpen} onClose={() => setReminderModalOpen(false)} title="Set Follow-up">
