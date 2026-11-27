@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   CalendarDays,
   Check,
@@ -239,8 +239,11 @@ export function SearchSelect({
   const [active, setActive] = useState(0),
     [attempt, setAttempt] = useState(0);
   const [remembered, setRemembered] = useState<Choice | undefined>();
-  const ref = useRef<HTMLDivElement>(null),
-    inputRef = useRef<HTMLInputElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const supportsPopover = typeof HTMLElement.prototype.showPopover === "function";
   const available = loadOptions
     ? remote
     : options.filter((option) =>
@@ -253,13 +256,56 @@ export function SearchSelect({
     remote.find((option) => option.value === value) ||
     (remembered?.value === value ? remembered : undefined) ||
     (value ? { value, label: value } : undefined);
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    const trigger = triggerRef.current;
+    if (!open || !menu || !trigger || !supportsPopover) return;
+    const viewport = window.visualViewport;
+    const placeMenu = () => {
+      const anchor = trigger.getBoundingClientRect();
+      const left = viewport?.offsetLeft ?? 0;
+      const top = viewport?.offsetTop ?? 0;
+      const right = left + (viewport?.width ?? window.innerWidth);
+      const bottom = top + (viewport?.height ?? window.innerHeight);
+      const margin = 8;
+      const gap = 5;
+      const width = Math.min(Math.max(anchor.width, 196), right - left - margin * 2);
+      const below = bottom - anchor.bottom - gap - margin;
+      const above = anchor.top - top - gap - margin;
+      const opensUp = below < 280 && above > below;
+      menu.style.width = `${width}px`;
+      menu.style.left = `${Math.max(left + margin, Math.min(anchor.left, right - width - margin))}px`;
+      menu.style.top = `${opensUp ? anchor.top - gap : anchor.bottom + gap}px`;
+      menu.style.maxHeight = `${Math.max(0, Math.min(340, opensUp ? above : below))}px`;
+      menu.dataset.opensUp = String(opensUp);
+    };
+    placeMenu();
+    menu.showPopover();
+    const sizeObserver = new ResizeObserver(placeMenu);
+    sizeObserver.observe(trigger);
+    window.addEventListener("resize", placeMenu);
+    window.addEventListener("scroll", placeMenu, { capture: true, passive: true });
+    viewport?.addEventListener("resize", placeMenu);
+    viewport?.addEventListener("scroll", placeMenu);
+    return () => {
+      sizeObserver.disconnect();
+      window.removeEventListener("resize", placeMenu);
+      window.removeEventListener("scroll", placeMenu, true);
+      viewport?.removeEventListener("resize", placeMenu);
+      viewport?.removeEventListener("scroll", placeMenu);
+      if (menu.matches(":popover-open")) menu.hidePopover();
+    };
+  }, [open, supportsPopover]);
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
   useEffect(() => {
     if (!open) return;
     const closeOutside = (event: PointerEvent) => {
       if (!ref.current?.contains(event.target as Node)) setOpen(false);
     };
     document.addEventListener("pointerdown", closeOutside);
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, [open]);
   useEffect(() => {
@@ -295,12 +341,23 @@ export function SearchSelect({
     setRemembered(option);
     onChange(option.value);
     setOpen(false);
-    ref.current?.querySelector<HTMLButtonElement>(":scope > button")?.focus();
+    triggerRef.current?.focus({ preventScroll: true });
   };
   return (
-    <div className="ui-search-select" ref={ref}>
+    <div className="ui-search-select" ref={ref}
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (!open || event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus({ preventScroll: true });
+      }}>
       <button
         type="button"
+        ref={triggerRef}
         className="ui-select-trigger"
         aria-label={`${label}: ${selected?.label || placeholder}`}
         aria-haspopup="listbox"
@@ -317,7 +374,7 @@ export function SearchSelect({
         <ChevronDown size={15} />
       </button>
       {open && (
-        <div className="ui-select-menu">
+        <div className="ui-select-menu" ref={menuRef} popover={supportsPopover ? "manual" : undefined}>
           <div className="ui-select-search">
             <Search size={15} />
             <input
@@ -330,17 +387,10 @@ export function SearchSelect({
               aria-activedescendant={
                 available[active] ? `${id}-option-${active}` : undefined
               }
+              placeholder="Search…"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  setOpen(false);
-                  ref.current
-                    ?.querySelector<HTMLButtonElement>(":scope > button")
-                    ?.focus();
-                }
                 if (event.key === "ArrowDown" || event.key === "ArrowUp") {
                   event.preventDefault();
                   const next =
@@ -357,7 +407,6 @@ export function SearchSelect({
                   event.preventDefault();
                   if (available[active] && !loading) choose(available[active]);
                 }
-                if (event.key === "Tab") setOpen(false);
               }}
             />
           </div>
@@ -417,6 +466,7 @@ export function SearchSelect({
               onClick={() => {
                 onChange("");
                 setOpen(false);
+                triggerRef.current?.focus({ preventScroll: true });
               }}
             >
               Clear selection

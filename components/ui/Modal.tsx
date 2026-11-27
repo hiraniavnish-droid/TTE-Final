@@ -26,6 +26,7 @@ export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, 
     const keydown = (event: KeyboardEvent) => {
       const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
       if (dialogs[dialogs.length-1] !== ref.current) return;
+      if (event.key === 'Escape' && event.target instanceof Element && event.target.closest('.ui-select-menu')) return;
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeRef.current(); }
       if (event.key === 'Tab') {
         const items = focusable();
