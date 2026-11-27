@@ -235,7 +235,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
           )
         : isOverlay ? 'ring-2 ring-blue-500/50 shadow-2xl bg-white/10' : 'bg-white/5',
       payRingClass,
-    )}>
+    )} data-payment={payState || undefined}>
     {/* ── Inner core ──────────────────────────────────────────────────────── */}
     <div
       className={cn(
@@ -282,7 +282,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
             </span>
           )}
           {websiteSources.map(site => (
-            <span key={site} title={site} className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md border border-sky-200 text-sky-700 bg-sky-50">{site}</span>
+            <span key={site} title={site} className="lead-board-source text-[9px] font-semibold px-1.5 py-0.5 rounded-md border border-sky-200 text-sky-700 bg-sky-50">{site}</span>
           ))}
           {lead.legacy && (
             <span className={cn('text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md', theme === 'light' ? 'bg-slate-200 text-slate-500' : 'bg-white/10 text-white/40')}>
@@ -309,7 +309,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
       {/* Payment flag — only rendered once a lead is Won. Realized (collected) is bold; unrealized (still owed) is small & faded. */}
       {!compact && payState && (
         <div className="flex items-center gap-1 mt-0.5 flex-wrap">
-          <div className={cn('flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md w-fit',
+          <div className={cn('lead-board-payment flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md w-fit',
             payState === 'unpaid' ? 'bg-rose-100 text-rose-700 animate-pulse'
             : payState === 'partial' ? 'bg-amber-100 text-amber-700'
             : 'bg-emerald-100 text-emerald-700')}>
@@ -317,7 +317,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
             {payState === 'unpaid' ? 'No Payment' : payState === 'partial' ? `${formatCompactCurrency(collected)} realized` : 'Paid'}
           </div>
           {payState !== 'paid' && expectedAmount > collected && (
-            <span className={cn('text-[8.5px] font-semibold opacity-40', theme === 'light' ? 'text-slate-500' : 'text-white/50')}>
+            <span className={cn('lead-board-outstanding text-[8.5px] font-semibold opacity-40', theme === 'light' ? 'text-slate-500' : 'text-white/50')}>
               + {formatCompactCurrency(expectedAmount - collected)} unrealized
             </span>
           )}
@@ -502,7 +502,7 @@ const DroppableColumn: React.FC<{ status: string; children: React.ReactNode; tot
   return (
     // ── Double-Bezel outer shell (owns flex dimensions) ──────────────────────
     <div className={cn(
-      'p-[1.5px] rounded-[1.375rem] motion-safe:transition-shadow motion-safe:duration-150',
+      'lead-stage-lane p-[1.5px] rounded-[1.375rem] motion-safe:transition-shadow motion-safe:duration-150',
       onToggle ? 'flex-none w-[228px]' : 'lead-stage-column flex-1 min-w-[240px]',
       'h-full',
       theme === 'light'
@@ -512,7 +512,7 @@ const DroppableColumn: React.FC<{ status: string; children: React.ReactNode; tot
               : 'bg-gradient-to-b from-slate-200/60 to-slate-100/20 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06),0_1px_4px_rgba(15,23,42,0.03)]'
           )
         : cn('border border-white/10', isOver ? 'bg-white/10' : 'bg-black/20')
-    )}>
+    )} data-drag-over={isOver}>
     {/* ── Inner core ──────────────────────────────────────────────────────── */}
     <div ref={setNodeRef} className={cn(
       'h-full rounded-[calc(1.375rem-1.5px)] flex flex-col overflow-hidden motion-safe:transition-shadow motion-safe:duration-150',
@@ -521,9 +521,9 @@ const DroppableColumn: React.FC<{ status: string; children: React.ReactNode; tot
         : cn('bg-black/20', isOver && 'bg-white/10')
     )}>
       {/* Stage accent strip — peripheral colour identity for each column */}
-      <div className={cn('h-[3px] shrink-0', cs.accent, isOver && 'opacity-100')} />
+      <div className={cn('lead-stage-band h-[3px] shrink-0', cs.accent, isOver && 'opacity-100')} />
       <div className={cn(
-        'px-3.5 py-2.5 flex items-center justify-between border-b',
+        'lead-stage-heading px-3.5 py-2.5 flex items-center justify-between border-b',
         theme === 'light'
           ? cn(isOver ? 'bg-blue-50 border-blue-200/50' : cs.headerBg, 'border-slate-200/40')
           : cn(isOver ? 'bg-white/15 border-white/15' : 'bg-white/5 border-white/10')
@@ -539,13 +539,13 @@ const DroppableColumn: React.FC<{ status: string; children: React.ReactNode; tot
             {status}
           </h3>
         </div>
-        <span className={cn('text-[10px] font-bold px-2 py-0.5 rounded-full', theme === 'light' ? (isOver ? 'bg-blue-500 text-white' : cs.badge) : 'bg-white/20 text-white/70')}>
+        <span className={cn('lead-stage-count text-[10px] font-bold px-2 py-0.5 rounded-full', theme === 'light' ? (isOver ? 'bg-blue-500 text-white' : cs.badge) : 'bg-white/20 text-white/70')}>
           {count}
         </span>
       </div>
       {count === 0 ? (
         <div className={cn(
-          'flex-1 flex flex-col items-center justify-center px-4 gap-2 rounded-b-2xl border-2 border-dashed m-2',
+          'lead-stage-empty flex-1 flex flex-col items-center justify-center px-4 gap-2 rounded-b-2xl border-2 border-dashed m-2',
           theme === 'light' ? 'border-slate-200 text-slate-400' : 'border-white/10 text-white/30'
         )}>
           <div className="text-2xl opacity-50">⋯</div>

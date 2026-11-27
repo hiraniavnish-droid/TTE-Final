@@ -26,20 +26,13 @@ export function DeskBrief({date, dateLabel, greeting, name, enquiries, departure
   }
 
   return (
-    <section className="desk-brief field-hero" aria-label="Daily brief"
-      onPointerMove={luxe ? event => {
-        if (event.pointerType !== 'mouse' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const panel = event.currentTarget;
-        const bounds = panel.getBoundingClientRect();
-        panel.style.setProperty('--luxe-light-x', `${(event.clientX - bounds.left) / bounds.width * 100}%`);
-        panel.style.setProperty('--luxe-light-y', `${(event.clientY - bounds.top) / bounds.height * 100}%`);
-      } : undefined}>
+    <section className="desk-brief field-hero" aria-label="Daily brief">
       <div className="brief-copy">
         <time dateTime={date}><CalendarDays size={15} aria-hidden="true"/>{dateLabel}</time>
         <h1>{greeting}, {name}.</h1>
       </div>
       {luxe ? <div className="brief-atlas luxe-brief-art" aria-hidden="true">
-        <img src="/luxe/onyx-compass.webp" alt="" width={1280} height={640} fetchPriority="high" draggable={false}/>
+        <img src="/luxe/kutch-blue-hour.jpg" alt="" width={1200} height={800} fetchPriority="high" draggable={false}/>
       </div> : <div className="brief-atlas" aria-hidden="true">
         <BrandMotif className="brief-brand-motif"/>
         <span className="brief-atlas-ring"/>
@@ -48,7 +41,7 @@ export function DeskBrief({date, dateLabel, greeting, name, enquiries, departure
       </div>}
       <div className="brief-metrics">
         <div className="brief-metric">
-          <AtlasArt object="ticket" size={64} className="brief-metric-art"/>
+          {!luxe && <AtlasArt object="ticket" size={64} className="brief-metric-art"/>}
           {enquiries === null
             ? <div><span>Enquiries today</span><small>{status}</small></div>
             : <Link to={'/leads?from=' + date + '&to=' + date}>
@@ -56,7 +49,7 @@ export function DeskBrief({date, dateLabel, greeting, name, enquiries, departure
               </Link>}
         </div>
         <div className="brief-metric">
-          <AtlasArt object="wing" size={64} className="brief-metric-art"/>
+          {!luxe && <AtlasArt object="wing" size={64} className="brief-metric-art"/>}
           {departures === null
             ? <div><span>Departures · Next 7 days</span><small>{status}</small></div>
             : <button type="button" onClick={openDepartures}>
