@@ -28,7 +28,8 @@
 .lead-board-card > div { background: var(--crm-surface); }
 .lead-board-card > div[data-urgency="red"] { border-inline-start-color: #c95252; }
 .lead-board-card > div[data-urgency="orange"] { border-inline-start-color: #cd8c37; }
-.lead-board-sources:not(:empty) { margin-top: 3px; }
+.lead-board-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; margin-top: 3px; }
+.lead-board-owner { max-width: min(100%, 13ch); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobile-stage-strip {
   display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 2px 7px;
   scrollbar-width: thin; scroll-padding-inline: 2px;

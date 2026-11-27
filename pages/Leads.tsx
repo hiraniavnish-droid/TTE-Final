@@ -209,6 +209,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
   const waLink = `https://wa.me/${lead.contact.phone.replace(/[^0-9]/g, '')}`;
   const budget = lead.tripDetails.budget > 0 ? formatCompactCurrency(lead.tripDetails.budget) : null;
   const profit = lead.commercials ? lead.commercials.sellingPrice - lead.commercials.netCost : null;
+  const websiteSources = ['rannutsav.in', 'rannutsavtickets.in'].filter(site => lead.tags.includes(site) || lead.source?.includes(site));
 
   // ── Payment flag — only meaningful once a deal is Won ──────────────────────
   const expectedAmount = lead.commercials?.sellingPrice || 0;
@@ -271,18 +272,19 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
           </div>
           {destPax && <p className="lead-board-trip">{destPax}</p>}
 
-          {/* Meta row — owner and budget (hidden when compact) */}
-          {!compact && (lead.legacy || lead.assignedTo || budget || profit !== null) && (
-            <div className="flex flex-wrap items-center gap-1 mt-0.5">
-
+          {!compact && (lead.assignedTo || websiteSources.length > 0 || lead.legacy || budget || profit !== null) && (
+            <div className="lead-board-badges">
+              {lead.assignedTo && (
+                <span title={lead.assignedTo} className={cn('lead-board-owner text-[10px] font-semibold px-1.5 py-0.5 rounded-full', theme === 'light' ? 'bg-violet-50 text-violet-600' : 'bg-violet-500/20 text-violet-300')}>
+                  {lead.assignedTo}
+                </span>
+              )}
+              {websiteSources.map(site => (
+                <span key={site} title={site} className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md border border-sky-200 text-sky-700 bg-sky-50">{site}</span>
+              ))}
               {lead.legacy && (
                 <span className={cn('text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md', theme === 'light' ? 'bg-slate-200 text-slate-500' : 'bg-white/10 text-white/40')}>
                   Legacy
-                </span>
-              )}
-              {lead.assignedTo && (
-                <span className={cn('text-[10px] font-semibold px-1.5 py-0.5 rounded-full max-w-full break-words', theme === 'light' ? 'bg-violet-50 text-violet-600' : 'bg-violet-500/20 text-violet-300')}>
-                  {lead.assignedTo}
                 </span>
               )}
               {(budget || profit !== null) && (
@@ -302,9 +304,6 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
             </div>
           )}
 
-          {!compact && <div className="lead-board-sources flex flex-wrap gap-1">
-            {['rannutsav.in', 'rannutsavtickets.in'].filter(site => lead.tags.includes(site) || lead.source?.includes(site)).map(site => <span key={site} title={lead.source} className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md border border-sky-200 text-sky-700 bg-sky-50">{site}</span>)}
-          </div>}
           {/* Payment flag — only rendered once a lead is Won. Realized (collected) is bold; unrealized (still owed) is small & faded. */}
           {!compact && payState && (
             <div className="flex items-center gap-1 mt-0.5 flex-wrap">
