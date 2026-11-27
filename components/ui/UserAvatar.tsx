@@ -9,9 +9,10 @@ interface UserAvatarProps {
   className?: string;
   seed?: string;
   selectedPortrait?: number;
+  imageSrc?: string;
 }
 
-export function UserAvatar({name, size = 32, className = '', seed = name, selectedPortrait}: UserAvatarProps) {
+export function UserAvatar({name, size = 32, className = '', seed = name, selectedPortrait, imageSrc}: UserAvatarProps) {
   const matches = name.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu) ?? [];
   const first = matches[0];
   const last = matches.length > 1 ? matches[matches.length - 1] : '';
@@ -20,7 +21,7 @@ export function UserAvatar({name, size = 32, className = '', seed = name, select
     <span className={('crm-initials ' + className).trim()} aria-hidden="true"
       style={{position:'relative',overflow:'hidden',width:size,height:size,fontSize:Math.max(9,Math.round(size * .34))}}>
       {initials || <UserRound size={Math.round(size * .55)} />}
-      {name && <Portrait seed={seed} selected={selectedPortrait}/>}
+      {name && <Portrait seed={seed} selected={selectedPortrait} source={imageSrc}/>}
     </span>
   );
 }

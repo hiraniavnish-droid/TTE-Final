@@ -30,10 +30,10 @@ export function portraitSrc(id: number) {
   return '/atlas-art/portrait-' + id + '.webp';
 }
 
-export function Portrait({ seed, selected }: { seed: string; selected?: number }) {
+export function Portrait({ seed, selected, source }: { seed: string; selected?: number; source?: string }) {
   const [failedSource, setFailedSource] = React.useState('');
-  const source = portraitSrc(selected ?? portraitForRecord(seed, ORIGINAL_PORTRAIT_COUNT));
-  if (failedSource === source) return null;
-  return <img src={source} className="crm-portrait" alt="" width={96} height={96}
-    decoding="async" loading="lazy" draggable={false} onError={() => setFailedSource(source)}/>;
+  const image = source ?? portraitSrc(selected ?? portraitForRecord(seed, ORIGINAL_PORTRAIT_COUNT));
+  if (failedSource === image) return null;
+  return <img src={image} className="crm-portrait" alt="" width={96} height={96}
+    decoding="async" loading="lazy" draggable={false} onError={() => setFailedSource(image)}/>;
 }

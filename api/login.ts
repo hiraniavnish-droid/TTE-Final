@@ -1,6 +1,6 @@
 // ============================================================
 // Vercel Serverless Function — passcode login
-// POST /api/login { passcode } → { user, token }
+// POST /api/login { passcode, accountName? } → { user, token }
 //
 // Verifies the passcode against the `users` table server-side (service role),
 // then mints a Supabase-compatible HS256 session token signed with the project's
@@ -65,14 +65,21 @@ export default async function handler(req: any, res: any) {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
     const passcode = String(body.passcode || '');
     if (!passcode) return res.status(400).json({ error: 'Passcode required.' });
+    const accountName = typeof body.accountName === 'string' ? body.accountName.trim().toLowerCase() : '';
+    if (body.accountName !== undefined && (!accountName || accountName.length > 120)) {
+      return res.status(400).json({ error: 'Invalid sign-in details.' });
+    }
 
     // Look up the passcode server-side (service role bypasses RLS).
-    const url = `${SUPABASE_URL}/rest/v1/users?select=id,name,role,passcode,session_version&passcode=eq.${encodeURIComponent(passcode)}`;
+    const url = `${SUPABASE_URL}/rest/v1/users?select=id,name,role,session_version&passcode=eq.${encodeURIComponent(passcode)}`;
     const r = await fetch(url, {
       headers: { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}` },
     });
     const rows = await r.json();
-    const match = Array.isArray(rows) ? rows[0] : null;
+    const matches = Array.isArray(rows) ? rows : [];
+    const match = accountName
+      ? matches.find(row => typeof row.name === 'string' && row.name.trim().toLowerCase() === accountName)
+      : matches[0];
     if (!match) return res.status(401).json({ error: 'Invalid passcode.' });
 
     const user = { id: match.id, name: match.name, role: match.role };

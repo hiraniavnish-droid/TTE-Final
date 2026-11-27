@@ -10,7 +10,7 @@ import { reopenSession } from '../lib/appRecovery';
 interface AuthContextType {
   user: User | null;
   users: User[];
-  login: (passcode: string) => Promise<boolean>;
+  login: (passcode: string, accountName?: string) => Promise<boolean>;
   logout: () => void;
   addUser: (name: string, passcode: string) => void;
   removeUser: (id: string) => void;
@@ -110,12 +110,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, [user]);
 
-  const login = async (passcode: string): Promise<boolean> => {
+  const login = async (passcode: string, accountName?: string): Promise<boolean> => {
     try {
       const res = await fetchWithTimeout(`${API_BASE}/api/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passcode }),
+        body: JSON.stringify({ passcode, accountName }),
       }, 20_000);
       if (!res.ok) return false;
       const { user: u, token } = await res.json();
