@@ -174,3 +174,86 @@
 
 .customer-record-name .customer-avatar-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; text-align: start; }
 .customer-avatar-name > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+
+@media (min-width: 1024px) {
+  .crm-app {
+    --rail-detail-border: #365071;
+    --rail-detail-strong-border: #587296;
+    --rail-detail-fill: #152b4b;
+    --rail-detail-hover: #1d3b61;
+    --rail-detail-active-mark: #3b6291;
+    --rail-detail-text: #eef4fc;
+    --rail-detail-muted: #bfcde0;
+    --rail-detail-focus: #add1ff;
+  }
+  /* Keep selected, hover and focus states distinct. */
+  .crm-sidebar .travel-rail-head { padding-inline: 12px; gap: 7px; }
+  .crm-sidebar.is-collapsed .travel-rail-head { padding-inline: 8px; }
+  .crm-sidebar:not(.is-collapsed) .travel-rail-search {
+    justify-content: flex-start;
+    padding-inline: 9px;
+    gap: 6px;
+  }
+  .travel-rail-search > span { flex: 1; }
+  .travel-rail-search kbd {
+    flex: none;
+    padding: 2px 5px;
+    border: 1px solid var(--rail-detail-border);
+    border-radius: 5px;
+    color: var(--rail-detail-muted);
+    background: var(--rail-detail-fill);
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .crm-sidebar .crm-nav-group + .crm-nav-group {
+    border-top: 1px solid var(--rail-detail-border);
+    padding-top: 11px;
+    margin-top: 11px;
+  }
+  .crm-sidebar .crm-nav-label {
+    padding-inline: 9px;
+    margin-bottom: 5px;
+    font-size: 10px;
+    letter-spacing: .09em;
+  }
+  .crm-sidebar .crm-nav-link {
+    position: relative;
+    min-height: 39px;
+    padding-block: 4px;
+    padding-inline: 7px;
+    gap: 7px;
+  }
+  .crm-sidebar .crm-nav-link > svg {
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    padding: 5px;
+    border-radius: 7px;
+  }
+  .crm-sidebar .crm-nav-link.is-active > svg { background: var(--rail-detail-active-mark); }
+  .crm-sidebar .crm-count {
+    color: var(--rail-detail-text);
+    background: var(--rail-detail-fill);
+    border-color: var(--rail-detail-strong-border);
+    font-variant-numeric: tabular-nums;
+  }
+  .crm-sidebar.is-collapsed .crm-nav-link { padding-inline: 3px; }
+  .crm-sidebar.is-collapsed .crm-count {
+    position: absolute;
+    inset: 1px 0 auto auto;
+    font-size: 8px;
+    line-height: 1.25;
+    padding: 1px 2px;
+  }
+  .crm-app .crm-sidebar :focus-visible { outline-color: var(--rail-detail-focus); }
+  .crm-sidebar .travel-rail-account:hover { background: var(--rail-detail-hover); }
+  .travel-rail-account-copy { min-width: 0; }
+  .travel-rail-account-copy > * {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .travel-rail-account-copy strong { color: var(--rail-detail-text); font-size: 12px; }
+  .travel-rail-account-copy small { color: var(--rail-detail-muted); font-size: 10px; font-weight: 520; }
+}

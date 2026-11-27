@@ -24,7 +24,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Button } from "./Button";
-import { useTheme } from "../../contexts/ThemeContext";
+import "./workspace-chart.css";
 import { cn } from "../../utils/helpers";
 
 export function AnimatedNumber({
@@ -111,7 +111,6 @@ export function TrendChart({
   format?: (value: number) => string;
 }) {
   const id = useId().replace(/:/g, "");
-  const luxe = useTheme().preference === "luxe";
   const reduced = useReducedMotion();
   return (
     <div className="ui-trend">
@@ -129,8 +128,8 @@ export function TrendChart({
         <>
           <div
             className="ui-chart"
-            role={luxe ? "group" : "img"}
-            aria-label={luxe ? title : `${title}. ${data.map((d) => `${d.label}: ${format(d.value)}`).join("; ")}`}
+            role="group"
+            aria-label={title}
           >
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
@@ -143,7 +142,7 @@ export function TrendChart({
                     <stop
                       offset="0%"
                       stopColor="var(--crm-accent)"
-                      stopOpacity={luxe ? 0.12 : 0.18}
+                      stopOpacity={0.12}
                     />
                     <stop
                       offset="100%"
@@ -152,7 +151,7 @@ export function TrendChart({
                     />
                   </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke="var(--crm-border)" strokeDasharray={luxe ? "2 5" : undefined} />
+                <CartesianGrid vertical={false} stroke="var(--crm-border)" strokeDasharray="2 5" />
                 <XAxis
                   dataKey="label"
                   tickLine={false}
@@ -163,37 +162,29 @@ export function TrendChart({
                 />
                 <YAxis
                   allowDecimals={false}
-                  width={luxe ? "auto" : 48}
+                  width="auto"
                   tickLine={false}
                   axisLine={false}
                   tick={{ fill: "var(--crm-muted)", fontSize: 11 }}
                   tickFormatter={format}
                 />
                 <Tooltip
-                  contentStyle={{
-                    background: "var(--crm-surface)",
-                    color: "var(--crm-text)",
-                    border: "1px solid var(--crm-border)",
-                    borderRadius: 10,
-                    fontSize: 12,
-                  }}
-                  formatter={(value) => [format(Number(value)), valueLabel]}
-                  cursor={luxe ? { stroke: "var(--crm-control-border)", strokeDasharray: "3 4" } : undefined}
-                  content={luxe ? ({ active, label, payload }) => {
+                  cursor={{ stroke: "var(--crm-control-border)", strokeDasharray: "3 4" }}
+                  content={({ active, label, payload }) => {
                     if (!active || payload?.[0]?.value == null) return null;
-                    return <div className="luxe-chart-tooltip">
-                      <div className="luxe-chart-date">{label}</div>
+                    return <div className="ui-chart-tooltip">
+                      <div className="ui-chart-date">{label}</div>
                       <span>{valueLabel}</span><strong>{format(Number(payload[0].value))}</strong>
                     </div>;
-                  } : undefined}
+                  }}
                 />
                 <Area
                   type="monotone"
                   dataKey="value"
                   name={valueLabel}
                   stroke="var(--crm-accent)"
-                  strokeWidth={luxe ? 2 : 2.5}
-                  activeDot={luxe ? { r: 4, fill: "var(--crm-accent)", stroke: "var(--crm-surface)", strokeWidth: 2 } : undefined}
+                  strokeWidth={2}
+                  activeDot={{ r: 4, fill: "var(--crm-accent)", stroke: "var(--crm-surface)", strokeWidth: 2 }}
                   fill={`url(#fill-${id})`}
                   isAnimationActive={!reduced}
                   animationDuration={350}
@@ -202,7 +193,7 @@ export function TrendChart({
             </ResponsiveContainer>
           </div>
           <details className="ui-chart-data">
-            <summary>{luxe && <ChevronDown size={14} aria-hidden="true"/>}View chart data</summary>
+            <summary><ChevronDown size={14} aria-hidden="true"/>View chart data</summary>
             <table>
               <caption className="sr-only">{title}</caption>
               <thead>

@@ -76,7 +76,6 @@
 }
 .desk-trend {--crm-accent:var(--report-blue);}
 .desk-trend .ui-chart {height:140px;}
-.desk-trend .ui-chart-legend {display:none;}
 .desk-trend .ui-section-heading h3,.desk-journey h3 {font-size:1.02rem;font-weight:680;letter-spacing:-.035em;}
 .desk-journey header {display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:12px;}
 .desk-journey header>span {font-size:.74rem;color:var(--report-muted);}
