@@ -186,7 +186,7 @@ const HotelView: React.FC<{ hotelName: string; rows: HotelRate[]; onBack: () => 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {/* Check-In */}
             <div>
-              <label className={cn('text-[10px] font-mono uppercase tracking-wider opacity-40 flex items-center gap-1 mb-1', getTextColor())}>
+              <label className={cn('text-[10px] font-mono uppercase tracking-wider text-[color:var(--crm-muted)] flex items-center gap-1 mb-1')}>
                 <Calendar size={9} /> Check-In
               </label>
               <input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)}
@@ -195,7 +195,7 @@ const HotelView: React.FC<{ hotelName: string; rows: HotelRate[]; onBack: () => 
             </div>
             {/* Check-Out */}
             <div>
-              <label className={cn('text-[10px] font-mono uppercase tracking-wider opacity-40 flex items-center gap-1 mb-1', getTextColor())}>
+              <label className={cn('text-[10px] font-mono uppercase tracking-wider text-[color:var(--crm-muted)] flex items-center gap-1 mb-1')}>
                 <Calendar size={9} /> Check-Out
               </label>
               <input type="date" value={checkOut} onChange={e => setCheckOut(e.target.value)}
@@ -204,7 +204,7 @@ const HotelView: React.FC<{ hotelName: string; rows: HotelRate[]; onBack: () => 
             </div>
             {/* Occupancy */}
             <div>
-              <label className={cn('text-[10px] font-mono uppercase tracking-wider opacity-40 flex items-center gap-1 mb-1', getTextColor())}>
+              <label className={cn('text-[10px] font-mono uppercase tracking-wider text-[color:var(--crm-muted)] flex items-center gap-1 mb-1')}>
                 <Users size={9} /> Occupancy
               </label>
               <select value={pax} onChange={e => setPax(Number(e.target.value))}
@@ -217,7 +217,7 @@ const HotelView: React.FC<{ hotelName: string; rows: HotelRate[]; onBack: () => 
             </div>
             {/* Room Type */}
             <div>
-              <label className={cn('text-[10px] font-mono uppercase tracking-wider opacity-40 flex items-center gap-1 mb-1', getTextColor())}>
+              <label className={cn('text-[10px] font-mono uppercase tracking-wider text-[color:var(--crm-muted)] flex items-center gap-1 mb-1')}>
                 <BedDouble size={9} /> Room
               </label>
               <select value={roomCat} onChange={e => setRoomCat(e.target.value)}
@@ -330,7 +330,7 @@ const HotelView: React.FC<{ hotelName: string; rows: HotelRate[]; onBack: () => 
                             <td key={key} className="px-3 py-3.5 text-center">
                               {numeric
                                 ? <span className={cn('font-mono font-bold text-sm', getTextColor())}>₹{Number(display.replace(/,/g, '')).toLocaleString('en-IN')}</span>
-                                : <span className={cn('text-[10px] italic opacity-30', getTextColor())}>{display}</span>}
+                                : <span className={cn('text-[10px] italic text-[color:var(--crm-muted)]', getTextColor())}>{display}</span>}
                             </td>
                           );
                         }))}
@@ -484,7 +484,7 @@ const CityView: React.FC<{
         <div className="flex flex-wrap gap-4">
           {/* Day Type */}
           <div className="space-y-1.5">
-            <p className={cn('text-[9px] font-mono uppercase tracking-widest opacity-40', getTextColor())}>Day</p>
+            <p className={cn('text-[9px] font-mono uppercase tracking-widest text-[color:var(--crm-muted)]')}>Day</p>
             <div className="flex gap-1.5">
               <FilterPill active={dayType === 'Weekday'} onClick={() => setDayType('Weekday')}><Sun size={10} className="inline mr-1" />Weekday</FilterPill>
               <FilterPill active={dayType === 'Weekend'} onClick={() => setDayType('Weekend')}><Moon size={10} className="inline mr-1" />Weekend</FilterPill>
@@ -493,7 +493,7 @@ const CityView: React.FC<{
 
           {/* Occupancy */}
           <div className="space-y-1.5">
-            <p className={cn('text-[9px] font-mono uppercase tracking-widest opacity-40', getTextColor())}>Occupancy</p>
+            <p className={cn('text-[9px] font-mono uppercase tracking-widest text-[color:var(--crm-muted)]')}>Occupancy</p>
             <div className="flex gap-1.5">
               {(['Single','Double','Triple'] as const).map(o => (
                 <FilterPill key={o} active={occupancy === o} onClick={() => setOccupancy(o)}>{o}</FilterPill>
@@ -503,7 +503,7 @@ const CityView: React.FC<{
 
           {/* Meal Plan */}
           <div className="space-y-1.5">
-            <p className={cn('text-[9px] font-mono uppercase tracking-widest opacity-40', getTextColor())}>Meal Plan</p>
+            <p className={cn('text-[9px] font-mono uppercase tracking-widest text-[color:var(--crm-muted)]')}>Meal Plan</p>
             <div className="flex gap-1.5">
               {(['CP','MAP','AP'] as const).map(p => (
                 <FilterPill key={p} active={plan === p} onClick={() => setPlan(p)}>
@@ -515,7 +515,7 @@ const CityView: React.FC<{
 
           {/* Sort */}
           <div className="space-y-1.5">
-            <p className={cn('text-[9px] font-mono uppercase tracking-widest opacity-40', getTextColor())}>Sort</p>
+            <p className={cn('text-[9px] font-mono uppercase tracking-widest text-[color:var(--crm-muted)]')}>Sort</p>
             <div className="flex gap-1.5">
               <FilterPill active={sortMode === 'price-asc'} onClick={() => setSortMode('price-asc')}><SortAsc size={10} className="inline mr-1" />Cheapest</FilterPill>
               <FilterPill active={sortMode === 'price-desc'} onClick={() => setSortMode('price-desc')}><SortDesc size={10} className="inline mr-1" />Expensive</FilterPill>
@@ -538,7 +538,7 @@ const CityView: React.FC<{
 
       {/* Active filter summary */}
       <div className={cn('flex items-center gap-2 text-[11px] px-1', getSecondaryTextColor())}>
-        <span className="opacity-50">Showing rates for:</span>
+        <span className="text-[color:var(--crm-muted)]">Showing rates for:</span>
         <span className={cn('px-2 py-0.5 rounded-md font-bold text-blue-600', theme === 'light' ? 'bg-blue-50' : 'bg-blue-500/10')}>
           {dayType} · {occupancy} · {plan}
         </span>
@@ -597,7 +597,7 @@ const CityView: React.FC<{
                       </div>
                     )}
                     {hotel.rows.length === 1 && (
-                      <p className={cn('text-[10px] mt-1 opacity-40', getSecondaryTextColor())}>{hotel.activeCat}</p>
+                      <p className={cn('text-[11px] mt-1', getSecondaryTextColor())}>{hotel.activeCat}</p>
                     )}
                   </div>
                 </div>
@@ -610,7 +610,7 @@ const CityView: React.FC<{
                         <p className="text-2xl font-bold font-mono tracking-tight text-emerald-600">
                           ₹{displayRate.toLocaleString('en-IN')}
                         </p>
-                        <p className={cn('text-[10px] mt-0.5 opacity-50', getSecondaryTextColor())}>per room per night</p>
+                        <p className={cn('text-[11px] mt-0.5', getSecondaryTextColor())}>per room per night</p>
                       </>
                     ) : (
                       <p className="text-sm font-medium text-amber-500 flex items-center gap-1.5">
@@ -801,7 +801,7 @@ export const BlockedRates = () => {
                           className={cn('group text-left px-3 py-3 rounded-xl border transition-all', cityCard)}>
                           <MapPin size={12} className="text-blue-500 mb-1.5" />
                           <p className={cn('font-bold text-sm', getTextColor())}>{city}</p>
-                          <p className={cn('text-[10px] opacity-40 mt-0.5', getSecondaryTextColor())}>{count} hotel{count !== 1 ? 's' : ''}</p>
+                          <p className={cn('text-[11px] mt-0.5', getSecondaryTextColor())}>{count} hotel{count !== 1 ? 's' : ''}</p>
                         </button>
                       );
                     })}
@@ -894,13 +894,13 @@ export const BlockedRates = () => {
                                 <p className={cn('font-semibold text-sm truncate', getTextColor())}>{hotel.name}</p>
                               </div>
                               <div className={cn('flex items-center gap-2 mt-0.5 text-[11px]', getSecondaryTextColor())}>
-                                <span className="flex items-center gap-0.5 opacity-50"><MapPin size={9} />{hotel.city}</span>
+                                <span className="flex items-center gap-0.5 text-[color:var(--crm-muted)]"><MapPin size={9} />{hotel.city}</span>
                                 {hotel.cheapestInfo ? (
                                   <>
                                     <span className={cn('font-bold font-mono', theme === 'light' ? 'text-emerald-600' : 'text-emerald-400')}>₹{hotel.cheapestInfo.rate.toLocaleString('en-IN')}</span>
                                     {(() => { const t = getPriceTier(hotel.cheapestInfo.rate); return <span className={cn('text-[9px] font-bold px-1.5 py-0.5 rounded-full border', theme === 'light' ? t.light : t.dark)}>{t.label}</span>; })()}
                                   </>
-                                ) : <span className="italic opacity-30">On request</span>}
+                                ) : <span className="italic text-[color:var(--crm-muted)]">On request</span>}
                               </div>
                             </div>
                             <ChevronRight size={13} className="opacity-20 shrink-0 group-hover:opacity-60 group-hover:translate-x-0.5 transition-all" />

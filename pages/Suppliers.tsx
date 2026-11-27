@@ -38,13 +38,6 @@ interface SupplierCardProps {
 const SupplierCard: React.FC<SupplierCardProps> = ({ supplier, onCopy, onEdit }) => {
   const { theme, getTextColor, getSecondaryTextColor } = useTheme();
 
-  const categoryColors: Record<SupplierCategory, string> = {
-    'DMC': 'bg-purple-500/10 text-purple-500 border-purple-500/20',
-    'Hotelier': 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-    'Transport': 'bg-orange-500/10 text-orange-500 border-orange-500/20',
-    'Visa': 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
-  };
-
   const CategoryIcon = {
       'DMC': Briefcase,
       'Hotelier': Building2,
@@ -68,7 +61,7 @@ const SupplierCard: React.FC<SupplierCardProps> = ({ supplier, onCopy, onEdit })
                     </div>
                     <div>
                         <h3 className={cn("font-bold text-lg leading-tight pr-6", getTextColor())}>{supplier.name}</h3>
-                        <div className="flex items-center gap-1 mt-0.5">
+                        <div className="flex items-center gap-1 mt-0.5" role="img" aria-label={`Rating ${supplier.rating || 0} out of 5`}>
                             {Array.from({ length: 5 }).map((_, i) => (
                                 <Star 
                                     key={i} 
@@ -89,7 +82,7 @@ const SupplierCard: React.FC<SupplierCardProps> = ({ supplier, onCopy, onEdit })
                     </button>
                     <span className={cn(
                         "px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border",
-                        categoryColors[supplier.category] || 'bg-gray-500/10'
+                        "bg-[var(--crm-accent-soft)] text-[color:var(--crm-accent)] border-[var(--crm-border)]"
                     )}>
                         {supplier.category}
                     </span>
@@ -115,7 +108,7 @@ const SupplierCard: React.FC<SupplierCardProps> = ({ supplier, onCopy, onEdit })
                     <User size={14} />
                 </div>
                 <div>
-                    <p className={cn("text-xs font-bold uppercase opacity-50", getTextColor())}>Contact Person</p>
+                    <p className={cn("text-xs font-bold uppercase", getSecondaryTextColor())}>Contact Person</p>
                     <p className={cn("text-sm font-medium", getTextColor())}>{supplier.contactPerson}</p>
                 </div>
             </div>
@@ -125,7 +118,7 @@ const SupplierCard: React.FC<SupplierCardProps> = ({ supplier, onCopy, onEdit })
                     <Phone size={14} />
                 </div>
                 <div className="min-w-0">
-                    <p className={cn("text-xs font-bold uppercase opacity-50", getTextColor())}>Phone</p>
+                    <p className={cn("text-xs font-bold uppercase", getSecondaryTextColor())}>Phone</p>
                     <p className={cn("text-sm font-medium truncate font-mono", getTextColor())}>{supplier.phone}</p>
                 </div>
             </div>
@@ -135,7 +128,7 @@ const SupplierCard: React.FC<SupplierCardProps> = ({ supplier, onCopy, onEdit })
                     <Mail size={14} />
                 </div>
                 <div className="min-w-0">
-                    <p className={cn("text-xs font-bold uppercase opacity-50", getTextColor())}>Email</p>
+                    <p className={cn("text-xs font-bold uppercase", getSecondaryTextColor())}>Email</p>
                     <p className={cn("text-sm font-medium truncate", getTextColor())}>{supplier.email}</p>
                 </div>
             </div>
@@ -198,7 +191,7 @@ const SupplierCard: React.FC<SupplierCardProps> = ({ supplier, onCopy, onEdit })
 // --- Main Page ---
 
 export const Suppliers = () => {
-    const { theme, getTextColor, getInputClass } = useTheme();
+    const { theme, getTextColor, getSecondaryTextColor, getInputClass } = useTheme();
     const { suppliers, addSupplier, updateSupplier } = useLeads();
     const [searchQuery, setSearchQuery] = useState('');
     const [toast, setToast] = useState<{ show: boolean, msg: string } | null>(null);
@@ -484,7 +477,7 @@ export const Suppliers = () => {
                 <form onSubmit={handleSubmit} className="space-y-5">
                     
                     <div className="space-y-1.5">
-                        <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Company Name <span className="text-red-500">*</span></label>
+                        <label className={cn("text-xs font-bold uppercase tracking-wider", getSecondaryTextColor())}>Company Name <span className="text-red-500">*</span></label>
                         <input 
                             value={formData.name}
                             onChange={(e) => setFormData({...formData, name: e.target.value})}
@@ -497,7 +490,7 @@ export const Suppliers = () => {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Contact Person</label>
+                            <label className={cn("text-xs font-bold uppercase tracking-wider", getSecondaryTextColor())}>Contact Person</label>
                             <input 
                                 value={formData.contactPerson}
                                 onChange={(e) => setFormData({...formData, contactPerson: e.target.value})}
@@ -506,7 +499,7 @@ export const Suppliers = () => {
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Category</label>
+                            <label className={cn("text-xs font-bold uppercase tracking-wider", getSecondaryTextColor())}>Category</label>
                             <select 
                                 value={formData.category}
                                 onChange={(e) => setFormData({...formData, category: e.target.value as SupplierCategory})}
@@ -524,7 +517,7 @@ export const Suppliers = () => {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Phone Number</label>
+                            <label className={cn("text-xs font-bold uppercase tracking-wider", getSecondaryTextColor())}>Phone Number</label>
                             <input 
                                 value={formData.phone}
                                 onChange={(e) => setFormData({...formData, phone: e.target.value})}
@@ -533,7 +526,7 @@ export const Suppliers = () => {
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Email</label>
+                            <label className={cn("text-xs font-bold uppercase tracking-wider", getSecondaryTextColor())}>Email</label>
                             <input 
                                 type="email"
                                 value={formData.email}
@@ -545,7 +538,7 @@ export const Suppliers = () => {
                     </div>
 
                     <div className="space-y-2">
-                        <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Destinations Managed <span className="text-red-500">*</span></label>
+                        <label className={cn("text-xs font-bold uppercase tracking-wider", getSecondaryTextColor())}>Destinations Managed <span className="text-red-500">*</span></label>
                         <div className={cn("w-full rounded-lg p-3 border focus-within:ring-1 focus-within:ring-slate-400 transition-all flex flex-wrap gap-2", getInputClass())}>
                             {formData.destinations.map(dest => (
                                 <span key={dest} className={cn(
@@ -566,7 +559,7 @@ export const Suppliers = () => {
                                 className="bg-transparent outline-none flex-1 min-w-[120px] text-sm"
                             />
                         </div>
-                        <p className={cn("text-[10px] opacity-50", getTextColor())}>Type locations and press Enter or Comma.</p>
+                        <p className={cn("text-[11px]", getSecondaryTextColor())}>Type locations and press Enter or Comma.</p>
                     </div>
 
                     <div className="pt-4 flex justify-end gap-3">
