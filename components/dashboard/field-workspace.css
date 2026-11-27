@@ -47,10 +47,8 @@
 .field-person b,.field-person small {display:block;}
 .field-person b {font-size:.86rem;font-weight:650;}
 .field-person small,.field-age {font-size:.72rem;color:var(--field-muted);line-height:1.5;}
-.field-avatar,.field-date {flex:none;width:34px;height:37px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#f3e7d5;color:#78523a;font-weight:660;font-size:.75rem;}
-.field-queues li:nth-child(3n+2) .field-avatar {background:#dfe5ec;color:#3e4e64;}
-.field-queues li:nth-child(3n) .field-avatar,.field-blue,.field-date {background:#e1eaf1;color:#416878;}
-.field-date {flex-direction:column;line-height:1;}
+.field-queues .field-avatar {flex:none;border-radius:10px;}
+.field-date {flex:none;width:34px;height:37px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#e1eaf1;color:#416878;font-weight:660;font-size:.75rem;flex-direction:column;line-height:1;}
 .field-date small {font-size:.57rem;margin-top:2px;}
 .field-empty {min-height:60px;display:flex;align-items:center;gap:9px;border-top:1px solid var(--field-line);}
 .field-empty svg,.field-age,.field-queues li a>svg {flex:none;}

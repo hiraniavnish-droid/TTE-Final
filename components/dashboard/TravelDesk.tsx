@@ -1,4 +1,5 @@
 import { PageArt } from '../ui/AtlasArt';
+import { LeadAvatar } from '../ui/UserAvatar';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, Clock3, PlaneTakeoff } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -16,7 +17,6 @@ const timeLabel = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', h
 const lastUpdate = (lead: Lead) => Date.parse(lead.lastStatusUpdate || lead.createdAt);
 const tripDay = (lead: Lead) => lead.tripDetails.startDate?.slice(0, 10) || '';
 const leadLink = (lead: Lead) => '/leads/' + encodeURIComponent(lead.id);
-const initials = (name: string) => name.trim().split(/\s+/).filter(Boolean).slice(0,2).map(part => part[0]).join('').toUpperCase();
 
 export function TravelDesk() {
   const { user } = useAuth();
@@ -98,11 +98,11 @@ export function TravelDesk() {
     </div>
 
     <div className="field-queues">
-      <section aria-busy={isLoading}>
-        <header className="field-section-head"><div><span className="field-symbol"><Clock3 size={18}/></span><h2>Needs attention</h2></div>{leadsReady && <span className="field-count">{waiting.length}</span>}</header>
+      <section aria-labelledby="field-attention-title" aria-busy={isLoading}>
+        <header className="field-section-head"><div><span className="field-symbol"><Clock3 size={18}/></span><h2 id="field-attention-title">Needs attention</h2></div>{leadsReady && <span className="field-count">{waiting.length}</span>}</header>
         <p className="field-explainer">Open leads with no stage update in 24 hours.</p>
         {!leadsReady ? <p className="field-pending">{loadError ? 'Lead details are unavailable.' : 'Loading leads…'}</p> : !waiting.length ? <div className="field-empty"><Check size={18}/>All open leads are up to date.</div> : <ul>{waiting.slice(0,moreAttention ? 12 : 3).map(lead => <li key={lead.id}><Link to={leadLink(lead)}>
-          <span className="field-avatar">{initials(lead.name)}</span><span className="field-person"><b>{lead.name}</b><small>{lead.tripDetails.destination || lead.status}</small></span>
+          <LeadAvatar lead={lead} size={36} className="field-avatar"/><span className="field-person"><b>{lead.name}</b><small>{lead.tripDetails.destination || lead.status}</small></span>
           <span className="field-age">{Math.floor((now-lastUpdate(lead))/day)}d</span><ChevronRight size={14}/>
         </Link></li>)}</ul>}
         {leadsReady && waiting.length > 3 && <div className="field-queue-more"><button onClick={()=>setMoreAttention(value => !value)} aria-expanded={moreAttention}>{moreAttention ? 'Show fewer' : 'Show more'}</button>{moreAttention && waiting.length>12 && <Link to="/leads">All leads <ArrowRight size={14}/></Link>}</div>}
