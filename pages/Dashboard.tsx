@@ -34,7 +34,6 @@ import {
   TrendingUp, 
   IndianRupee,
   Clock,
-  Briefcase,
   Trophy,
   Activity,
   MapPin,
@@ -56,7 +55,6 @@ import {
   X,
   Bell,
   Plane,
-  Radio
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { motion } from 'framer-motion';
@@ -1012,9 +1010,9 @@ export const Dashboard = () => {
   const stageJourney = <section className="desk-journey" aria-label="Lead journey">
     <header><h3>The lead journey</h3><span>{stats.activePipelineCount} active</span></header>
     <div>{stats.funnelData.filter(stage => stage.name !== 'Won').map(stage => {
-      const StageIcon = stage.name === 'New' ? Users : stage.name === 'Contacted' ? Radio : stage.name === 'Discussion' ? Briefcase : Package;
+      const artwork = stage.name === 'New' ? 'inbox' : stage.name === 'Contacted' ? 'bell' : stage.name === 'Discussion' ? 'luggage' : 'quotation';
       return <button type="button" key={stage.name} onClick={() => handleNav('/leads?status=' + encodeURIComponent(stage.name))}>
-        <StageIcon size={16}/><strong><AnimatedNumber value={stage.value}/></strong><span>{stage.name}</span><ArrowRight size={14}/>
+        <PageArt object={artwork} size={40}/><strong><AnimatedNumber value={stage.value}/></strong><span className="desk-journey-label">{stage.name}</span><ArrowRight size={14} aria-hidden="true"/>
       </button>;
     })}</div>
   </section>;

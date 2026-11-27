@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, ChartNoAxesCombined, MapPin, Workflow } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
+import { PageArt } from '../ui/AtlasArt';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLeads } from '../../contexts/LeadContext';
@@ -21,7 +22,7 @@ export function HomeInsights({today}: {today: string}) {
   const label = metric === 'enquiries' ? 'Enquiries' : 'Bookings won';
   return <section className="insights home-insights" aria-labelledby="home-insights-title">
     <header className="insights-heading">
-      <span className="insights-icon"><ChartNoAxesCombined size={19} aria-hidden="true"/></span>
+      <PageArt object="chart" size={48}/>
       <div><h2 id="home-insights-title">Performance at a glance</h2><p>{user?.role === 'admin' ? 'Team activity and current workload' : 'Your enquiry activity and current workload'}</p></div>
       {user?.role === 'admin' && <Link className="insights-link" to="/team-settings?section=insights">Team insights <ArrowUpRight size={15} aria-hidden="true"/></Link>}
     </header>
@@ -42,7 +43,7 @@ export function HomeInsights({today}: {today: string}) {
         </section>
         <div className="insights-home-side">
           <section className="insights-card" aria-labelledby="insights-pipeline-title">
-            <div className="insights-card-head"><Workflow size={17} aria-hidden="true"/><div><h3 id="insights-pipeline-title">Open pipeline</h3><p>{open.toLocaleString('en-IN')} active now</p></div></div>
+            <div className="insights-card-head"><PageArt object="route" size={42}/><div><h3 id="insights-pipeline-title">Open pipeline</h3><p>{open.toLocaleString('en-IN')} active now</p></div></div>
             <ul className="insights-bars">{openStages.map(stage=><li key={stage}>
               <Link to={'/leads?status='+encodeURIComponent(stage)}>
                 <span>{stage}</span><span className="insights-bar" aria-hidden="true"><i style={{width: (open ? pipeline[stage] / open * 100 : 0)+'%'}}/></span>
@@ -51,7 +52,7 @@ export function HomeInsights({today}: {today: string}) {
             </li>)}</ul>
           </section>
           <section className="insights-card" aria-labelledby="insights-destination-title">
-            <div className="insights-card-head"><MapPin size={17} aria-hidden="true"/><div><h3 id="insights-destination-title">Most requested destinations</h3><p>New enquiries in the last {period} days</p></div></div>
+            <div className="insights-card-head"><PageArt object="map" size={42}/><div><h3 id="insights-destination-title">Most requested destinations</h3><p>New enquiries in the last {period} days</p></div></div>
             {destinations.length ? <ul className="insights-bars">{destinations.map(([destination,count])=><li key={destination}>
               <Link to={'/leads?destination='+encodeURIComponent(destination)+range}>
                 <span>{destination}</span><span className="insights-bar" aria-hidden="true"><i style={{width: (count / destinations[0][1] * 100)+'%'}}/></span>

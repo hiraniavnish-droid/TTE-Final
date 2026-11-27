@@ -94,6 +94,7 @@
     "avoid": []
   },
   "decisions": [
+    "Use the Itinerary Hub’s illustrated tiles, inset list rows, compact badges, and round navigation affordances on the home dashboard’s work queues and performance summaries.",
     "Sign-in uses a team portrait picker and asks for the selected account’s existing password. Team members can also sign in with their access code while portraits are being added.",
     "Carry the daily brief’s navy, ice-blue and silver palette into selected Day and Night components. Use navy on the next follow-up and revenue cards, and lighter blue accents around progress and lead headers.",
     "Luxe uses matte charcoal, soft ivory text, and champagne reserved for actions and selection. Keep travel artwork separate from operational text and use brief, reduced-motion-aware transitions.",
