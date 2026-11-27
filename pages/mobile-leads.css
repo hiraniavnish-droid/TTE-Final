@@ -66,13 +66,12 @@
 .mobile-enquiry-footer { display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0; }
 .mobile-enquiry-info { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .mobile-enquiry-trip, .mobile-enquiry-meta { display: flex; align-items: center; gap: 4px; min-width: 0; line-height: 1.35; }
-.mobile-enquiry-trip { color: var(--crm-text); font-size: 11px; flex-wrap: wrap; row-gap: 0; }
+.mobile-enquiry-trip { color: var(--crm-text); font-size: 11px; }
 .mobile-enquiry-trip:empty { display: none; }
 .mobile-enquiry-trip > span { display: flex; align-items: center; gap: 3px; min-width: 0; }
-.mobile-enquiry-trip > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobile-enquiry-trip svg { color: var(--crm-muted); flex: none; }
 .mobile-enquiry-trip time, .mobile-enquiry-meta { color: var(--crm-muted); font-size: 10px; }
-.mobile-enquiry-trip time { white-space: nowrap; }
+.mobile-enquiry-trip time { flex: none; white-space: nowrap; }
 .mobile-enquiry-meta { flex-wrap: wrap; row-gap: 0; }
 .mobile-enquiry-meta strong, .mobile-enquiry-source { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobile-enquiry-meta strong { color: var(--crm-text); }
@@ -109,7 +108,11 @@
 
 .lead-board-meta { display: flex; flex-wrap: wrap; gap: 2px 7px; margin-top: 2px; color: var(--crm-muted); font-size: 10px; }
 .lead-board-meta b { font-variant-numeric: tabular-nums; }
-.lead-board-trip { margin-top: 3px; color: var(--crm-text); font-size: 11px; line-height: 1.25; overflow-wrap: anywhere; }
+.lead-trip-summary { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+.lead-trip-destination { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lead-trip-travellers { flex: none; white-space: nowrap; }
+.lead-board-trip { margin-top: 3px; color: var(--crm-text); font-size: 11px; line-height: 1.25; }
+.lead-list-trip { flex: 1 1 7rem; }
 .lead-stage-collapse { display: grid; place-items: center; min-height: 28px; min-width: 28px; border-radius: 8px; color: var(--crm-text); }
 .lead-stage-collapse:hover { background: var(--crm-muted-surface); }
 @media (min-width: 1280px) {

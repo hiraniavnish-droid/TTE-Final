@@ -173,6 +173,17 @@ const COLUMN_STYLES: Record<string, {
 
 // ─── Kanban: Lead Card ────────────────────────────────────────────────────────
 
+function LeadTripSummary({ trip, className }: { trip: Lead['tripDetails']; className: string }) {
+  const { destination, paxConfig: { adults, children } } = trip;
+  const travellers = [adults > 0 && `${adults}A`, children > 0 && `${children}C`].filter(Boolean).join(' ');
+  if (!destination && !travellers) return null;
+
+  return <span className={cn('lead-trip-summary', className)}>
+    {destination && <span className="lead-trip-destination" title={destination}>{destination}</span>}
+    {travellers && <span className="lead-trip-travellers">{destination && '· '}{travellers}</span>}
+  </span>;
+}
+
 const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean; compact?: boolean; payment?: LeadPaymentSummary; paymentLoaded?: boolean }> = ({ lead, isOverlay, isDragging, compact, payment, paymentLoaded }) => {
   const { theme } = useTheme();
   const { colorClass: urgencyColor, tooltip: urgencyTooltip } = getLeadUrgency(lead);
@@ -198,13 +209,6 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
     return null;
   };
   const ServiceIcon = getServiceIcon();
-
-  const destPax = [
-    lead.tripDetails.destination,
-    [lead.tripDetails.paxConfig.adults > 0 ? `${lead.tripDetails.paxConfig.adults}A` : '',
-     lead.tripDetails.paxConfig.children > 0 ? `${lead.tripDetails.paxConfig.children}C` : '']
-      .filter(Boolean).join(' '),
-  ].filter(Boolean).join(' · ');
 
   const waLink = `https://wa.me/${lead.contact.phone.replace(/[^0-9]/g, '')}`;
   const budget = lead.tripDetails.budget > 0 ? formatCompactCurrency(lead.tripDetails.budget) : null;
@@ -270,7 +274,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
             {lead.leadCode && <b>{lead.leadCode}</b>}
             <span>{timeAgo(lead.createdAt)}</span>
           </div>
-          {destPax && <p className="lead-board-trip">{destPax}</p>}
+          <LeadTripSummary trip={lead.tripDetails} className="lead-board-trip"/>
         </div>
       </div>
 
@@ -423,7 +427,7 @@ const MobileLeadCard: React.FC<MobileLeadCardProps> = ({ lead, onStatusChange })
       <div className="mobile-enquiry-footer">
         <div className="mobile-enquiry-info">
           <div className="mobile-enquiry-trip">
-            {destination && <span title={destination}><MapPin size={12} aria-hidden="true"/><span>{destination}</span></span>}
+            {destination && <span title={destination}><MapPin size={12} aria-hidden="true"/><span className="lead-trip-destination">{destination}</span></span>}
             {startDate && <time dateTime={startDate}>{formatDate(startDate)}</time>}
           </div>
           <div className="mobile-enquiry-meta">
@@ -602,12 +606,10 @@ const PipelineStatsBar: React.FC<{ leads: Lead[] }> = ({ leads }) => {
 
 function OverviewLeadCard({ lead, onSelect }: { lead: Lead; onSelect: React.MouseEventHandler<HTMLButtonElement> }) {
   const { colorClass: urgency, tooltip } = getLeadUrgency(lead);
-  const { adults, children } = lead.tripDetails.paxConfig;
   const phone = lead.contact.phone;
   const digits = phone.replace(/\D/g, '');
   const budget = formatCompactCurrency(lead.tripDetails.budget);
   const profit = lead.commercials ? lead.commercials.sellingPrice - lead.commercials.netCost : null;
-  const trip = [lead.tripDetails.destination, adults > 0 && `${adults}A`, children > 0 && `${children}C`].filter(Boolean).join(' · ');
   const metadata = [lead.assignedTo || 'Unassigned', lead.source,
     ...['rannutsav.in','rannutsavtickets.in'].filter(site => lead.tags.includes(site) && !lead.source?.includes(site)),
     lead.legacy && 'Legacy', lead.interestedServices[0]].filter(Boolean).join(' · ');
@@ -619,7 +621,7 @@ function OverviewLeadCard({ lead, onSelect }: { lead: Lead; onSelect: React.Mous
       {urgency && <span className="lead-list-urgency" title={tooltip}><AlertOctagon size={14} aria-hidden="true"/><span className="sr-only">Follow up</span></span>}
     </button>
     <div className="lead-list-meta">
-      {trip && <span>{trip}</span>}
+      <LeadTripSummary trip={lead.tripDetails} className="lead-list-trip"/>
       {budget && <span title="Budget">{budget}</span>}
       {profit !== null && <span title="Estimated profit">{profit < 0 ? '−' : ''}{formatCompactCurrency(Math.abs(profit)) || '₹0'} profit</span>}
       <span className="lead-list-source" title={metadata}>{metadata}</span>
