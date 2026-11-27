@@ -19,7 +19,7 @@ import { Card } from '../components/ui/Card';
 import { Lead } from '../types';
 import { STATUS_COLUMNS } from '../constants';
 import { cn, formatDate } from '../utils/helpers';
-import {   ChevronDown,
+import { ArrowUpRight, ChevronDown,
   Search,
   User,
   Phone,
@@ -281,14 +281,35 @@ export const Customers = () => {
   const shownCount = view === 'vendors' ? vendorGroups.length : filteredRows.length;
 
   const bookingColumns: TableColumn<AccountRow>[] = [
-    {key:'customer',label:'Customer / TTE ID',sortValue:r=>r.lead.name,render:r=><div><div className="customer-record-name"><label aria-label={`Select ${r.lead.name}`}><input type="checkbox" aria-label={`Select booking ${r.lead.leadCode || r.lead.name}`} checked={selectedBookings.includes(r.lead.id)} onChange={()=>setSelectedBookings(current=>current.includes(r.lead.id)?current.filter(id=>id!==r.lead.id):[...current,r.lead.id])}/></label><button type="button" className="customer-avatar-name" onClick={()=>setSelectedLead(r.lead.id)}><LeadAvatar lead={r.lead} size={30}/><span>{r.lead.name}</span></button></div><div className="mt-1"><LeadCodeChip code={r.lead.leadCode}/></div>{r.lead.contact?.phone && <a className="customer-contact-link" href={`tel:${r.lead.contact.phone}`}>{r.lead.contact.phone}</a>}</div>},
-    {key:'destination',label:'Destination',sortValue:r=>r.lead.tripDetails?.destination || '',render:r=>r.lead.tripDetails?.destination || '—'},
-    {key:'date',label:'Booked',sortValue:r=>r.lead.wonAt || '',render:r=>r.lead.wonAt ? formatDate(r.lead.wonAt) : r.lead.status === 'Won' ? 'Date not recorded' : r.lead.status},
+    {key:'customer',label:'Customer / TTE ID',sortValue:r=>r.lead.name,render:r=>(
+      <div className="customer-record">
+        <div className="customer-record-name">
+          <label aria-label={`Select ${r.lead.name}`}>
+            <input type="checkbox" aria-label={`Select booking ${r.lead.leadCode || r.lead.name}`}
+              checked={selectedBookings.includes(r.lead.id)}
+              onChange={()=>setSelectedBookings(current=>current.includes(r.lead.id)?current.filter(id=>id!==r.lead.id):[...current,r.lead.id])}/>
+          </label>
+          <button type="button" className="customer-avatar-name" title={r.lead.name} onClick={()=>setSelectedLead(r.lead.id)}>
+            <LeadAvatar lead={r.lead} size={30}/><span>{r.lead.name}</span>
+          </button>
+        </div>
+        <div className="customer-record-details">
+          <LeadCodeChip code={r.lead.leadCode}/>
+          {r.lead.contact?.phone && <a className="customer-contact-link" title={r.lead.contact.phone} href={`tel:${r.lead.contact.phone}`}>{r.lead.contact.phone}</a>}
+        </div>
+      </div>
+    )},
+    {key:'destination',label:'Destination',sortValue:r=>r.lead.tripDetails?.destination || '',render:r=>(
+      <span className="customer-cell-text" title={r.lead.tripDetails?.destination}>{r.lead.tripDetails?.destination || '—'}</span>
+    )},
+    {key:'date',label:'Booked',sortValue:r=>r.lead.wonAt || '',render:r=>r.lead.wonAt
+      ? <time className="customer-booked-date" dateTime={r.lead.wonAt}>{formatDate(r.lead.wonAt)}</time>
+      : r.lead.status === 'Won' ? 'Date not recorded' : r.lead.status},
     {key:'collected',label:'Collected',align:'right',sortValue:r=>r.collected,render:r=>paymentSummaryLoaded ? fmtAmt(r.collected) : '—'},
-    {key:'paid',label:'Vendor paid',align:'right',sortValue:r=>r.vendor.paid,render:r=><div>{fmtAmt(r.vendor.paid)}{r.vendor.owed>0&&<small className="block crm-text-warning">{fmtAmt(r.vendor.owed)} owed</small>}</div>},
-    {key:'vendors',label:'Vendors',render:r=>r.vendorNames || '—'},
+    {key:'paid',label:'Vendor paid',align:'right',sortValue:r=>r.vendor.paid,render:r=><div className="customer-vendor-payment">{fmtAmt(r.vendor.paid)}{r.vendor.owed>0&&<small className="crm-text-warning">{fmtAmt(r.vendor.owed)} owed</small>}</div>},
+    {key:'vendors',label:'Vendors',render:r=><span className="customer-cell-text" title={r.vendorNames}>{r.vendorNames || '—'}</span>},
     ...(user?.role === 'admin' ? [{key:'agent',label:'Agent',render:(r:AccountRow)=>r.lead.assignedTo || 'Unassigned'}] : []),
-    {key:'open',label:'Booking',render:r=><button type="button" className="crm-button text-xs font-semibold text-[color:var(--crm-accent)] py-2" aria-label={`View booking ${r.lead.leadCode || r.lead.name}`} onClick={()=>setSelectedLead(r.lead.id)}>View booking ↗</button>},
+    {key:'open',label:'Booking',render:r=><button type="button" className="customer-booking-action crm-button text-xs font-semibold text-[color:var(--crm-accent)] py-2" aria-label={`View booking ${r.lead.leadCode || r.lead.name}`} onClick={()=>setSelectedLead(r.lead.id)}>View booking <ArrowUpRight size={13} aria-hidden="true"/></button>},
   ];
   const vendorColumns: TableColumn<VendorBalance & {bookings:Set<string>}>[] = [
     {key:'vendor',label:'Vendor',sortValue:r=>r.name,render:r=><strong>{r.name}</strong>},
@@ -296,7 +317,7 @@ export const Customers = () => {
     {key:'cost',label:'Vendor cost',align:'right',sortValue:r=>r.cost,render:r=>fmtAmt(r.cost)},
     {key:'paid',label:'Vendor paid',align:'right',sortValue:r=>r.paid,render:r=>fmtAmt(r.paid)},
     {key:'owed',label:'Outstanding',align:'right',sortValue:r=>r.owed,render:r=>fmtAmt(r.owed)},
-    {key:'open',label:'Bookings',render:r=><button type="button" className="crm-button text-xs font-semibold text-[color:var(--crm-accent)] py-2" onClick={()=>{setVendorFilter(r.key);setView('bookings');}}>View bookings ↗</button>},
+    {key:'open',label:'Bookings',render:r=><button type="button" className="customer-booking-action crm-button text-xs font-semibold text-[color:var(--crm-accent)] py-2" onClick={()=>{setVendorFilter(r.key);setView('bookings');}}>View bookings <ArrowUpRight size={13} aria-hidden="true"/></button>},
   ];
   return <div className={cn('travel-customers relative min-h-[calc(100vh-100px)] space-y-4', getTextColor())}>
     <header className="work-heading atlas-heading atlas-title-line">

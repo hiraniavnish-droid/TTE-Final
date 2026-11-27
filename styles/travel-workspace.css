@@ -173,7 +173,29 @@
 }
 
 .customer-record-name .customer-avatar-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; text-align: start; }
-.customer-avatar-name > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.customer-avatar-name > span:last-child,
+.customer-cell-text,
+.customer-record-details .customer-contact-link {
+  display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.customer-cell-text { max-inline-size: 28ch; }
+.customer-record-details { display: flex; align-items: center; gap: 7px; min-width: 0; padding-inline-start: 32px; }
+.customer-record-details button { flex: none; }
+.customer-booked-date { white-space: nowrap; }
+.customer-vendor-payment { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.crm-button.customer-booking-action { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.customer-booking-action svg { flex: none; }
+.travel-customers .ui-data-table td { padding: 9px 12px; }
+.travel-customers .ui-data-table th { padding-inline: 12px; }
+@media (max-width: 767px) {
+  .customer-record-details { padding-inline-start: 44px; }
+  .customer-record-details .customer-contact-link { display: block; line-height: 44px; }
+  .customer-record-details button, .customer-booking-action { min-height: 44px; }
+  .customer-cell-text { max-inline-size: min(28ch, 100%); }
+}
+@media (max-width: 340px) {
+  .customer-record-details { padding-inline-start: 0; }
+}
 
 @media (min-width: 1024px) {
   .crm-app {
