@@ -15,6 +15,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   CheckCircle2,
+  ChevronDown,
   FileText,
   FolderOpen,
   Loader2,
@@ -23,6 +24,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { Button } from "./Button";
+import { useTheme } from "../../contexts/ThemeContext";
 import { cn } from "../../utils/helpers";
 
 export function AnimatedNumber({
@@ -109,6 +111,7 @@ export function TrendChart({
   format?: (value: number) => string;
 }) {
   const id = useId().replace(/:/g, "");
+  const luxe = useTheme().preference === "luxe";
   const reduced = useReducedMotion();
   return (
     <div className="ui-trend">
@@ -118,7 +121,7 @@ export function TrendChart({
           <p>{description}</p>
         </div>
         <span className="ui-chart-legend">
-          <i />
+          <i aria-hidden="true" />
           {valueLabel}
         </span>
       </div>
@@ -126,8 +129,8 @@ export function TrendChart({
         <>
           <div
             className="ui-chart"
-            role="img"
-            aria-label={`${title}. ${data.map((d) => `${d.label}: ${format(d.value)}`).join("; ")}`}
+            role={luxe ? "group" : "img"}
+            aria-label={luxe ? title : `${title}. ${data.map((d) => `${d.label}: ${format(d.value)}`).join("; ")}`}
           >
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
@@ -140,7 +143,7 @@ export function TrendChart({
                     <stop
                       offset="0%"
                       stopColor="var(--crm-accent)"
-                      stopOpacity={0.18}
+                      stopOpacity={luxe ? 0.12 : 0.18}
                     />
                     <stop
                       offset="100%"
@@ -149,7 +152,7 @@ export function TrendChart({
                     />
                   </linearGradient>
                 </defs>
-                <CartesianGrid vertical={false} stroke="var(--crm-border)" />
+                <CartesianGrid vertical={false} stroke="var(--crm-border)" strokeDasharray={luxe ? "2 5" : undefined} />
                 <XAxis
                   dataKey="label"
                   tickLine={false}
@@ -160,7 +163,7 @@ export function TrendChart({
                 />
                 <YAxis
                   allowDecimals={false}
-                  width={48}
+                  width={luxe ? "auto" : 48}
                   tickLine={false}
                   axisLine={false}
                   tick={{ fill: "var(--crm-muted)", fontSize: 11 }}
@@ -175,13 +178,22 @@ export function TrendChart({
                     fontSize: 12,
                   }}
                   formatter={(value) => [format(Number(value)), valueLabel]}
+                  cursor={luxe ? { stroke: "var(--crm-control-border)", strokeDasharray: "3 4" } : undefined}
+                  content={luxe ? ({ active, label, payload }) => {
+                    if (!active || payload?.[0]?.value == null) return null;
+                    return <div className="luxe-chart-tooltip">
+                      <div className="luxe-chart-date">{label}</div>
+                      <span>{valueLabel}</span><strong>{format(Number(payload[0].value))}</strong>
+                    </div>;
+                  } : undefined}
                 />
                 <Area
                   type="monotone"
                   dataKey="value"
                   name={valueLabel}
                   stroke="var(--crm-accent)"
-                  strokeWidth={2.5}
+                  strokeWidth={luxe ? 2 : 2.5}
+                  activeDot={luxe ? { r: 4, fill: "var(--crm-accent)", stroke: "var(--crm-surface)", strokeWidth: 2 } : undefined}
                   fill={`url(#fill-${id})`}
                   isAnimationActive={!reduced}
                   animationDuration={350}
@@ -190,7 +202,7 @@ export function TrendChart({
             </ResponsiveContainer>
           </div>
           <details className="ui-chart-data">
-            <summary>View chart data</summary>
+            <summary>{luxe && <ChevronDown size={14} aria-hidden="true"/>}View chart data</summary>
             <table>
               <caption className="sr-only">{title}</caption>
               <thead>

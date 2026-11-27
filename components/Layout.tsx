@@ -37,6 +37,7 @@ const appearanceIcons = {light: Sun, dark: Moon, luxe: Diamond, system: Monitor}
 
 export const Layout = () => {
   const { theme, preference } = useTheme();
+  const luxe = preference === 'luxe';
   const { user, logout, logoutAllDevices } = useAuth();
   const { reminders, loadError: leadLoadError, supportingLoadError, retryLoad, isLoading, isAddLeadModalOpen, setAddLeadModalOpen } = useLeads();
   const loadError = leadLoadError || supportingLoadError;
@@ -110,7 +111,10 @@ export const Layout = () => {
             <BrandLogo tone="white" iconOnly={collapsed}/>
           </Link>
           <button type="button" onClick={() => setAddLeadModalOpen(true)} className="travel-rail-create" aria-label="New lead" title="New lead"><Plus size={17}/>{!collapsed && 'New lead'}</button>
-          <button type="button" onClick={search} className="travel-rail-search" aria-label="Search workspace" title="Search workspace"><Search size={17}/>{!collapsed && 'Search workspace'}</button>
+          <button type="button" onClick={search} className="travel-rail-search" aria-label="Search workspace" title="Search workspace"><Search size={17} aria-hidden="true"/>{!collapsed && <>
+            <span>Search workspace</span>
+            {luxe && <kbd aria-hidden="true">{/Mac/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>}
+          </>}</button>
         </div>
         <nav className="crm-sidebar-nav">
           {['Workspace', 'Sales tools', 'Operations'].map(group => <div className="crm-nav-group" key={group}>
@@ -120,7 +124,9 @@ export const Layout = () => {
         </nav>
         <div className="crm-sidebar-footer">
           <button className="travel-rail-account" onClick={openWorkspaceMenu} aria-label="Open account and workspace menu" aria-haspopup="dialog" aria-expanded={menuOpen} title="Account and workspace menu">
-            <UserAvatar name={user?.name || 'Expert'} size={29}/>{!collapsed && <span>{user?.name}</span>}
+            <UserAvatar name={user?.name || 'Expert'} size={29}/>{!collapsed && (luxe ? <div className="luxe-rail-account-copy">
+              <strong>{user?.name}</strong><small>{user?.role === 'admin' ? 'Administrator' : 'Travel consultant'}</small>
+            </div> : <span>{user?.name}</span>)}
           </button>
           <button type="button" className="crm-icon-button" onClick={openAppearance} aria-label="Choose appearance" title="Choose appearance" aria-haspopup="dialog" aria-expanded={appearanceOpen}><ThemeIcon size={17} aria-hidden="true"/></button>
           <button className="crm-icon-button crm-collapse" onClick={toggleSidebar} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}>
