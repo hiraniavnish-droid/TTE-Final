@@ -175,3 +175,15 @@
 @media(max-width:767px) {
   .quote-modes > button { min-height:44px; }
 }
+
+.itinerary-feature-copy {position:relative;isolation:isolate;}
+.itinerary-feature-copy > :not(.itinerary-map-object) {max-width:72%;}
+.itinerary-map-object {
+  position:absolute;z-index:-1;right:0;bottom:8px;
+  width:min(32%,154px);height:auto;object-fit:contain;
+  filter:drop-shadow(0 9px 12px #09204938);pointer-events:none;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .itinerary-map-object {transition:translate .24s ease;}
+  .itinerary-feature:is(:hover,:focus-visible) .itinerary-map-object {translate:0 -4px;}
+}

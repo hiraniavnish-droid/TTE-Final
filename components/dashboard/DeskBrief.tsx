@@ -1,6 +1,7 @@
 import React from 'react';
-import { ArrowDownRight, ArrowUpRight, CalendarDays, Inbox, PlaneTakeoff } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, CalendarDays } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { AtlasArt } from '../ui/AtlasArt';
 import './desk-brief.css';
 
 interface Props {
@@ -27,9 +28,14 @@ export function DeskBrief({date, dateLabel, greeting, name, enquiries, departure
         <time dateTime={date}><CalendarDays size={15} aria-hidden="true"/>{dateLabel}</time>
         <h1>{greeting}, {name}.</h1>
       </div>
+      <div className="brief-atlas" aria-hidden="true">
+        <span className="brief-atlas-ring"/>
+        <AtlasArt object="terrain" size={330} className="brief-atlas-terrain"/>
+        <AtlasArt object="compass" size={112} className="brief-atlas-compass"/>
+      </div>
       <div className="brief-metrics">
         <div className="brief-metric">
-          <Inbox size={18} aria-hidden="true"/>
+          <AtlasArt object="ticket" size={64} className="brief-metric-art"/>
           {enquiries === null
             ? <div><span>Enquiries today</span><small>{status}</small></div>
             : <Link to={'/leads?from=' + date + '&to=' + date}>
@@ -37,7 +43,7 @@ export function DeskBrief({date, dateLabel, greeting, name, enquiries, departure
               </Link>}
         </div>
         <div className="brief-metric">
-          <PlaneTakeoff size={18} aria-hidden="true"/>
+          <AtlasArt object="wing" size={64} className="brief-metric-art"/>
           {departures === null
             ? <div><span>Departures · Next 7 days</span><small>{status}</small></div>
             : <button type="button" onClick={openDepartures}>

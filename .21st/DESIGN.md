@@ -4,7 +4,7 @@ This is an employee workspace for a travel agency. Today opens on the next actio
 
 Use the shared tokens in `styles/crm.css`. Day uses cool whites and ink navy. Night uses deep navy surfaces with lighter blue actions and borders. The System appearance follows the device preference. The previous Ocean preference maps to Night. Use blue for actions and preserve amber, red, and green for states such as overdue, error, and success.
 
-Set operational text in Plus Jakarta Sans. Use the existing White Rann and Tent City photography at sign-in and in the itinerary hub. Today uses live enquiry and departure counts with direct links. Use monograms and consistent line icons across the workspace. Keep the report controls, form fields, dialogs, and route states legible in both appearances.
+Set operational text in Plus Jakarta Sans. Use the existing White Rann and Tent City photography at sign-in and in the itinerary hub. Today uses live enquiry and departure counts with direct links. Layer the original glass terrain, compass, ticket, and wing WebP assets over the relevant travel surfaces. Use monograms and consistent line icons for navigation and operational controls. Keep the report controls, form fields, dialogs, and route states legible in both appearances.
 
 Desktop uses a labelled navigation rail with search, New lead, and account controls. Keep the saved narrow-rail preference. On phones, use the compact header, safe-area-aware bottom dock and More menu; reserve horizontal scrolling for a deliberate tab strip, table or board. Keep the next action visible when filters and sidebars collapse.
 

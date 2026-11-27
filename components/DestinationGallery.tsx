@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, ArrowUpRight, Hotel, Map, MapPin, Tent } from 'lucide-react';
+import { AtlasArt } from './ui/AtlasArt';
 import '../styles/work-areas.css';
 
 const builders = [
@@ -19,6 +20,7 @@ export function DestinationGallery({onSelect}: {onSelect: (id: string) => void})
           <span className="itinerary-location"><MapPin size={14} aria-hidden="true"/>Dhordo, Kutch</span>
         </span>
         <span className="itinerary-feature-copy">
+          <AtlasArt object="terrain" size={160} className="itinerary-map-object"/>
           <strong>Rann Utsav</strong>
           <span>Tent City, Tent Resort and Namak Resort</span>
           <b>Build quotation <ArrowRight size={16} aria-hidden="true"/></b>

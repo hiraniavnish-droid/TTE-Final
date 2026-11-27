@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { AppearanceControl } from '../components/ui/AppearanceControl';
 import { useTheme } from '../contexts/ThemeContext';
+import { AtlasArt } from '../components/ui/AtlasArt';
 import './login.css';
 
 export const Login = () => {
@@ -35,6 +36,7 @@ export const Login = () => {
     <div className="entry-spread">
       <figure className="entry-atlas">
         <img src="/quotation-assets/rann-aerial-sunset.jpg" width="900" height="600" fetchPriority="high" alt=""/>
+        <AtlasArt object="compass" size={220} className="entry-atlas-object"/>
         <figcaption className="entry-caption"><strong>The White Rann</strong><span>Kutch, Gujarat</span></figcaption>
       </figure>
       <section className="entry-form" aria-labelledby="sign-in-title">

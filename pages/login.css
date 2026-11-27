@@ -58,3 +58,16 @@
   .entry-form { gap: 12px; padding: 14px 22px; }
   .entry-form form { margin-top: 14px; }
 }
+.entry-atlas .entry-atlas-object {
+  inset:auto 7% 8% auto; width:min(39%,220px); height:auto;
+  z-index:0; object-fit:contain; transform:rotate(9deg);
+  filter:drop-shadow(0 14px 16px #060f2e70); pointer-events:none;
+}
+.entry-caption {z-index:1;max-width:61%;}
+@media(max-width:719px) {
+  .entry-atlas .entry-atlas-object {width:min(36%,130px); bottom:9%; right:5%;}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .entry-atlas .entry-atlas-object {transition:translate .32s ease;}
+  .entry-spread:focus-within .entry-atlas-object {translate:-3px -6px;}
+}
