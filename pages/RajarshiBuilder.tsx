@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
 import { DateField } from '../components/ui/WorkspaceControls';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
@@ -5,8 +6,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { cn, generateId } from '../utils/helpers';
 import toast from 'react-hot-toast';
-import { Hotel,
-  Building2, ArrowLeft, Download, Copy, Loader2, Minus, Plus, Trash2,
+import {   Building2, ArrowLeft, Download, Copy, Loader2, Minus, Plus, Trash2,
   AlertTriangle, LayoutGrid, Zap, MapPin, Star,
 } from 'lucide-react';
 import { RAJARSHI_HOTELS, RAJARSHI_SUPPLIER, type RajCity, type RajPlan } from '../services/rajarshiData';
@@ -296,9 +296,9 @@ export const RajarshiBuilder: React.FC = () => {
 
   return (
     <div className="quote-desk animate-in fade-in duration-500 pb-16">
-      <div className="work-heading quote-heading flex items-center gap-2.5 mb-3 flex-wrap">
+      <div className="work-heading atlas-heading quote-heading flex items-center gap-2.5 mb-3 flex-wrap">
         <button aria-label="Back to Rajarshi Travels" onClick={() => navigate('/rajarshi-builder')} title="Back to Rajarshi Travels" className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
-        <span className="quote-heading-object" aria-hidden="true"><Hotel size={19} aria-hidden="true"/></span>
+        <PageArt object="hotel-key"/>
         <div className="quote-identity mr-1">
           <h1 className={cn('text-[17px] font-bold tracking-tight leading-none', getTextColor())}>{RAJARSHI_SUPPLIER.name}</h1>
           <p className={cn('text-[10px] mt-1 leading-none', getSecondaryTextColor())}>Season {RAJARSHI_SUPPLIER.season} · {RAJARSHI_SUPPLIER.location} · {RAJARSHI_HOTELS.length} hotels · GST included</p>

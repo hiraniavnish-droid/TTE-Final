@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {BadgeCheck,CalendarDays,ChevronLeft,ChevronRight,Clock3,History,RefreshCw,ShieldCheck,X} from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
@@ -69,7 +70,7 @@ export const Availability=()=>{
  const monthLabel=new Date(`${startDate}T12:00:00Z`).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
  return <div className="desk-page">
   <header className="desk-mast">
-   <div><span className="desk-eyebrow">RANN UTSAV · DHORDO · PROPERTY 257</span><h1>Tent City <em>inventory desk</em></h1><p>Saved availability only. Supplier inventory is contacted only when you ask it to refresh.</p></div>
+   <div className="atlas-title-line"><PageArt object="camp"/><div><span className="desk-eyebrow">RANN UTSAV · DHORDO · PROPERTY 257</span><h1>Tent City <em>inventory desk</em></h1><p>Saved availability only. Supplier inventory is contacted only when you ask it to refresh.</p></div></div>
    <div className="desk-controls"><label><span>Package</span><select aria-label="Rann Utsav package" value={packageId} onChange={event=>changePackage(event.target.value)}>{data.packages.map(pkg=><option key={pkg.id} value={pkg.id}>{pkg.name}</option>)}</select></label><button onClick={()=>checkLive('day')} disabled={!!checking||!selectedDay}><RefreshCw size={15} className={checking==='day'?'spin':''}/>{checking==='day'?'Checking…':`Check ${shortDate(selectedDay?.date||selectedDate)}`}</button><button className="desk-primary" onClick={()=>checkLive('season')} disabled={!!checking}><CalendarDays size={15} className={checking==='season'?'spin':''}/>{checking==='season'?'Refreshing season…':'Refresh full season'}</button></div>
   </header>
   <div className={`desk-status ${data.fetchedAt?'saved':'idle'}`}><i/><span>{data.fetchedAt?`Last supplier snapshot saved ${new Date(data.fetchedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} IST`:'No saved supplier snapshot yet — select a date and check live rates.'}</span><b>Manual refresh mode</b></div>

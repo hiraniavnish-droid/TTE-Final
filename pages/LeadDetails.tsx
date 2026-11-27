@@ -1,3 +1,4 @@
+import { UserAvatar } from '../components/ui/UserAvatar';
 import { sessionStore } from '../lib/browserStorage';
 
 import React, { useState, useEffect } from 'react';
@@ -672,6 +673,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                   <Button disabled={profileSaving} variant="ghost" onClick={() => { if(embedded){onClose?.();return;} const target=sessionStore.getItem(`tte-lead-workspace:${user?.id || 'anonymous'}:return`); navigate(target?.startsWith('/leads?') ? target : '/leads'); }} aria-label="Back to lead workspace" className="p-0 h-auto hover:bg-transparent opacity-40 hover:opacity-100 active:scale-90 transition">
                       <ArrowLeft size={20} strokeWidth={2.5} />
                   </Button>
+                  <UserAvatar name={lead.name} seed={lead.id} size={40}/>
                   <h1 className={cn("min-w-0 text-xl md:text-2xl font-bold tracking-tight break-words", getTextColor())}>{lead.name}</h1>
                   <LeadCodeChip code={lead.leadCode} size="md" />
 

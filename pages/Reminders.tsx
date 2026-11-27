@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -465,9 +466,9 @@ export const Reminders = () => {
   return (
     <div className={cn("tasks-desk h-full flex flex-col overflow-hidden", selectedTask && "thread-open")}>
       {/* Header */}
-      <div className="work-heading tasks-heading shrink-0 mb-4 flex items-start justify-between gap-4">
-        <div>
-          <div className="flex items-baseline gap-2.5 mb-1">
+      <div className="work-heading atlas-heading tasks-heading shrink-0 mb-4 flex items-start justify-between gap-4">
+        <div className="atlas-title-line"><PageArt object="checklist"/><div>
+          <div className="flex flex-wrap items-baseline gap-1.5 mb-1">
             <h1 className={cn('text-2xl font-bold tracking-tight', getTextColor())}>Tasks &amp; follow-ups</h1>
             {pendingCount > 0 && !isAdmin && (
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full crm-tint-danger">
@@ -478,7 +479,7 @@ export const Reminders = () => {
           <p className={cn('text-sm', 'text-[color:var(--crm-muted)]')}>
             {isAdmin ? 'Assign and track tasks across your team' : 'Your assigned tasks and conversations'}
           </p>
-        </div>
+        </div></div>
         {isAdmin && (
           <button
             onClick={() => setShowCreate(true)}

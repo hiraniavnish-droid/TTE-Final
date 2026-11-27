@@ -1,7 +1,8 @@
+import { AtlasArt, PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Building2, ChevronRight, Compass, Hotel, Map, MessageCircle, Sparkles } from 'lucide-react';
+import { ArrowLeft, Building2, ChevronRight, Map, MessageCircle, Sparkles } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { cn } from '../utils/helpers';
 import { RAJARSHI_READY_PACKAGES } from '../services/rajarshiReadyPackages';
@@ -12,16 +13,16 @@ export const RajarshiHub: React.FC = () => {
   const isLight = theme === 'light';
   const launchers = [
     {
-      title: 'Ready Packages', subtitle: 'Kutch 2026–27', icon: Compass,
+      title: 'Ready Packages', subtitle: 'Kutch 2026–27', art: 'luggage' as const,
       description: 'Five complete Kutch itineraries with day plans, category-wise prices and one-click WhatsApp text sharing for your team.',
       meta: `${RAJARSHI_READY_PACKAGES.length} packages ready to share`, action: 'Open Ready Packages',
-      path: '/rajarshi-builder/packages', tone: 'from-orange-500 via-amber-500 to-rose-500', iconTone: 'bg-orange-500/15 text-[color:var(--crm-accent)]',
+      path: '/rajarshi-builder/packages', tone: 'from-sky-300 to-blue-600',
     },
     {
-      title: 'Hotels', subtitle: 'Live rate workspace', icon: Hotel,
+      title: 'Hotels', subtitle: 'Live rate workspace', art: 'resort' as const,
       description: 'Compare Kutch hotel options, apply your own markup and prepare a custom multi-hotel quotation for a specific travel date.',
       meta: 'Rate wall · custom package builder', action: 'Open Hotels',
-      path: '/rajarshi-builder/hotels', tone: 'from-sky-500 via-cyan-500 to-blue-600', iconTone: 'bg-sky-500/15 text-[color:var(--crm-accent)]',
+      path: '/rajarshi-builder/hotels', tone: 'from-blue-400 to-indigo-700',
     },
   ];
 
@@ -34,7 +35,8 @@ export const RajarshiHub: React.FC = () => {
       <div className="kutch-feature rounded-[28px] overflow-hidden border border-slate-200/70 shadow-[0_18px_55px_-28px_rgba(15,23,42,0.28)] bg-slate-950 relative px-6 py-8 md:p-10 mb-6">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-orange-500/25 blur-3xl" />
         <div className="absolute right-28 -bottom-32 h-64 w-64 rounded-full bg-sky-500/20 blur-3xl" />
-        <div className="relative max-w-2xl">
+        <AtlasArt object="map" size={260} className="kutch-feature-map"/>
+        <div className="relative kutch-feature-copy">
           <div className="inline-flex items-center gap-2 text-orange-200 text-[11px] font-bold uppercase tracking-[0.18em] mb-4"><Building2 size={14} /> Rajarshi Tours and Travels</div>
           <h1 className="text-3xl md:text-4xl text-white font-bold tracking-tight leading-tight">Kutch quotations</h1>
           <p className="text-slate-300 mt-3 max-w-xl text-sm leading-relaxed">Choose a ready package or compare hotels for a custom stay.</p>
@@ -47,13 +49,12 @@ export const RajarshiHub: React.FC = () => {
 
       <div className="grid md:grid-cols-2 gap-5">
         {launchers.map((item) => {
-          const Icon = item.icon;
           return (
             <button key={item.title} onClick={() => navigate(item.path)} className={cn('text-left rounded-[24px] overflow-hidden border transition-all duration-300 hover:-translate-y-1 hover:shadow-xl group', isLight ? 'bg-white border-slate-200 shadow-sm' : 'bg-slate-900/70 border-white/10')}>
               <div className={cn('h-2 bg-gradient-to-r', item.tone)} />
               <div className="p-6 md:p-7">
                 <div className="flex items-start justify-between gap-3">
-                  <div className={cn('p-3 rounded-2xl', item.iconTone)}><Icon size={23} /></div>
+                  <PageArt object={item.art}/>
                   <span className={cn('text-[10px] uppercase tracking-[0.14em] font-bold', getSecondaryTextColor())}>{item.subtitle}</span>
                 </div>
                 <h2 className={cn('mt-6 text-xl font-bold tracking-tight', getTextColor())}>{item.title}</h2>

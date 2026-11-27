@@ -1,5 +1,6 @@
+import { PageArt } from '../ui/AtlasArt';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check, ChevronRight, Clock3, ListChecks, MessageSquare, PlaneTakeoff } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ChevronRight, Clock3, PlaneTakeoff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLeads } from '../../contexts/LeadContext';
@@ -73,7 +74,7 @@ export function TravelDesk() {
 
     <div className="field-action-row">
       <section className="field-next" aria-busy={!nextReady && !queueIncomplete} aria-label="Next action">
-        <div className="field-next-status"><span className="field-symbol"><MessageSquare size={17} aria-hidden="true"/></span><h2>{next || !nextReady ? 'Next follow-up' : fallback ? 'Next enquiry' : 'Follow-ups'}</h2>
+        <div className="field-next-status"><PageArt object="bell" size={42}/><h2>{next || !nextReady ? 'Next follow-up' : fallback ? 'Next enquiry' : 'Follow-ups'}</h2>
           {nextReady && next && <span className={'field-due'+(overdue?' is-due':'')}>{overdue ? 'Overdue' : businessDate(new Date(next.dueDate)) === today ? 'Today' : 'Scheduled'}</span>}
         </div>
         {!nextReady ? <p className="field-pending">{queueIncomplete ? 'Follow-up data is incomplete.' : 'Loading your work queue…'}</p> : <>
@@ -84,12 +85,12 @@ export function TravelDesk() {
       </section>
 
       <section className={'field-progress' + (allTasksDone ? ' is-complete' : '')}>
-        <header><span className="field-symbol"><ListChecks size={18}/></span><h2>Today’s tasks</h2><Link to="/reminders" aria-label="View all tasks"><ArrowUpRight size={18}/></Link></header>
+        <header><PageArt object="checklist" size={42}/><h2>Today’s tasks</h2><Link to="/reminders" aria-label="View all tasks"><ArrowUpRight size={18}/></Link></header>
         {dueToday.length ? <>
           <div className="field-progress-value"><strong>{done}</strong><span>of {dueToday.length} complete</span></div>
           <progress value={done} max={dueToday.length} aria-label="Tasks due today completed"/>
           {allTasksDone ? <div className="field-completion" role="status">
-            <span className="field-completion-object" aria-hidden="true"><Check size={18}/></span>
+            <PageArt object="trophy" size={42}/>
             <span>All tasks due today are complete.</span>
           </div> : <p>{dueToday.length - done} remaining today</p>}
         </> : <p className="field-clear-tasks"><Check size={16}/>No tasks due today.</p>}
@@ -107,7 +108,7 @@ export function TravelDesk() {
         {leadsReady && waiting.length > 3 && <div className="field-queue-more"><button onClick={()=>setMoreAttention(value => !value)} aria-expanded={moreAttention}>{moreAttention ? 'Show fewer' : 'Show more'}</button>{moreAttention && waiting.length>12 && <Link to="/leads">All leads <ArrowRight size={14}/></Link>}</div>}
       </section>
       <section id="field-departures" tabIndex={-1} aria-label="Upcoming departures" aria-busy={isLoading}>
-        <header className="field-section-head"><div><span className="field-symbol field-blue"><PlaneTakeoff size={18}/></span><h2>Upcoming departures</h2></div>{leadsReady && <span className="field-count">{departures.length}</span>}</header>
+        <header className="field-section-head"><div><PageArt object="terminal" size={42}/><h2>Upcoming departures</h2></div>{leadsReady && <span className="field-count">{departures.length}</span>}</header>
         <p className="field-explainer">Confirmed trips departing in the next 7 days.</p>
         {!leadsReady ? <p className="field-pending">{loadError ? 'Departure details are unavailable.' : 'Loading departures…'}</p> : !departures.length ? <div className="field-empty field-empty-trip"><span className="field-symbol"><PlaneTakeoff size={17} aria-hidden="true"/></span><span>No confirmed departures this week.</span></div> : <ul>{departures.slice(0,moreDepartures ? undefined : 3).map(lead => {
           const start = new Date(tripDay(lead) + 'T12:00:00+05:30');

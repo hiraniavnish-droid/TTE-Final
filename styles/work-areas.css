@@ -80,7 +80,7 @@
  .itinerary-feature-copy strong { font-size:34px; }
  .quote-heading { flex-wrap:wrap; gap:8px; }
  .quote-heading h1 { flex:1; }
- .quote-heading > span:not(.quote-heading-object) { flex-basis:100%; }
+ .quote-heading > span:not(.atlas-page-mark) { flex-basis:100%; }
  .quote-heading > .quote-identity { flex:1; min-width:0; }
  .quote-actions { flex:1 0 100%; padding-top:8px; border-top:1px solid var(--crm-border); }
  .quote-actions > span { width:100%; }
@@ -119,9 +119,9 @@
 }
 
 @media (max-width:767px) {
-  .quote-heading:has(.quote-modes) { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; }
+  .quote-heading:has(.quote-modes) { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:start; }
   .quote-heading:has(.quote-modes) > div:has(> svg:only-child),.quote-heading:has(.quote-modes) .quote-heading-object { display:none; }
-  .quote-heading .quote-identity { grid-column:2; }
+  .quote-heading .quote-identity { grid-column:3; }
   .quote-heading .quote-modes,.quote-heading .quote-actions { grid-column:1/-1; justify-self:stretch; margin-inline:0; }
   .quote-heading .quote-modes button { flex:1; justify-content:center; }
   .quote-heading .quote-actions { justify-content:flex-start; }

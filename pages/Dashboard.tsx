@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import { isFinancialLead } from '../lib/financialLeadFilter';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
@@ -1222,7 +1223,7 @@ export const Dashboard = () => {
 
       <section className="desk-report-controls" aria-label="Report controls">
         <div className="desk-report-title">
-          <div><h1>Performance</h1><small>{scopeLabel}{user?.role === 'admin' && ' · ' + (viewAsAgent === 'all' ? 'All employees' : viewAsAgent)}</small></div>
+          <div className="atlas-title-line"><PageArt object="chart"/><div><h1>Performance</h1><small>{scopeLabel}{user?.role === 'admin' && ' · ' + (viewAsAgent === 'all' ? 'All employees' : viewAsAgent)}</small></div></div>
           <details className="desk-tools">
             <summary><Filter size={15} aria-hidden="true"/>Report tools</summary>
             <div className="desk-tool-list">

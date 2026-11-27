@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
 import { SegmentedControl, SearchSelect, TableToolbar } from '../components/ui/WorkspaceControls';
 import { EmptyState } from '../components/ui/WorkspaceVisuals';
@@ -10,8 +11,7 @@ import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { formatCurrency, formatDate, cn } from '../utils/helpers';
 import toast from 'react-hot-toast';
-import { Wallet,
-  CreditCard, IndianRupee, CheckCircle2, Clock, ExternalLink, RefreshCw, Copy,
+import {   CreditCard, IndianRupee, CheckCircle2, Clock, ExternalLink, RefreshCw, Copy,
   AlertTriangle, Send, User, Phone, Loader2, MessageCircle, Link2, Link2Off, Search, Plus, X, Pencil, Check,
   MapPin, Calendar, Users,
 } from 'lucide-react';
@@ -201,9 +201,9 @@ export const Payments = () => {
   return (
     <div className="animate-in fade-in duration-500 max-w-6xl mx-auto pb-20">
       {/* Header toolbar */}
-      <div className="work-heading payments-heading flex flex-col md:flex-row md:items-center gap-3 mb-6">
-        <div className="shrink-0 flex items-center gap-2.5">
-          <span className="ui-coin-well" aria-hidden="true"><Wallet size={21} aria-hidden="true"/></span>
+      <div className="work-heading atlas-heading payments-heading flex flex-col md:flex-row md:items-center gap-3 mb-6">
+        <div className="atlas-title-line">
+          <PageArt object="payment"/>
           <div>
             <div className="flex items-center gap-2">
               <h1 className={cn('text-2xl font-bold tracking-tight leading-none', getTextColor())}>Payments</h1>

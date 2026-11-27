@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 
@@ -17,8 +18,7 @@ import { Card } from '../components/ui/Card';
 import { Lead } from '../types';
 import { STATUS_COLUMNS } from '../constants';
 import { cn, formatDate } from '../utils/helpers';
-import { ContactRound,
-  ChevronDown,
+import {   ChevronDown,
   Search,
   User,
   Phone,
@@ -298,10 +298,13 @@ export const Customers = () => {
     {key:'open',label:'Bookings',render:r=><button type="button" className="crm-button text-xs font-semibold text-[color:var(--crm-accent)] py-2" onClick={()=>{setVendorFilter(r.key);setView('bookings');}}>View bookings ↗</button>},
   ];
   return <div className={cn('travel-customers relative min-h-[calc(100vh-100px)] space-y-4', getTextColor())}>
-    <div className="flex items-center justify-between gap-3 flex-wrap">
-      <div className="crm-directory-heading customer-directory-heading"><span className="directory-passport"><ContactRound size={20} aria-hidden="true"/></span><h1 className="text-2xl font-bold tracking-tight">Customers</h1><span className={cn('text-sm font-medium ml-2', muted)}>{filteredRows.length} of {rows.length} bookings</span></div>
-
-    </div>
+    <header className="work-heading atlas-heading atlas-title-line">
+      <PageArt object="luggage"/>
+      <div>
+        <h1>Customers</h1>
+        <p className="text-sm">{filteredRows.length} of {rows.length} bookings</p>
+      </div>
+    </header>
 
     <Card className={cn("booking-filters space-y-3", filtersOpen && "show-tools")}>
       <TableToolbar selectionCount={view === 'bookings' ? selectedRows.length : 0} onClearSelection={()=>setSelectedBookings([])} label="Bookings" search={searchQuery} onSearch={setSearchQuery} placeholder="Name, phone, TTE ID, destination or vendor…" columns={view === 'bookings' ? bookingColumns.map(c => ({key:c.key,label:c.label,visible:visibleColumns.includes(c.key)})) : undefined} onToggleColumn={key => setVisibleColumns(current => current.includes(key) ? current.filter(k => k !== key) : [...current,key])} onExport={() => view === 'vendors' ? exportVendors() : setShowExport(true)} exportDisabled={!ready || !paymentSummaryLoaded || invalidDates}/>

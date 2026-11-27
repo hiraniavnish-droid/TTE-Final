@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
 import { sessionStore } from '../lib/browserStorage';
 
@@ -7,7 +8,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { cn } from '../utils/helpers';
 import { Card } from '../components/ui/Card';
 import {
-  Search, Building2, MapPin, ArrowLeft, ChevronRight,
+  Search, MapPin, ArrowLeft, ChevronRight,
   Calculator, Calendar, Users, Info, RefreshCw, BedDouble,
   Utensils, Sun, Moon, Star, TrendingUp, Hotel,
   Copy, Check, SortAsc, SortDesc, EyeOff, Filter
@@ -742,11 +743,9 @@ export const BlockedRates = () => {
     <div className="space-y-6 animate-in fade-in duration-400 pb-20 max-w-6xl mx-auto">
 
       {/* Header */}
-      <div className={cn('work-heading flex items-center justify-between px-5 py-4 rounded-2xl border', headerBg)}>
+      <div className={cn('work-heading atlas-heading flex items-center justify-between px-5 py-4 rounded-2xl border', headerBg)}>
         <div className="flex items-center gap-3">
-          <div className={cn('p-2 rounded-xl', theme === 'light' ? 'bg-blue-50 text-blue-600' : 'bg-blue-500/20 text-blue-300')}>
-            <Building2 size={19} />
-          </div>
+          <PageArt object="hotel-key"/>
           <div>
             <h1 className={cn('text-lg font-bold bg-gradient-to-r bg-clip-text text-transparent',
             theme === 'light' ? 'from-slate-800 to-slate-600' : theme === 'ocean' ? 'from-blue-200 to-indigo-300' : 'from-slate-100 to-slate-300'

@@ -1,4 +1,6 @@
 import './mobile-leads.css';
+import { PageArt } from '../components/ui/AtlasArt';
+import { Portrait } from '../components/ui/Portrait';
 import { TableToolbar, SegmentedControl, DateField, SearchSelect } from '../components/ui/WorkspaceControls';
 import { EmptyState } from '../components/ui/WorkspaceVisuals';
 import { cleanLeadWorkspaceQuery } from '../lib/leadWorkspaceQuery';
@@ -8,6 +10,7 @@ import { IncrementalList, useDesktopLayout } from '../components/ui/IncrementalL
 
 import React, { useState, useRef, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import toast from 'react-hot-toast';
 import { useSearchParams } from 'react-router-dom';
 import { useLeads } from '../contexts/LeadContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -163,6 +166,7 @@ const getInitials = (name: string): string => {
 function TravellerAvatar({ lead, size = 36 }: { lead: Lead; size?: number }) {
   return <span className="traveller-avatar" style={{ width: size, height: size }} aria-hidden="true">
     {getInitials(lead.name)}
+    <Portrait seed={lead.id}/>
   </span>;
 }
 
@@ -237,7 +241,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
   return (
     // ── Double-Bezel outer shell ────────────────────────────────────────────
     <div className={cn(
-      'p-[1.5px] rounded-[1.25rem] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)] select-none',
+      'lead-board-card p-[1.5px] rounded-[1.25rem] motion-safe:transition-shadow motion-safe:duration-150 select-none',
       isOverlay ? 'scale-105 rotate-2 cursor-grabbing' : 'cursor-grab',
       isDragging && 'opacity-30 grayscale',
       theme === 'light' && !isOverlay
@@ -261,7 +265,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
           : 'border-white/10',
         !isOverlay && theme === 'light' && 'hover:border-l-indigo-400',
       )}
-      title={urgencyTooltip}
+      title={urgencyTooltip} data-urgency={hasUrgency ? (isRed ? 'red' : 'orange') : undefined}
     >
       <div className="flex items-start gap-2.5">
         <TravellerAvatar lead={lead} size={compact ? 30 : 38}/>
@@ -270,7 +274,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
           {/* Name — its own full-width line so it's never squeezed by the
               timestamp; icons still ride alongside since they're cheap. */}
           <div className="flex items-center gap-1 min-w-0" title={lead.name}>
-            <span className={cn('font-bold tracking-tight truncate', compact ? 'text-[12px]' : 'text-[13px]', theme === 'light' ? 'text-slate-900' : 'text-white')}>
+            <span className={cn('lead-board-name font-bold tracking-tight', compact ? 'text-[12px]' : 'text-[13px]', theme === 'light' ? 'text-slate-900' : 'text-white')}>
               {lead.name}
             </span>
             {ServiceIcon && !compact && <ServiceIcon size={11} className="shrink-0 opacity-40 text-slate-400" />}
@@ -279,21 +283,15 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
 
           {/* Lead code + destination + pax, timestamp pushed down here so it
               never competes with the name for space. */}
-          <div className="flex items-center justify-between gap-2 mt-0.5">
-            <div className={cn('truncate min-w-0', compact ? 'text-[10px]' : 'text-[11px]', theme === 'light' ? 'text-slate-500' : 'text-white/50')}>
-              {lead.leadCode && (
-                <span className={cn('font-mono font-bold mr-1.5', theme === 'light' ? 'text-slate-400' : 'text-white/35')}>{lead.leadCode}</span>
-              )}
-              {destPax || <span className="italic opacity-50">No details</span>}
-            </div>
-            <span className={cn('whitespace-nowrap shrink-0 tracking-wide', compact ? 'text-[9px]' : 'text-[10px]', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
-              {timeAgo(lead.createdAt)}
-            </span>
+          <div className="lead-board-meta">
+            {lead.leadCode && <b>{lead.leadCode}</b>}
+            <span>{timeAgo(lead.createdAt)}</span>
           </div>
+          {destPax && <p className="lead-board-trip">{destPax}</p>}
 
           {/* Meta row — owner and budget (hidden when compact) */}
           {!compact && (lead.legacy || lead.assignedTo || budget || profit !== null) && (
-            <div className="flex items-center gap-1.5 mt-1.5">
+            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
 
               {lead.legacy && (
                 <span className={cn('text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md', theme === 'light' ? 'bg-slate-200 text-slate-500' : 'bg-white/10 text-white/40')}>
@@ -301,7 +299,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
                 </span>
               )}
               {lead.assignedTo && (
-                <span className={cn('text-[9px] font-semibold px-1.5 py-0.5 rounded-full whitespace-nowrap truncate max-w-[76px]', theme === 'light' ? 'bg-violet-50 text-violet-600' : 'bg-violet-500/20 text-violet-300')}>
+                <span className={cn('text-[10px] font-semibold px-1.5 py-0.5 rounded-full max-w-full break-words', theme === 'light' ? 'bg-violet-50 text-violet-600' : 'bg-violet-500/20 text-violet-300')}>
                   {lead.assignedTo}
                 </span>
               )}
@@ -396,46 +394,66 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
 
 interface MobileLeadCardProps {
   lead: Lead;
-  onStatusChange?: (id: string, status: LeadStatus) => void;
+  onStatusChange?: (id: string, status: LeadStatus) => Promise<void>;
 }
 
 const MobileLeadCard: React.FC<MobileLeadCardProps> = ({ lead, onStatusChange }) => {
-  const { colorClass: urgency } = getLeadUrgency(lead);
+  const { colorClass: urgency, tooltip } = getLeadUrgency(lead);
+  const [savingStage, setSavingStage] = useState(false);
+  async function changeStage(status: LeadStatus) {
+    if (!onStatusChange || savingStage || status === lead.status) return;
+    setSavingStage(true);
+    try {
+      await onStatusChange(lead.id, status);
+    } catch {
+      toast.error('Could not update the stage. Try again.');
+    } finally {
+      setSavingStage(false);
+    }
+  }
   const phone = lead.contact?.phone?.trim() || '';
   const digits = phone.replace(/\D/g, '');
   const destination = lead.tripDetails?.destination;
   const startDate = lead.tripDetails?.startDate;
-  const leadPath = `/leads/${lead.id}`;
   const sources = [lead.source, ...['rannutsav.in', 'rannutsavtickets.in'].filter(site =>
     lead.tags?.includes(site) && !lead.source?.includes(site))].filter(Boolean);
 
   return (
     <article className="mobile-enquiry" data-urgency={urgency}>
       <div className="mobile-enquiry-heading">
-        <Link to={leadPath} className="mobile-enquiry-name">
-          <TravellerAvatar lead={lead}/>
-          <span><strong>{lead.name}</strong>{lead.leadCode && <small>{lead.leadCode}</small>}</span>
+        <Link to={`/leads/${lead.id}`} className="mobile-enquiry-name">
+          <TravellerAvatar lead={lead} size={42}/>
+          <span>
+            <strong>{lead.name}</strong>
+            <small>{[lead.leadCode, timeAgo(lead.createdAt)].filter(Boolean).join(' · ')}</small>
+          </span>
         </Link>
-        <label className="mobile-enquiry-stage" data-stage={lead.status}>
-          <span>{lead.status}</span>
+        <label className="mobile-enquiry-stage" data-stage={lead.status} aria-busy={savingStage}>
+          <span key={lead.status}>{savingStage ? 'Saving…' : lead.status}</span>
           {onStatusChange && <>
-            <ChevronDown size={13} aria-hidden="true" />
-            <select aria-label={`Stage for ${lead.name}`} value={lead.status}
-              onChange={event => onStatusChange(lead.id, event.target.value as LeadStatus)}>
+            <ChevronDown size={13} aria-hidden="true"/>
+            <select aria-label={`Stage for ${lead.name}`} value={lead.status} disabled={savingStage}
+              onChange={event => void changeStage(event.target.value as LeadStatus)}>
               {STATUS_COLUMNS.map(status => <option key={status} value={status}>{status}</option>)}
             </select>
           </>}
         </label>
       </div>
       <div className="mobile-enquiry-trip">
-        {destination && <span><MapPin size={14}/>{destination}</span>}
-        {startDate && <span><Calendar size={14}/>{formatDate(startDate)}</span>}
+        {destination && <span><MapPin size={13} aria-hidden="true"/>{destination}</span>}
+        {startDate && <span><Calendar size={13} aria-hidden="true"/>{formatDate(startDate)}</span>}
       </div>
-      {sources.length > 0 && <p className="mobile-enquiry-source">{sources.join(' · ')}</p>}
-      {digits && <div className="mobile-enquiry-actions">
-        <a href={`tel:${phone}`} aria-label={`Call ${lead.name}`}><Phone size={15}/>Call</a>
-        <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${lead.name}`}><MessageCircle size={16}/>WhatsApp</a>
-      </div>}
+      <div className="mobile-enquiry-footer">
+        <div className="mobile-enquiry-meta">
+          <span className="mobile-enquiry-owner">{lead.assignedTo || 'Unassigned'}</span>
+          {urgency && <span className="mobile-enquiry-urgency" title={tooltip}>Follow up</span>}
+          {sources.length > 0 && <span className="mobile-enquiry-source">{sources.join(' · ')}</span>}
+        </div>
+        {digits && <div className="mobile-enquiry-actions">
+          <a href={`tel:${phone}`} aria-label={`Call ${lead.name}`} title="Call"><Phone size={17} aria-hidden="true"/></a>
+          <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${lead.name}`} title="WhatsApp"><MessageCircle size={18} aria-hidden="true"/></a>
+        </div>}
+      </div>
     </article>
   );
 };
@@ -497,8 +515,8 @@ const DroppableColumn: React.FC<{ status: string; children: React.ReactNode; tot
   return (
     // ── Double-Bezel outer shell (owns flex dimensions) ──────────────────────
     <div className={cn(
-      'p-[1.5px] rounded-[1.375rem] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]',
-      onToggle ? 'flex-none w-[228px]' : 'flex-1 min-w-[240px]',
+      'p-[1.5px] rounded-[1.375rem] motion-safe:transition-shadow motion-safe:duration-150',
+      onToggle ? 'flex-none w-[228px]' : 'lead-stage-column flex-1 min-w-[240px]',
       'h-full',
       theme === 'light'
         ? cn(
@@ -510,7 +528,7 @@ const DroppableColumn: React.FC<{ status: string; children: React.ReactNode; tot
     )}>
     {/* ── Inner core ──────────────────────────────────────────────────────── */}
     <div ref={setNodeRef} className={cn(
-      'h-full rounded-[calc(1.375rem-1.5px)] flex flex-col overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]',
+      'h-full rounded-[calc(1.375rem-1.5px)] flex flex-col overflow-hidden motion-safe:transition-shadow motion-safe:duration-150',
       theme === 'light'
         ? cn('bg-white/70', isOver && 'bg-blue-50/80')
         : cn('bg-black/20', isOver && 'bg-white/10')
@@ -525,9 +543,9 @@ const DroppableColumn: React.FC<{ status: string; children: React.ReactNode; tot
       )}>
         <div className="flex items-center gap-2 min-w-0">
           {onToggle && (
-            <span onClick={(e) => { e.stopPropagation(); onToggle(); }} className="cursor-pointer opacity-50 hover:opacity-100 transition-opacity" title="Collapse">
-              <ChevronRight size={14} />
-            </span>
+            <button type="button" onClick={onToggle} className="lead-stage-collapse" aria-label={`Collapse ${status}`}>
+              <ChevronRight size={14} aria-hidden="true"/>
+            </button>
           )}
           <div className={cn('w-1.5 h-1.5 rounded-full shrink-0', theme === 'light' ? cs.dot : 'bg-white/50')} />
           <h3 className={cn('font-semibold text-[10px] uppercase tracking-[0.14em] truncate', theme === 'light' ? cs.title : 'text-white/70')}>
@@ -619,7 +637,7 @@ const OverviewLeadCard: React.FC<{
       onKeyDown={e=>{if(e.target===e.currentTarget && (e.key==='Enter' || e.key===' ')){e.preventDefault();onSelect();}}}
       title={urgencyTooltip}
       className={cn(
-        'p-[2px] rounded-[1.375rem] focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]',
+        'lead-list-card p-[2px] rounded-[1.375rem] focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer motion-safe:transition-shadow motion-safe:duration-150',
         theme === 'light'
           ? isSelected
             ? 'bg-gradient-to-br from-indigo-300/80 to-indigo-200/40 shadow-[0_0_0_3px_rgba(99,102,241,0.12),0_12px_32px_-6px_rgba(99,102,241,0.2)] -translate-y-0.5'
@@ -747,7 +765,7 @@ const OverviewLeadCard: React.FC<{
 const OverviewGrid: React.FC<{
   allLeads: Lead[];
   leads: Lead[];
-  updateLeadStatus: (id: string, status: LeadStatus) => void;
+  updateLeadStatus: (id: string, status: LeadStatus) => Promise<void>;
   updateLead: (id: string, updates: Partial<Lead>) => void;
   users: User[];
   stageFilter: string;
@@ -757,6 +775,7 @@ const OverviewGrid: React.FC<{
 }> = ({ allLeads, leads, updateLeadStatus, updateLead, users, stageFilter, onStageFilterChange, dateLabel, onClearDateFilter }) => {
   const { theme } = useTheme();
   const openLead = React.useContext(LeadWorkspaceOpen);
+  const desktop = useDesktopLayout();
   const [overviewParams,setOverviewParams]=useSearchParams();
   const groupBy = overviewParams.get('group') === 'agent' ? 'agent' : 'none';
   const sortBy=(overviewParams.get('sort') || 'newest') as 'newest'|'budget'|'name';
@@ -809,28 +828,25 @@ const OverviewGrid: React.FC<{
   const containerBg = theme === 'light' ? 'bg-[#f4f6f9]' : 'bg-slate-900/30';
 
   return (
-    <div className={cn('h-[65dvh] md:h-auto md:flex-1 flex flex-col overflow-hidden min-h-0', containerBg)}>
+    <div className={cn('lead-list-desk md:flex-1 flex flex-col min-h-0', containerBg)}>
 
-      {/* Stats Strip */}
-      <div className={cn('flex items-stretch border-b shrink-0', theme === 'light' ? 'bg-white border-slate-100' : 'bg-white/5 border-white/10')}>
-        {([
-          { icon: '👥', num: stats.active,        label: 'Active leads',    color: theme === 'light' ? 'text-slate-900' : 'text-white', iconBg: 'bg-indigo-50' },
-          { icon: '₹',  num: stats.pipelineValue > 0 ? `₹${formatCompactCurrency(stats.pipelineValue)}` : '₹0', label: 'Pipeline value', color: 'text-emerald-600', iconBg: 'bg-emerald-50' },
-          { icon: '🔥', num: stats.needAction,    label: 'Need action',     color: 'text-rose-600',    iconBg: 'bg-rose-50'    },
-          { icon: '🏆', num: stats.wonThisMonth,  label: 'Won this month',  color: 'text-amber-600',   iconBg: 'bg-amber-50'   },
-        ] as { icon: string; num: string | number; label: string; color: string; iconBg: string }[]).map((s, i) => (
-          <div key={i} className={cn('flex-1 flex items-center gap-3 px-5 py-4', i > 0 && (theme === 'light' ? 'border-l border-slate-100' : 'border-l border-white/10'))}>
-            <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center text-base shrink-0', s.iconBg)}>{s.icon}</div>
-            <div>
-              <div className={cn('text-xl font-bold leading-none tracking-tight', s.color)}>{s.num}</div>
-              <div className="text-[9px] text-slate-400 font-semibold uppercase tracking-[0.12em] mt-1">{s.label}</div>
-            </div>
-          </div>
-        ))}
-      </div>
+      <details className="lead-list-summary">
+        <summary>Pipeline summary</summary>
+        <div className="lead-summary-grid">
+          {([
+            {art:'inbox', value:stats.active, label:'Active leads'},
+            {art:'payment', value:stats.pipelineValue > 0 ? formatCompactCurrency(stats.pipelineValue) : '₹0', label:'Pipeline value'},
+            {art:'bell', value:stats.needAction, label:'Need action'},
+            {art:'trophy', value:stats.wonThisMonth, label:'Won this month'},
+          ] as const).map(item => <div key={item.label}>
+            <PageArt object={item.art} size={42}/>
+            <div><b>{item.value}</b><span>{item.label}</span></div>
+          </div>)}
+        </div>
+      </details>
 
       {/* Toolbar */}
-      <div className={cn('flex items-center gap-1.5 px-5 py-2.5 shrink-0 overflow-x-auto', theme === 'light' ? 'bg-[#f4f6f9]' : 'bg-white/5')}>
+      <div className={cn('lead-list-stage-controls flex items-center gap-1.5 px-5 py-2.5 shrink-0 overflow-x-auto', theme === 'light' ? 'bg-[#f4f6f9]' : 'bg-white/5')}>
         <button
           onClick={() => onStageFilterChange('')}
           className={cn(
@@ -890,10 +906,10 @@ const OverviewGrid: React.FC<{
       </div>
 
       {/* Content */}
-      <div className="flex-1 flex overflow-hidden min-h-0">
+      <div className="lead-list-content flex-1 flex min-h-0">
 
         {/* Grid scroll */}
-        <div data-workspace-scroll="overview" className="flex-1 overflow-y-auto p-5 min-w-0 custom-scrollbar">
+        <div data-workspace-scroll="overview" className="lead-list-scroll flex-1 p-5 min-w-0 custom-scrollbar">
           {groups.map(group => (
             <div key={group.key} className="mb-6">
               {group.label && (
@@ -911,7 +927,9 @@ const OverviewGrid: React.FC<{
 
               <div className={cn('grid gap-3', 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3')}>
                 <IncrementalList items={group.leads} batchSize={36} resetKey={`${stageFilter}:${sortBy}:${groupBy}`} renderItem={lead => (
-                  <OverviewLeadCard key={lead.id} lead={lead} isSelected={false} onSelect={() => openLead(lead.id)} />
+                  desktop
+                    ? <OverviewLeadCard key={lead.id} lead={lead} isSelected={false} onSelect={() => openLead(lead.id)} />
+                    : <MobileLeadCard key={lead.id} lead={lead} onStatusChange={updateLeadStatus}/>
                 )} />
               </div>
             </div>
@@ -1153,7 +1171,7 @@ export const Leads = () => {
   const view = (searchParams.get('view') || (searchParams.get('status') || searchParams.get('from') ? 'overview' : 'kanban')) as 'kanban' | 'overview';
   const setView = (value: 'kanban' | 'overview') => changeQuery({view:value});
   const stageFilter = searchParams.get('status') || '';
-  const setStageFilter = (value:string) => changeQuery({status:value});
+  const setStageFilter = (value:string) => changeQuery({status:value,mobile:''});
   const financialReport = searchParams.get('report') === 'financial';
   const createdFrom = searchParams.get('from') || '';
   const createdTo = searchParams.get('to') || '';
@@ -1163,6 +1181,7 @@ export const Leads = () => {
   const setFilters = (next: any) => { const value = typeof next === 'function' ? next(filters) : next; changeQuery({agent:value.assignedTo, pay:value.paymentStatus}); };
   const search = searchParams.get('q') || '';
   const destination = searchParams.get('destination') || '';
+  const needsAttention = searchParams.get('attention') === '1';
   const mobileStage = searchParams.get('mobile') as LeadStatus | null;
   const activeMobileStatus = stageFilter || (mobileStage && STATUS_COLUMNS.includes(mobileStage) ? mobileStage : 'All stages');
   const [lostExpanded, setLostExpanded] = useState(searchParams.get('lost') === '1');
@@ -1226,7 +1245,7 @@ export const Leads = () => {
     document.addEventListener('keydown',onKey);
     return()=>document.removeEventListener('keydown',onKey);
   },[panelId]);
-  const clearFilters = () => { changeQuery({agent:'',pay:'',from:'',to:'',status:'',q:'',destination:'',temperature:'',report:''}); setCustomDates(false); };
+  const clearFilters = () => { changeQuery({agent:'',pay:'',from:'',to:'',status:'',q:'',destination:'',mobile:'',attention:'',report:''}); setCustomDates(false); };
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -1243,7 +1262,7 @@ export const Leads = () => {
     }
   };
 
-  const filteredLeads = leads.filter(l => {
+  const matchingLeads = leads.filter(l => {
     if (search && ![l.name,l.leadCode,l.contact.phone,l.contact.email,l.tripDetails.destination].join(' ').toLowerCase().includes(search.toLowerCase())) return false;
     if (stageFilter && l.status !== stageFilter) return false;
     if (destination && l.tripDetails.destination !== destination) return false;
@@ -1267,11 +1286,13 @@ export const Leads = () => {
     return true;
   });
 
+  const attentionLeads = matchingLeads.filter(lead => getLeadUrgency(lead).colorClass);
+  const filteredLeads = needsAttention ? attentionLeads : matchingLeads;
   const mobileLeads = activeMobileStatus === 'All stages' ? filteredLeads : filteredLeads.filter(lead => lead.status === activeMobileStatus);
   const stageCounts = new Map<string, number>();
   for (const lead of filteredLeads) stageCounts.set(lead.status, (stageCounts.get(lead.status) || 0) + 1);
 
-  const hasActiveFilters = !!(financialReport || filters.assignedTo || filters.paymentStatus || createdFrom || createdTo || search || stageFilter || destination);
+  const hasActiveFilters = !!(financialReport || filters.assignedTo || filters.paymentStatus || createdFrom || createdTo || search || stageFilter || destination || needsAttention);
 
   const applyTimePreset = (preset:string) => {
     setCustomDates(false);
@@ -1403,7 +1424,7 @@ export const Leads = () => {
   };
 
   return (
-    <LeadWorkspaceOpen.Provider value={openLead}><div ref={rootRef} onClickCapture={e=>{const link=(e.target as HTMLElement).closest('a[href]');if(link && !link.hasAttribute('data-full-page') && !e.ctrlKey && !e.metaKey){const match=link.getAttribute('href')?.match(/#\/leads\/([^?]+)/);if(match){e.preventDefault();e.stopPropagation();openLead(match[1]);}}}} className={cn('lg:h-full min-w-0 flex flex-col relative', view === 'kanban' ? 'gap-3' : 'gap-0')}>
+    <LeadWorkspaceOpen.Provider value={openLead}><div ref={rootRef} onClickCapture={e=>{const link=(e.target as HTMLElement).closest('a[href]');if(link && !link.hasAttribute('data-full-page') && !e.ctrlKey && !e.metaKey){const match=link.getAttribute('href')?.match(/#\/leads\/([^?]+)/);if(match){e.preventDefault();e.stopPropagation();openLead(match[1]);}}}} className={cn('lead-workspace lg:h-full min-w-0 flex flex-col relative', view === 'kanban' ? 'gap-3' : 'gap-0')}>
 
       {/* Toast */}
       {showToast && (
@@ -1417,32 +1438,37 @@ export const Leads = () => {
 
       {/* Header — compact single toolbar row: title | filter chips | buttons */}
       <div className={cn('crm-lead-toolbar flex flex-col xl:flex-row xl:items-center gap-3', view === 'overview' && 'shrink-0')}>
-        {/* Title block */}
-        <div className="crm-directory-heading shrink-0 flex items-baseline gap-2.5">
-          <h1 className={cn('text-2xl font-bold tracking-tight leading-none', getTextColor())}>Leads</h1>
-          <span className={cn('text-[11px] font-semibold tabular-nums', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
-            {filteredLeads.length} in pipeline
-          </span>
+        <div className="lead-inbox-title atlas-title-line">
+          <PageArt object="inbox"/>
+          <div>
+            <h1>Leads</h1>
+            <span aria-live="polite">{filteredLeads.length.toLocaleString('en-IN')} in pipeline</span>
+          </div>
         </div>
 
         <div className="flex-1" />
         {/* Buttons */}
         <div className="crm-lead-actions flex flex-wrap items-center gap-2 shrink-0">
           <div className={cn("crm-saved-views flex gap-1.5 items-center",moreFilters && "is-visible")}><select aria-label="Saved views" value="" onChange={e=>{if(!e.target.value)return;const v=savedViews[Number(e.target.value)];if(v)setSearchParams(v.query || 'view=kanban',{replace:true});}} className={cn(filterControlClass,'w-[148px] text-xs')}><option value="">Saved views ({savedViews.length})</option>{savedViews.map((v,i)=><option key={v.name} value={i}>{v.name}</option>)}</select><button title="Save current view" aria-label="Save view" onClick={()=>setSavingView(true)} className={cn('h-10 w-10 rounded-xl border flex items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500',theme==='light'?'border-slate-200 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200':'border-slate-700 text-slate-300 hover:bg-slate-800')}><Bookmark size={17}/></button></div>
-          <SegmentedControl label="Lead view" value={view} onChange={value => setView(value as 'kanban' | 'overview')} options={[{value:'kanban',label:'Board'},{value:'overview',label:'List'}]}/>
+          <SegmentedControl label="Lead view" value={view} onChange={value => setView(value as 'kanban' | 'overview')} options={[{value:'kanban',label:isDesktop?'Board':'Pipeline'},{value:'overview',label:'List'}]}/>
 
 
         </div>
       </div>
 
       <section aria-label="Lead filters" className={cn('crm-lead-filters shrink-0 rounded-xl border shadow-sm',moreFilters && 'is-expanded', theme==='light'?'bg-white/95 border-slate-200/80':'bg-slate-900 border-slate-700')}>
-        <div className="flex flex-wrap items-end gap-3 p-3 md:p-4">
+        <div className="lead-filter-row flex flex-wrap items-end gap-3 p-3 md:p-4">
           <div className="crm-filter-search flex-1 min-w-0 sm:min-w-[220px] space-y-1.5"><span className={filterLabelClass}>Find a lead</span><TableToolbar label="Leads" search={search} onSearch={value=>changeQuery({q:value,mobile:''})} placeholder="Name, phone or lead ID…"/></div>
           {isAdmin && <div className="crm-filter-owner w-full sm:w-[168px] space-y-1.5"><span className={filterLabelClass}>Lead owner</span><SearchSelect label="Employee" value={filters.assignedTo} onChange={value=>changeQuery({agent:value})} placeholder="All employees" options={[{value:'Unassigned',label:'Unassigned'},...users.map(u=>({value:u.name,label:u.name}))]}/></div>}
           <div className="crm-filter-period space-y-1.5 max-w-full"><span className={filterLabelClass}>{financialReport ? 'Won date' : 'Created date'}</span><div className={cn('flex items-center gap-1 p-1 rounded-xl h-10 border',theme==='light'?'bg-slate-100/80 border-slate-200/60':'bg-slate-800 border-slate-700')} role="group" aria-label={financialReport ? 'Lead won period' : 'Lead creation period'}>
             {['This Month','Last Month','Custom','All Time'].map(label=>{const selected=label==='Custom'?customDates || activeTimePreset==='Custom':!customDates && activeTimePreset===label;return <button key={label} aria-pressed={selected} onClick={()=>label==='Custom'?setCustomDates(true):applyTimePreset(label)} className={cn('px-2.5 md:px-3 h-8 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',selected?(theme==='light'?'bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200/60':'bg-indigo-600 text-white shadow-sm'):(theme==='light'?'text-slate-500 hover:text-slate-800 hover:bg-white/50':'text-slate-400 hover:text-white'))}>{label}</button>})}
           </div></div>
-          <div className="crm-filter-more space-y-1.5"><span className={filterLabelClass}>Refine</span><Button variant="secondary" onClick={()=>setMoreFilters(v=>!v)} aria-expanded={moreFilters} aria-controls="advanced-lead-filters" className={cn('h-10 rounded-xl px-3 text-xs focus-visible:ring-2 focus-visible:ring-indigo-500',moreFilters?(theme==='light'?'bg-indigo-50 border-indigo-200 text-indigo-700':'bg-indigo-500/15 border-indigo-500/30 text-indigo-300'):(theme==='light'?'border-slate-200 text-slate-600 shadow-none':'border-slate-700 text-slate-200 shadow-none'))}><Filter size={15}/><span className="hidden sm:inline">More</span> filters {advancedFilterCount>0 && <span className="rounded-full bg-indigo-600 text-white px-1.5 py-0.5 text-[10px]">{advancedFilterCount}</span>}<ChevronDown size={13} className={moreFilters?'rotate-180':''}/></Button></div>
+          <div className="crm-filter-more space-y-1.5"><span className={filterLabelClass}>Refine</span><Button variant="secondary" onClick={()=>setMoreFilters(v=>!v)} aria-expanded={moreFilters} aria-controls="advanced-lead-filters" className={cn('h-10 rounded-xl px-3 text-xs focus-visible:ring-2 focus-visible:ring-indigo-500',moreFilters?(theme==='light'?'bg-indigo-50 border-indigo-200 text-indigo-700':'bg-indigo-500/15 border-indigo-500/30 text-indigo-300'):(theme==='light'?'border-slate-200 text-slate-600 shadow-none':'border-slate-700 text-slate-200 shadow-none'))}><Filter size={15}/><span><span className="hidden sm:inline">More </span>Filters</span> {advancedFilterCount>0 && <span className="rounded-full bg-indigo-600 text-white px-1.5 py-0.5 text-[10px]">{advancedFilterCount}</span>}<ChevronDown size={13} className={moreFilters?'rotate-180':''}/></Button></div>
+          <button type="button" className="lead-attention" aria-pressed={needsAttention}
+            title="Leads flagged by their current stage and time since the last update"
+            onClick={() => changeQuery({attention:needsAttention ? '' : '1',mobile:''})}>
+            <AlertOctagon size={15} aria-hidden="true"/> Needs attention <b>{attentionLeads.length.toLocaleString('en-IN')}</b>
+          </button>
           <Button variant="secondary" className="crm-lead-export" disabled={isLoading || !!loadError} onClick={() => setShowExport(true)}><Download size={15}/>Export</Button>
 
         </div>
@@ -1458,7 +1484,7 @@ export const Leads = () => {
         </div>}
         {hasActiveFilters && <div className={cn('flex flex-wrap items-center gap-2 px-3 md:px-4 py-2.5 border-t text-xs',theme==='light'?'border-slate-100':'border-slate-700')} aria-label="Active filters">
           <span className={cn('font-semibold mr-1',getSecondaryTextColor())}>{filteredLeads.length} results</span>
-          {[[financialReport ? 'financial' : '', 'Financial report · Won date', 'report'],[search,'Search: '+search,'q'],[filters.assignedTo,filters.assignedTo,'agent'],[dateLabel,dateLabel,'dates'],[stageFilter,stageFilter,'status'],[filters.paymentStatus,'Payment: '+filters.paymentStatus,'pay'],[destination,destination,'destination']].filter(v=>v[0]).map(([value,label,key])=><button key={key} aria-label={`Remove ${label} filter`} onClick={()=>{if(key==='dates'){setCustomDates(false);changeQuery({from:'',to:''});}else changeQuery({[key]:''});}} className={cn('flex items-center gap-1.5 rounded-lg px-2 py-1 border max-w-full focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors',theme==='light'?'bg-indigo-50/60 border-indigo-100 text-indigo-700 hover:bg-indigo-100':'bg-indigo-500/10 border-indigo-500/20 text-indigo-300')}><span className="truncate max-w-[220px]">{label}</span><X size={12} className="shrink-0"/></button>)}
+          {[[financialReport ? 'financial' : '', 'Financial report · Won date', 'report'],[search,'Search: '+search,'q'],[filters.assignedTo,filters.assignedTo,'agent'],[dateLabel,dateLabel,'dates'],[stageFilter,stageFilter,'status'],[filters.paymentStatus,'Payment: '+filters.paymentStatus,'pay'],[destination,destination,'destination'],[needsAttention?'1':'','Needs attention','attention']].filter(v=>v[0]).map(([value,label,key])=><button key={key} aria-label={`Remove ${label} filter`} onClick={()=>{if(key==='dates'){setCustomDates(false);changeQuery({from:'',to:''});}else changeQuery({[key]:''});}} className={cn('flex items-center gap-1.5 rounded-lg px-2 py-1 border max-w-full focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors',theme==='light'?'bg-indigo-50/60 border-indigo-100 text-indigo-700 hover:bg-indigo-100':'bg-indigo-500/10 border-indigo-500/20 text-indigo-300')}><span className="truncate max-w-[220px]">{label}</span><X size={12} className="shrink-0"/></button>)}
           <button onClick={clearFilters} className="ml-auto text-slate-500 hover:text-rose-600 font-semibold px-2 py-1 focus-visible:ring-2 rounded">Clear filters</button>
         </div>}
       </section>
@@ -1511,7 +1537,7 @@ export const Leads = () => {
 
           {/* Mobile Kanban */}
           {!isDesktop && <div className="crm-mobile-pipeline flex flex-col min-h-0">
-            <div className="flex gap-2 overflow-x-auto pb-3 px-0.5" role="group" aria-label="Pipeline stage">
+            <div className="mobile-stage-strip" role="group" aria-label="Pipeline stage">
               {(stageFilter ? [stageFilter] : ['All stages', ...STATUS_COLUMNS]).map(status => (
                 <button
                   key={status}
@@ -1527,14 +1553,14 @@ export const Leads = () => {
                 </button>
               ))}
             </div>
-            <div className="flex-1 overflow-y-auto min-h-0 space-y-4 pb-20 custom-scrollbar">
+            <div className="mobile-enquiry-list min-h-0">
               <IncrementalList items={mobileLeads} resetKey={`${searchParams.toString()}:${activeMobileStatus}`} renderItem={lead => (
                 <MobileLeadCard key={lead.id} lead={lead} onStatusChange={updateLeadStatus} />
               )} />
               {mobileLeads.length === 0 && (
                 <div className="text-center opacity-50 py-10 flex flex-col items-center gap-2">
                   <div className={cn('w-12 h-12 rounded-full flex items-center justify-center', theme === 'light' ? 'bg-slate-100' : 'bg-white/5')}>
-                    <Users size={24} />
+                    <PageArt object="inbox" size={44}/>
                   </div>
                   <p className="text-sm">{activeMobileStatus === 'All stages' ? 'No matching leads' : `No leads in ${activeMobileStatus}`}</p>
                 </div>

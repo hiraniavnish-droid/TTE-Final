@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
 import { TicketsTimedRouting } from '../components/TicketsTimedRouting';
 import TeamRannWebhookSettings from '../components/TeamRannWebhookSettings';
@@ -355,11 +356,11 @@ export const TeamSettings = () => {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
         
-        <div className="work-heading flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
+        <div className="work-heading atlas-heading flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div className="atlas-title-line"><PageArt object="gears"/><div>
                 <h1 className={cn("text-2xl font-bold tracking-tight", getTextColor())}>Team settings</h1>
                 <p className="text-sm text-[color:var(--crm-muted)] mt-0.5">Manage access and permissions for your agency.</p>
-            </div>
+            </div></div>
             <Button onClick={() => setIsAddModalOpen(true)} className="shadow-sm">
                 <Plus size={18} strokeWidth={2.5} /> Add New Agent
             </Button>

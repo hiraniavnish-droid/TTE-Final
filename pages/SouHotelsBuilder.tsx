@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import { QuoteStepper } from '../components/ui/QuoteStepper';
 import '../styles/work-areas.css';
 import { DateField } from '../components/ui/WorkspaceControls';
@@ -22,8 +23,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { cn } from '../utils/helpers';
 import toast from 'react-hot-toast';
-import { Hotel,
-  Landmark, ArrowLeft, Minus, Plus, Check, Download, Copy, Loader2, ListChecks, AlertTriangle,
+import {   Landmark, ArrowLeft, Minus, Plus, Check, Download, Copy, Loader2, ListChecks, AlertTriangle,
 } from 'lucide-react';
 import { buildSouHotelOptions, listSouHotels, type SouOptionNights } from '../services/souHotelOptions';
 import { budgetStatus, type BudgetStatus } from '../services/rateWall';
@@ -293,9 +293,9 @@ export const SouHotelsBuilder: React.FC = () => {
   return (
     <div className="quote-desk w-full animate-in fade-in duration-500 pb-8">
       {/* Header */}
-      <div className="work-heading quote-heading flex items-center gap-2.5 mb-3">
+      <div className="work-heading atlas-heading quote-heading flex items-center gap-2.5 mb-3">
         <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
-        <span className="quote-heading-object" aria-hidden="true"><Hotel size={19} aria-hidden="true"/></span>
+        <PageArt object="resort"/>
         <h1 className={cn('text-lg font-bold tracking-tight leading-none', getTextColor())}>Statue of Unity Hotels</h1>
         <span className={cn('text-[11.5px]', getSecondaryTextColor())}>Kevadiya hotel comparison</span>
       </div>

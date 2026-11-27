@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import React, { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -263,7 +264,7 @@ export function UIDemo() {
       <div className="flex justify-between items-start flex-wrap gap-4">
         <div>
           <p className="ui-demo-eyebrow">TTE WORKSPACE · INTERACTIVE PREVIEW</p>
-          <h1 className="mt-2 font-bold">A more thoughtful CRM.</h1>
+          <div className="atlas-title-line mt-2"><PageArt object="terminal"/><h1 className="font-bold">CRM interface preview</h1></div>
           <p className="ui-muted text-sm mt-3 max-w-2xl">
             Try every refinement below. These are the shared components used in
             the updated pages, demonstrated with fictional records.

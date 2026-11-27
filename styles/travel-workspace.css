@@ -19,15 +19,13 @@
   font-size:clamp(28px,3vw,39px);line-height:1.08;font-weight:660;letter-spacing:-.055em;
 }
 .crm-directory-heading > span { margin:0;color:var(--crm-muted);font-size:12px;font-weight:550 }
-.crm-app .crm-lead-toolbar .ui-segments button[aria-pressed=true] { background:var(--desk-ink) }
 .crm-lead-filters .ui-toolbar input, .booking-filters .ui-toolbar input { color:var(--crm-text) }
 .crm-app .crm-lead-filters { background:var(--crm-surface);border-color:var(--crm-border);border-radius:16px }
 .mobile-enquiry { background:var(--crm-surface);border-color:var(--crm-border) }
-.crm-app .mobile-enquiry-trip { background:var(--crm-muted-surface) }
+
 .crm-app .mobile-enquiry-stage[data-stage="New"] { color:var(--crm-accent) }
 .crm-app .mobile-enquiry-stage[data-stage="New"]::before { background:var(--crm-accent-soft) }
 .crm-app .crm-mobile-pipeline [aria-label="Pipeline stage"] button { display:inline-flex;align-items:center;gap:7px }
-.crm-app .crm-mobile-pipeline [aria-label="Pipeline stage"] button[aria-pressed=true] { background:var(--desk-ink);color:#fff;border-color:var(--desk-ink);box-shadow:none }
 .pipeline-count { font:600 10px/1.2 ui-monospace,monospace;opacity:.8 }
 .booking-filter-toggle { display:none }
 .travel-customers .booking-filters { border-color:var(--crm-border) }

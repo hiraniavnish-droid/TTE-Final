@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import { QuoteStepper } from '../components/ui/QuoteStepper';
 import '../styles/work-areas.css';
 import { DateField, SegmentedControl } from '../components/ui/WorkspaceControls';
@@ -411,9 +412,9 @@ export const RannUtsavBuilder: React.FC = () => {
   return (
     <div className="quote-desk max-w-5xl mx-auto animate-in fade-in duration-500 pb-10">
       {/* Header */}
-      <div className="work-heading quote-heading flex items-center gap-2.5 mb-3">
+      <div className="work-heading atlas-heading quote-heading flex items-center gap-2.5 mb-3">
         <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
-        <span className="quote-heading-object" aria-hidden="true"><Tent size={19} aria-hidden="true"/></span>
+        <PageArt object="camp"/>
         <h1 className={cn('text-lg font-bold tracking-tight leading-none', getTextColor())}>Rann Utsav Quotation</h1>
         <span className={cn('text-[11.5px]', getSecondaryTextColor())}>Season 2026-27 · Tent City, Tent Resort &amp; Namak</span>
       </div>

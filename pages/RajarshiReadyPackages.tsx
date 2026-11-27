@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -21,8 +22,9 @@ export const RajarshiReadyPackages: React.FC = () => {
 
   return (
     <div className="quote-desk animate-in fade-in duration-300 pb-12 max-w-6xl mx-auto">
-      <div className="work-heading quote-heading flex items-center gap-2 mb-5">
+      <div className="work-heading atlas-heading quote-heading flex items-center gap-2 mb-5">
         <button aria-label="Back to Rajarshi Travels" onClick={() => navigate('/rajarshi-builder')} className={cn('p-2 rounded-xl transition', isLight ? 'hover:bg-slate-100 text-slate-500' : 'hover:bg-white/10 text-white/60')} title="Rajarshi Travels"><ArrowLeft size={17} /></button>
+        <PageArt object="luggage"/>
         <div className="min-w-0">
           <p className={cn('text-[10px] uppercase tracking-[0.15em] font-bold', getSecondaryTextColor())}>Rajarshi Tours and Travels</p>
           <h1 className={cn('text-xl font-bold tracking-tight', getTextColor())}>Ready Packages</h1>

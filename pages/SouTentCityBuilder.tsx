@@ -1,3 +1,4 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import { QuoteStepper } from '../components/ui/QuoteStepper';
 import '../styles/work-areas.css';
 import { DateField, SegmentedControl } from '../components/ui/WorkspaceControls';
@@ -6,8 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { cn } from '../utils/helpers';
 import toast from 'react-hot-toast';
-import { Tent,
-  Home, ArrowLeft, Percent, IndianRupee, Download, Copy,
+import {   Home, ArrowLeft, Percent, IndianRupee, Download, Copy,
   Loader2, AlertTriangle, Minus, Plus, Flame,
 } from 'lucide-react';
 import {
@@ -182,9 +182,9 @@ export const SouTentCityBuilder: React.FC = () => {
   return (
     <div className="quote-desk max-w-6xl mx-auto animate-in fade-in duration-500 pb-20">
       {/* Header */}
-      <div className="work-heading quote-heading flex items-center gap-3 mb-6">
+      <div className="work-heading atlas-heading quote-heading flex items-center gap-3 mb-6">
         <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={20} /></button>
-        <span className="quote-heading-object" aria-hidden="true"><Tent size={19} aria-hidden="true"/></span>
+        <PageArt object="statue"/>
         <div>
           <h1 className={cn('text-2xl font-bold tracking-tight leading-none', getTextColor())}>SOU Tent City-1 Quotation</h1>
           <p className={cn('text-[12px] mt-1', getSecondaryTextColor())}>1 Jul 2026 – 31 Mar 2027 · Cottage & Villa rate builder</p>
