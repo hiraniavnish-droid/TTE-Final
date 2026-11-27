@@ -57,7 +57,7 @@ button:disabled { cursor:not-allowed; }
 input, select, textarea { min-width:0; max-width:100%; }
 :focus-visible { outline:2px solid var(--crm-accent); outline-offset:3px; }
 button, a { touch-action:manipulation; }
-.crm-app { height:100vh; height:100dvh; display:flex; width:100%; color:var(--crm-text); background:var(--crm-bg); }
+.crm-app { position:relative; height:100vh; height:100dvh; display:flex; width:100%; color:var(--crm-text); background:var(--crm-bg); }
 .crm-app .font-serif, .crm-dialog .font-serif { font-family:inherit; }
 .crm-app h1 { font-size:clamp(1.35rem,2.3vw,1.75rem); line-height:1.2; letter-spacing:-.035em; }
 .crm-app h2, .crm-app h3 { letter-spacing:-.025em; }

@@ -76,7 +76,7 @@ import {
 
 import { businessDate, dateBoundary, getPeriodRange } from '../lib/dashboardPeriods';
 const EmbeddedLeadDetails = React.lazy(()=>import('./LeadDetails').then(module=>({default:module.LeadDetails})));
-const LeadWorkspaceOpen = React.createContext<(id: string) => void>(() => {});
+const LeadWorkspaceOpen = React.createContext<(id: string, trigger: HTMLElement) => void>(() => {});
 const getLeadPeriodRange = (period: 'This Month'|'Last Month') => {
   const range=getPeriodRange(period);
   if(period==='This Month'){const [year,month]=businessDate().split('-').map(Number);range.end=dateBoundary(new Date(Date.UTC(year,month,0)).toISOString().slice(0,10),true);}
@@ -455,10 +455,10 @@ const DraggableCard: React.FC<{ lead: Lead; compact?: boolean; payment?: LeadPay
       className="touch-none outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-2xl cursor-grab active:cursor-grabbing"
       onKeyDown={event => {
         if (event.target !== event.currentTarget) return;
-        if (event.key === 'Enter') { event.preventDefault(); openLead(lead.id); }
+        if (event.key === 'Enter') { event.preventDefault(); openLead(lead.id, event.currentTarget); }
         else listeners?.onKeyDown?.(event);
       }}
-      onClick={() => { if (!isDragging) openLead(lead.id); }}
+      onClick={event => { if (!isDragging) openLead(lead.id, event.currentTarget); }}
     >
       <LeadCard lead={lead} isDragging={isDragging} compact={compact} payment={payment} paymentLoaded={paymentLoaded} />
     </div>
@@ -601,7 +601,7 @@ const PipelineStatsBar: React.FC<{ leads: Lead[] }> = ({ leads }) => {
 
 // ─── Overview: Lead Card ──────────────────────────────────────────────────────
 
-function OverviewLeadCard({ lead, onSelect }: { lead: Lead; onSelect: () => void }) {
+function OverviewLeadCard({ lead, onSelect }: { lead: Lead; onSelect: React.MouseEventHandler<HTMLButtonElement> }) {
   const { colorClass: urgency, tooltip } = getLeadUrgency(lead);
   const { adults, children } = lead.tripDetails.paxConfig;
   const phone = lead.contact.phone;
@@ -804,7 +804,7 @@ const OverviewGrid: React.FC<{
               <div className={cn('grid gap-3', 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3')}>
                 <IncrementalList<Lead> items={group.leads} batchSize={36} resetKey={`${stageFilter}:${sortBy}:${groupBy}`} renderItem={lead => (
                   desktop
-                    ? <OverviewLeadCard lead={lead} onSelect={() => openLead(lead.id)} />
+                    ? <OverviewLeadCard lead={lead} onSelect={event => openLead(lead.id, event.currentTarget)} />
                     : <MobileLeadCard key={lead.id} lead={lead} onStatusChange={updateLeadStatus}/>
                 )} />
               </div>
@@ -1120,20 +1120,35 @@ export const Leads = () => {
     (main || root).addEventListener('scroll',save,true);
     return () => { (main || root).removeEventListener('scroll',save,true); };
   }, [searchParams.toString(),leads.length,view,lostExpanded]);
-  const openLead = (id:string) => { returnFocus.current=document.activeElement as HTMLElement; setTriageError(''); setPanelId(id); };
-  const closePanel = () => { if(!allowPanelChange())return; panelDirty.current=false;setPanelId(null); returnFocus.current?.focus(); };
+  const openLead = (id: string, trigger: HTMLElement) => {
+    returnFocus.current = trigger;
+    setTriageError('');
+    setPanelId(id);
+  };
+  const closePanel = () => {
+    if (!allowPanelChange()) return;
+    panelDirty.current = false;
+    setPanelId(null);
+    const trigger = returnFocus.current;
+    const focusTarget = trigger?.isConnected ? trigger : rootRef.current?.querySelector<HTMLElement>('.crm-filter-search input');
+    focusTarget?.focus({ preventScroll: true });
+  };
   useEffect(() => {
     if (!panelId) return;
     const panel=panelRef.current;
-    panel?.focus();
+    if (!panel) return;
+    panel.focus({ preventScroll: true });
     const onKey=(e:KeyboardEvent)=>{
-      const fixed=(e.target as HTMLElement)?.closest('.fixed'); if(fixed && fixed!==panel?.parentElement)return;
+      const dialogs = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (e.defaultPrevented || dialogs[dialogs.length - 1] !== panel) return;
       if(e.key==='Escape'){e.preventDefault();closePanel();}
-      if(e.key==='Tab' && panel){
+      if(e.key==='Tab'){
         const nodes = (Array.from(panel.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')) as HTMLElement[]).filter(node => node.tabIndex >= 0 && node.getClientRects().length && !node.closest('[hidden]'));
         const first=nodes[0],last=nodes[nodes.length-1];
-        if(e.shiftKey && (document.activeElement===first || document.activeElement===panel)){e.preventDefault();last?.focus();}
-        else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first?.focus();}
+        const active = document.activeElement;
+        const outside = active === panel || !panel.contains(active);
+        if (e.shiftKey && (active === first || outside)) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && (active === last || outside)) { e.preventDefault(); first?.focus(); }
       }
     };
     document.addEventListener('keydown',onKey);
@@ -1348,8 +1363,10 @@ export const Leads = () => {
     sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: '0.5' } } }),
   };
 
+  const panelHost = panelLead ? rootRef.current?.closest('.crm-app') : null;
+
   return (
-    <LeadWorkspaceOpen.Provider value={openLead}><div ref={rootRef} onClickCapture={e=>{const link=(e.target as HTMLElement).closest('a[href]');if(link && !link.hasAttribute('data-full-page') && !e.ctrlKey && !e.metaKey){const match=link.getAttribute('href')?.match(/#\/leads\/([^?]+)/);if(match){e.preventDefault();e.stopPropagation();openLead(match[1]);}}}} className={cn('lead-workspace lg:h-full min-w-0 flex flex-col relative', view === 'kanban' ? 'gap-3' : 'gap-0')}>
+    <LeadWorkspaceOpen.Provider value={openLead}><div ref={rootRef} onClickCapture={e=>{const link=(e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');if(link && !link.hasAttribute('data-full-page') && !e.ctrlKey && !e.metaKey){const match=link.getAttribute('href')?.match(/#\/leads\/([^?]+)/);if(match){e.preventDefault();e.stopPropagation();openLead(match[1], link);}}}} className={cn('lead-workspace lg:h-full min-w-0 flex flex-col relative', view === 'kanban' ? 'gap-3' : 'gap-0')}>
 
       {/* Toast */}
       {showToast && (
@@ -1600,24 +1617,27 @@ export const Leads = () => {
         />
       )}
       {savingView && <Modal isOpen={savingView} onClose={()=>setSavingView(false)} title="Save this lead view"><form onSubmit={e=>{e.preventDefault();saveView();}} className="space-y-3"><input autoFocus aria-label="View name" placeholder="e.g. Sonali this month" value={viewName} onChange={e=>setViewName(e.target.value)} maxLength={60} className={cn('w-full border rounded-lg px-3 py-2',getInputClass())}/><Button type="submit" disabled={!viewName.trim()}>Save view</Button></form>{savedViews.map(v=><div key={v.name} className="flex justify-between items-center py-2 text-sm"><span>{v.name}</span><button aria-label={`Delete saved view ${v.name}`} onClick={()=>{const next=savedViews.filter(x=>x.name!==v.name);setSavedViews(next);localStore.setItem(`${workspaceKey}:views`,JSON.stringify(next));}}><X size={14}/></button></div>)}</Modal>}
-      {panelLead && createPortal(<div className="fixed inset-0 z-[100] flex justify-end">
-        <div className="absolute inset-0 bg-slate-900/20" aria-label="Close lead panel backdrop" onClick={closePanel} role="button" tabIndex={-1}/>
-        <div ref={panelRef} role="dialog" aria-modal="true" aria-label={`Lead details: ${panelLead.name}`} tabIndex={-1} className={cn('crm-lead-panel relative w-full sm:w-[min(1180px,calc(100vw-64px))] max-w-full h-full flex flex-col shadow-2xl focus-visible:ring-2 focus-visible:ring-indigo-500 outline-none',theme==='light'?'bg-white text-slate-900':'bg-slate-900 text-white')}>
+      {panelLead && panelHost && createPortal(<div className="lead-panel-overlay" onClick={event => { if (event.target === event.currentTarget) closePanel(); }}>
+        <div ref={panelRef} role="dialog" aria-modal="true" aria-label={`Lead details: ${panelLead.name}`} tabIndex={-1} className="crm-lead-panel">
           <div className="lead-panel-bar">
-            <button aria-label="Previous lead" disabled={triageSaving || panelIndex <= 0} onClick={() => movePanel(panelLeads[panelIndex - 1].id)}><ChevronLeft size={18}/></button>
-            <span aria-live="polite">{panelIndex >= 0 ? `${panelIndex + 1} of ${panelLeads.length} leads` : 'Outside this view'}</span>
-            <button aria-label="Next lead" disabled={triageSaving || panelIndex < 0 || panelIndex >= panelLeads.length - 1} onClick={() => movePanel(panelLeads[panelIndex + 1].id)}><ChevronRight size={18}/></button>
-            {(canTriage || triageSaving) && <button type="button" className="lead-triage-action"
-              aria-busy={triageSaving} disabled={triageSaving} onClick={() => void markLostAndContinue()}>
-              {triageSaving ? 'Moving…' : nextNewLead ? 'Lost & next' : 'Mark as lost'}
-            </button>}
-            <Link to={`/leads/${panelLead.id}`} data-full-page aria-label="Open full view" title="Open full view" onClick={e => { if (!allowPanelChange()) e.preventDefault(); }}><ExternalLink size={17}/></Link>
-            <button aria-label="Close lead details" onClick={closePanel} disabled={triageSaving}><X size={19}/></button>
+            <div className="lead-panel-navigation">
+              <button aria-label="Previous lead" disabled={triageSaving || panelIndex <= 0} onClick={() => movePanel(panelLeads[panelIndex - 1].id)}><ChevronLeft size={18}/></button>
+              <span aria-live="polite">{panelIndex >= 0 ? `${panelIndex + 1} of ${panelLeads.length} leads` : 'Outside this view'}</span>
+              <button aria-label="Next lead" disabled={triageSaving || panelIndex < 0 || panelIndex >= panelLeads.length - 1} onClick={() => movePanel(panelLeads[panelIndex + 1].id)}><ChevronRight size={18}/></button>
+            </div>
+            <div className="lead-panel-actions">
+              {(canTriage || triageSaving) && <button type="button" className="lead-triage-action"
+                aria-busy={triageSaving} disabled={triageSaving} onClick={() => void markLostAndContinue()}>
+                {triageSaving ? 'Moving…' : nextNewLead ? 'Lost & next' : 'Mark as lost'}
+              </button>}
+              <Link to={`/leads/${panelLead.id}`} data-full-page aria-label="Open full view" title="Open full view" onClick={e => { if (!allowPanelChange()) e.preventDefault(); }}><ExternalLink size={17}/></Link>
+              <button aria-label="Close lead details" onClick={closePanel} disabled={triageSaving}><X size={19}/></button>
+            </div>
           </div>
           {triageError && <p className="lead-triage-error" role="alert">{triageError}</p>}
           <div className="lead-panel-scroll flex-1 min-h-0 overflow-y-auto custom-scrollbar" key={panelLead.id}><React.Suspense fallback={<div role="status" className="p-8 text-center text-sm">Loading lead details…</div>}><EmbeddedLeadDetails key={panelLead.id} leadId={panelLead.id} embedded onClose={closePanel} onDirtyChange={reportDirty}/></React.Suspense></div>
         </div>
-      </div>,document.body)}
+      </div>,panelHost)}
     </div></LeadWorkspaceOpen.Provider>
   );
 };
