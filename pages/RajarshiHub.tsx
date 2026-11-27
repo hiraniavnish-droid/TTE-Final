@@ -1,3 +1,4 @@
+import '../styles/work-areas.css';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, Building2, ChevronRight, Compass, Hotel, Map, MessageCircle, Sparkles } from 'lucide-react';
@@ -30,13 +31,13 @@ export const RajarshiHub: React.FC = () => {
         <ArrowLeft size={15} /> Itinerary Hub
       </button>
 
-      <div className="rounded-[28px] overflow-hidden border border-slate-200/70 shadow-[0_18px_55px_-28px_rgba(15,23,42,0.28)] bg-slate-950 relative px-6 py-8 md:p-10 mb-6">
+      <div className="kutch-feature rounded-[28px] overflow-hidden border border-slate-200/70 shadow-[0_18px_55px_-28px_rgba(15,23,42,0.28)] bg-slate-950 relative px-6 py-8 md:p-10 mb-6">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-orange-500/25 blur-3xl" />
         <div className="absolute right-28 -bottom-32 h-64 w-64 rounded-full bg-sky-500/20 blur-3xl" />
         <div className="relative max-w-2xl">
           <div className="inline-flex items-center gap-2 text-orange-200 text-[11px] font-bold uppercase tracking-[0.18em] mb-4"><Building2 size={14} /> Rajarshi Tours and Travels</div>
-          <h1 className="text-3xl md:text-4xl text-white font-bold tracking-tight leading-tight">A clean workspace for every Kutch quotation.</h1>
-          <p className="text-slate-300 mt-3 max-w-xl text-sm leading-relaxed">Keep fixed, ready-to-send Kutch tours separate from live hotel comparison. Your team reaches the right tool in one click and shares the complete itinerary directly as WhatsApp text.</p>
+          <h1 className="text-3xl md:text-4xl text-white font-bold tracking-tight leading-tight">Kutch quotations</h1>
+          <p className="text-slate-300 mt-3 max-w-xl text-sm leading-relaxed">Choose a ready package or compare hotels for a custom stay.</p>
           <div className="flex flex-wrap gap-3 mt-6 text-[11px] font-semibold text-white/75">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5"><Map size={13} className="text-orange-300" /> 01 to 05 night Kutch tours</span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5"><MessageCircle size={13} className="text-emerald-300" /> One-click WhatsApp text</span>

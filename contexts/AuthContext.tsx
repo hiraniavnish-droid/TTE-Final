@@ -5,6 +5,7 @@ import { generateId } from '../utils/helpers';
 import { supabase, TTE_TOKEN_KEY } from '../lib/supabase';
 import { fetchWithTimeout } from '../lib/fetchWithTimeout';
 import { localStore } from '../lib/browserStorage';
+import { reopenSession } from '../lib/appRecovery';
 
 interface AuthContextType {
   user: User | null;
@@ -58,7 +59,7 @@ const getStoredUser = (): User | null => {
 };
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [user, setUser] = useState<User | null>(getStoredUser);
+  const [user] = useState<User | null>(getStoredUser);
   const [users, setUsers] = useState<User[]>(DEFAULT_USERS);
 
   // Load the team list — only when authenticated (RLS blocks anonymous reads).
@@ -126,10 +127,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       localStorage.setItem('voyageos_user', JSON.stringify(matchedUser));
       localStorage.setItem('is_authenticated', 'true');
       localStorage.setItem('auth_expiry', expiryTime.toString());
-      setUser(matchedUser);
-      // Reload so the Supabase client is re-created with the auth token attached.
-      window.location.hash = '#/';
-      window.location.reload();
+      reopenSession('#/');
       return true;
     } catch {
       return false;
@@ -137,13 +135,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const logout = () => {
-    setUser(null);
     localStore.removeItem(TTE_TOKEN_KEY);
     localStore.removeItem('voyageos_user');
     localStore.removeItem('is_authenticated');
     localStore.removeItem('auth_expiry');
-    window.location.hash = '#/login';
-    window.location.reload();
+    reopenSession('#/login');
   };
 
   useEffect(() => {

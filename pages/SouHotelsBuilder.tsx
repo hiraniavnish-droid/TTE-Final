@@ -1,3 +1,5 @@
+import { QuoteStepper } from '../components/ui/QuoteStepper';
+import '../styles/work-areas.css';
 import { DateField } from '../components/ui/WorkspaceControls';
 // ============================================================
 // Statue of Unity Hotels — quotation builder.
@@ -253,13 +255,6 @@ export const SouHotelsBuilder: React.FC = () => {
   const labelCls = cn('text-[10px] font-bold uppercase tracking-wider mb-1 block', theme === 'light' ? 'text-slate-500' : 'text-white/50');
   const cardCls = cn('rounded-xl border p-3', theme === 'light' ? 'bg-white border-slate-200 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06)]' : 'bg-white/5 border-white/10');
 
-  const Stepper: React.FC<{ value: number; set: (n: number) => void; min?: number; max?: number }> = ({ value, set, min = 1, max = 30 }) => (
-    <div className={cn('flex items-center rounded-lg border', theme === 'light' ? 'border-slate-200 bg-white' : 'border-white/10 bg-white/5')}>
-      <button onClick={() => set(Math.max(min, value - 1))} className="px-1.5 py-1.5 opacity-60 hover:opacity-100 active:scale-90 transition"><Minus size={12} /></button>
-      <span className={cn('flex-1 text-center text-[12.5px] font-bold tabular-nums', getTextColor())}>{value}</span>
-      <button onClick={() => set(Math.min(max, value + 1))} className="px-1.5 py-1.5 opacity-60 hover:opacity-100 active:scale-90 transition"><Plus size={12} /></button>
-    </div>
-  );
 
   const MessagePanel = (
     <div className={cn(cardCls, 'shadow-[0_8px_30px_-8px_rgba(15,23,42,0.12)] flex flex-col min-h-0')}>
@@ -296,10 +291,10 @@ export const SouHotelsBuilder: React.FC = () => {
   );
 
   return (
-    <div className="w-full animate-in fade-in duration-500 pb-8">
+    <div className="quote-desk w-full animate-in fade-in duration-500 pb-8">
       {/* Header */}
-      <div className="flex items-center gap-2.5 mb-3">
-        <button onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
+      <div className="work-heading quote-heading flex items-center gap-2.5 mb-3">
+        <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
         <div className={cn('p-1.5 rounded-lg', theme === 'light' ? 'bg-orange-50 text-orange-600' : 'bg-orange-500/15 text-orange-300')}><Landmark size={17} /></div>
         <h1 className={cn('text-lg font-bold tracking-tight leading-none', getTextColor())}>Statue of Unity Hotels</h1>
         <span className={cn('text-[11.5px]', getSecondaryTextColor())}>Kevadiya hotel comparison</span>
@@ -320,15 +315,15 @@ export const SouHotelsBuilder: React.FC = () => {
               </div>
               <div className="w-[76px]">
                 <label className={labelCls}>Rooms</label>
-                <Stepper value={rooms} set={setRooms} min={1} max={20} />
+                <QuoteStepper label="rooms" value={rooms} set={setRooms} min={1} max={20} />
               </div>
               <div className="w-[76px]">
                 <label className={labelCls}>Guests</label>
-                <Stepper value={pax} set={setPax} min={1} max={40} />
+                <QuoteStepper label="guests" value={pax} set={setPax} min={1} max={40} />
               </div>
               <div className="w-[86px]">
                 <label className={labelCls}>Mattress</label>
-                <Stepper value={extraMattress} set={setExtraMattress} min={0} max={10} />
+                <QuoteStepper label="extra mattresses" value={extraMattress} set={setExtraMattress} min={0} max={10} />
               </div>
               <div className="w-[112px]">
                 <label className={labelCls}>Nights</label>

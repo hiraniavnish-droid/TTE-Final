@@ -1,11 +1,11 @@
-# TTE CRM design context
+# The Tourism Experts CRM
 
-The user requested a cohesive modern interface, reliable phone layouts and recovery from stale browser files. Use the shared slate/blue tokens in `styles/crm.css`, Plus Jakarta Sans, 12px cards, 8px controls and a compact information hierarchy. The existing TTE identity and light/dark/ocean choices remain.
+This is an employee workspace for a travel agency. Today opens on the next actionable lead and the employee’s actual work. Performance contains the financial and period-based reporting.
 
-Desktop uses grouped sidebar navigation, search, one clear new-lead action and the theme switch in the sidebar. There is no desktop top bar; each page starts at the top of the content viewport. Below 1024px use a compact header, safe-area-aware mobile navigation and an accessible More dialog containing every section. Put search before extra lead filters. Keep a single page scroll on phones and contain deliberate horizontal scrolling within boards, tables and tabs.
+Use the shared tokens in `styles/crm.css`. Light mode uses warm paper, forest ink and sage. Use peach for attention and pale periwinkle for selected secondary details. Dark and ocean modes have their own text, surface and focus colours. Set operational text in Plus Jakarta Sans. Use an editorial serif selectively for names and greetings. The Kutch salt-flat landscape and compass travel companion live in `public/field-guide`.
 
-Reuse Button, Card, Modal, UserAvatar and the existing CRM contexts. Modal content must scroll within the viewport, trap keyboard focus, close on Escape and restore focus. Keep 44px phone controls and 16px form text. Avoid decorative glows, bouncing cards, mixed heading fonts and animated route containers that change the coordinate system of fixed dialogs.
+Desktop uses a labelled navigation rail with search, New lead, and account controls. Keep the saved narrow-rail preference. On phones, use the compact header, safe-area-aware bottom dock and More menu; reserve horizontal scrolling for a deliberate tab strip, table or board. Keep the next action visible when filters and sidebars collapse.
 
-Business calculations, staff permissions, integration workers and quotation engines stay intact. See `docs/ui-refresh/REVIEW.md` for verification and baseline limitations.
+Show progress from real work. Use brief, optional motion for a completed task, control press or route change, and respect reduced motion. Keep negative and empty states legible. Reuse the shared Button, Card, Modal, tabs and form controls. Dialogs scroll within the viewport, accept Escape, and restore keyboard focus. Phone inputs use 16px text.
 
-The approved 21st-inspired refinement uses WorkspaceControls and WorkspaceVisuals as shared primitives. Lead details use six compact tabs. The same dialog becomes a phone drawer; financial tables become labelled cards. Primary buttons may use subtle depth, while destructive/custom-colored actions retain their existing semantic colors. Use indeterminate feedback during real uploads and retain dirty profile edits on save failure. The protected `/ui-demo` tour documents all 16 adaptations using fictional examples.
+Preserve permissions, routing, integrations, quotation calculations and financial reporting. Test with fictional customers. See `docs/ui-refresh/REVIEW.md` for the earlier review and baseline limitations.

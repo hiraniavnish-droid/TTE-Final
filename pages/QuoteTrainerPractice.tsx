@@ -1,3 +1,4 @@
+import '../styles/work-areas.css';
 // ============================================================
 // Quotation Trainer — internal practice tool, linked in the sidebar
 // (components/Layout.tsx) as 'Quote Trainer' for the whole team.
@@ -307,7 +308,7 @@ export const QuoteTrainerPractice: React.FC = () => {
   if (phase === 'setup') {
     return (
       <div className={cn(pageCls, 'max-w-3xl mx-auto space-y-5')}>
-        <div>
+        <div className="work-heading">
           <h1 className={cn('text-xl font-bold', getTextColor())}>Quotation Trainer — Statue of Unity</h1>
           <p className={cn('text-sm mt-1', getSecondaryTextColor())}>
             Practice tool. Each round gives you a bare customer enquiry — dates, party size, budget,

@@ -1,5 +1,6 @@
+import '../styles/travel-workspace.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { LayoutDashboard, Users, CalendarCheck, CalendarRange, Moon, Sun, Droplets, BookUser, Handshake, CreditCard, LogOut, ShieldCheck, Compass, Map, Building2, Search, ChevronLeft, ChevronRight, GraduationCap, Plus, Menu, Bell, ArrowUpRight } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -16,12 +17,6 @@ import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
 import { useReminderNotifications } from '../hooks/useReminderNotifications';
 
-const topNavigation = [
-  { path: '/', label: 'Command center' },
-  { path: '/customers', label: 'Customer workspace' },
-  { path: '/payments', label: 'Payments' },
-];
-
 const navigation = [
   { path: '/', label: 'Overview', icon: LayoutDashboard, group: 'Workspace' },
   { path: '/leads', label: 'Leads', icon: Users, group: 'Workspace' },
@@ -34,7 +29,6 @@ const navigation = [
   { path: '/suppliers', label: 'Suppliers', icon: Handshake, group: 'Operations' },
   { path: '/attendance', label: 'Attendance', icon: CalendarCheck, group: 'Operations' },
   { path: '/quote-trainer', label: 'Quote trainer', icon: GraduationCap, group: 'Operations' },
-  ...((import.meta as any).env?.VITE_UI_DEMO === 'true' ? [{ path: '/ui-demo', label: 'Refinement demos', icon: Compass, group: 'Workspace' }] : []),
   { path: '/team-settings', label: 'Team settings', icon: ShieldCheck, group: 'Operations', admin: true },
 ];
 
@@ -49,11 +43,10 @@ export const Layout = () => {
     if (isAddLeadModalOpen) setLeadFormVisited(true);
   }, [isAddLeadModalOpen]);
   const location = useLocation();
-  const navigate = useNavigate();
   const mainRef = useRef<HTMLElement>(null);
   const [notificationMessage, setNotificationMessage] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(() => localStore.getItem('tte:sidebar-collapsed') !== 'false');
+  const [collapsed, setCollapsed] = useState(() => localStore.getItem('tte:sidebar-collapsed') === 'true');
   useReminderNotifications();
   const navItems = navigation.filter(item => !item.admin || user?.role === 'admin');
   const active = (path: string) => path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
@@ -72,7 +65,6 @@ export const Layout = () => {
     document.title = `${pageTitle} · TTE CRM`;
   }, [location.pathname]);
 
-  const signOut = () => { logout(); navigate('/login'); };
   const signOutEverywhere = () => {
     if (user && window.confirm('Sign out of every browser and device, including this one?')) logoutAllDevices(user.id);
   };
@@ -101,6 +93,14 @@ export const Layout = () => {
       </React.Suspense>}
       <GlobalSearch />
       <aside className={cn('crm-sidebar', collapsed && 'is-collapsed')} aria-label="Main navigation">
+        <div className="travel-rail-head">
+          <Link to="/" className="travel-rail-brand" aria-label="The Tourism Experts home" title="The Tourism Experts">
+            <span className="crm-brand-mark"><Compass size={22}/></span>
+            {!collapsed && <span>The Tourism <strong>Experts</strong></span>}
+          </Link>
+          <button type="button" onClick={() => setAddLeadModalOpen(true)} className="travel-rail-create" aria-label="New lead" title="New lead"><Plus size={17}/>{!collapsed && 'New lead'}</button>
+          <button type="button" onClick={search} className="travel-rail-search" aria-label="Search workspace" title="Search workspace"><Search size={17}/>{!collapsed && 'Search workspace'}</button>
+        </div>
         <nav className="crm-sidebar-nav">
           {['Workspace', 'Sales tools', 'Operations'].map(group => <div className="crm-nav-group" key={group}>
             {!collapsed && <p className="crm-nav-label">{group}</p>}
@@ -108,6 +108,10 @@ export const Layout = () => {
           </div>)}
         </nav>
         <div className="crm-sidebar-footer">
+          <button className="travel-rail-account" onClick={() => setMenuOpen(true)} aria-label="Open account and workspace menu" title="Account and workspace menu">
+            <UserAvatar name={user?.name || 'Expert'} size={29}/>{!collapsed && <span>{user?.name}</span>}
+          </button>
+          <button className="crm-icon-button" onClick={toggleTheme} aria-label={`Change theme, current ${theme}`} title={`Theme: ${theme}`}><ThemeIcon size={17}/></button>
           <button className="crm-icon-button crm-collapse" onClick={toggleSidebar} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}>
             {collapsed ? <ChevronRight size={17}/> : <ChevronLeft size={17}/>}
           </button>
@@ -120,9 +124,6 @@ export const Layout = () => {
             <span className="crm-brand-mark"><Compass size={21} strokeWidth={1.7}/></span>
             <span>The Tourism <strong>Experts</strong></span>
           </Link>
-          <nav className="crm-top-links" aria-label="Workspace shortcuts">
-            {topNavigation.map(item => <NavLink key={item.path} to={item.path} end={item.path === '/'}>{item.label}</NavLink>)}
-          </nav>
           <div className="crm-topbar-actions">
             <button className="crm-icon-button" onClick={search} aria-label="Search workspace" title="Search workspace"><Search size={19}/></button>
             <Button onClick={() => setAddLeadModalOpen(true)} className="crm-new-lead" aria-label="New lead"><Plus size={16}/><span>New lead</span></Button>
@@ -163,7 +164,7 @@ export const Layout = () => {
             try { const result = await Notification.requestPermission(); setNotificationMessage(result === 'granted' ? 'Reminder alerts enabled' : 'Browser alerts are not enabled'); }
             catch { setNotificationMessage('This browser does not support reminder alerts'); }
           }}><Bell size={18}/>{notificationMessage || 'Enable reminder alerts'}</button>}
-          <button onClick={signOut}><LogOut size={18}/>Sign out</button>
+          <button onClick={logout}><LogOut size={18}/>Sign out</button>
           <button onClick={signOutEverywhere}><ShieldCheck size={18}/>Sign out of all devices</button>
         </div>
       </Modal>

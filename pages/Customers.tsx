@@ -18,6 +18,7 @@ import { Lead } from '../types';
 import { STATUS_COLUMNS } from '../constants';
 import { cn, formatDate } from '../utils/helpers';
 import {
+  ChevronDown,
   Search,
   User,
   Phone,
@@ -196,6 +197,7 @@ export const Customers = () => {
   const { theme, getTextColor, getSecondaryTextColor, getInputClass } = useTheme();
   const { user, users } = useAuth();
   const { paymentSummary, paymentSummaryLoaded, paymentSummaryError, refreshPaymentSummary } = usePaymentSummary();
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [destinationFilter, setDestinationFilter] = useState('');
   const [agentFilter, setAgentFilter] = useState('');
@@ -278,7 +280,7 @@ export const Customers = () => {
   const shownCount = view === 'vendors' ? vendorGroups.length : filteredRows.length;
 
   const bookingColumns: TableColumn<AccountRow>[] = [
-    {key:'customer',label:'Customer / TTE ID',sortValue:r=>r.lead.name,render:r=><div><label className="flex items-center gap-2"><input type="checkbox" aria-label={`Select booking ${r.lead.leadCode || r.lead.name}`} checked={selectedBookings.includes(r.lead.id)} onChange={()=>setSelectedBookings(current=>current.includes(r.lead.id)?current.filter(id=>id!==r.lead.id):[...current,r.lead.id])}/><strong>{r.lead.name}</strong></label><div className="mt-1"><LeadCodeChip code={r.lead.leadCode}/></div><small className="ui-muted">{r.lead.contact?.phone || '—'}</small></div>},
+    {key:'customer',label:'Customer / TTE ID',sortValue:r=>r.lead.name,render:r=><div><div className="customer-record-name"><label aria-label={`Select ${r.lead.name}`}><input type="checkbox" aria-label={`Select booking ${r.lead.leadCode || r.lead.name}`} checked={selectedBookings.includes(r.lead.id)} onChange={()=>setSelectedBookings(current=>current.includes(r.lead.id)?current.filter(id=>id!==r.lead.id):[...current,r.lead.id])}/></label><button type="button" onClick={()=>setSelectedLead(r.lead.id)}>{r.lead.name}</button></div><div className="mt-1"><LeadCodeChip code={r.lead.leadCode}/></div>{r.lead.contact?.phone && <a className="customer-contact-link" href={`tel:${r.lead.contact.phone}`}>{r.lead.contact.phone}</a>}</div>},
     {key:'destination',label:'Destination',sortValue:r=>r.lead.tripDetails?.destination || '',render:r=>r.lead.tripDetails?.destination || '—'},
     {key:'date',label:'Booked',sortValue:r=>r.lead.wonAt || '',render:r=>r.lead.wonAt ? formatDate(r.lead.wonAt) : r.lead.status === 'Won' ? 'Date not recorded' : r.lead.status},
     {key:'collected',label:'Collected',align:'right',sortValue:r=>r.collected,render:r=>paymentSummaryLoaded ? fmtAmt(r.collected) : '—'},
@@ -295,16 +297,20 @@ export const Customers = () => {
     {key:'owed',label:'Outstanding',align:'right',sortValue:r=>r.owed,render:r=>fmtAmt(r.owed)},
     {key:'open',label:'Bookings',render:r=><button type="button" className="crm-button text-xs font-semibold text-blue-600 py-2" onClick={()=>{setVendorFilter(r.key);setView('bookings');}}>View bookings ↗</button>},
   ];
-  return <div className={cn('relative min-h-[calc(100vh-100px)] space-y-4', getTextColor())}>
+  return <div className={cn('travel-customers relative min-h-[calc(100vh-100px)] space-y-4', getTextColor())}>
     <div className="flex items-center justify-between gap-3 flex-wrap">
-      <div><h1 className="text-2xl font-bold tracking-tight">Customers <span className={cn('text-sm font-medium ml-2', muted)}>{filteredRows.length} of {rows.length} bookings</span></h1><p className={cn('text-sm mt-1', muted)}>Booking-wise collections and vendor payments. Legacy sales excluded.</p></div>
+      <div className="crm-directory-heading"><h1 className="text-2xl font-bold tracking-tight">Customers</h1><span className={cn('text-sm font-medium ml-2', muted)}>{filteredRows.length} of {rows.length} bookings</span></div>
 
     </div>
 
-    <Card className="space-y-3">
+    <Card className={cn("booking-filters space-y-3", filtersOpen && "show-tools")}>
       <TableToolbar selectionCount={view === 'bookings' ? selectedRows.length : 0} onClearSelection={()=>setSelectedBookings([])} label="Bookings" search={searchQuery} onSearch={setSearchQuery} placeholder="Name, phone, TTE ID, destination or vendor…" columns={view === 'bookings' ? bookingColumns.map(c => ({key:c.key,label:c.label,visible:visibleColumns.includes(c.key)})) : undefined} onToggleColumn={key => setVisibleColumns(current => current.includes(key) ? current.filter(k => k !== key) : [...current,key])} onExport={() => view === 'vendors' ? exportVendors() : setShowExport(true)} exportDisabled={!ready || !paymentSummaryLoaded || invalidDates}/>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 items-end gap-3">
+      <button type="button" className="booking-filter-toggle" aria-expanded={filtersOpen} aria-controls="booking-directory-filters" onClick={() => setFiltersOpen(open => !open)}>
+        <span>Filters & tools</span><small>{[statusFilter, destinationFilter, agentFilter, vendorFilter, paymentFilter, collectionFilter, from, to].filter(Boolean).length} active</small>
+        <ChevronDown size={16} aria-hidden="true"/>
+      </button>
+      <div id="booking-directory-filters" data-open={filtersOpen} className="grid grid-cols-2 lg:grid-cols-4 items-end gap-3">
         <div className="space-y-1"><span className={labelCls}>Destination</span><SearchSelect label="Destination" value={destinationFilter} onChange={setDestinationFilter} options={destinationOptions.map(d => ({value:d,label:d}))} placeholder="All destinations"/></div>
         <div className="space-y-1"><span className={labelCls}>Vendor</span><SearchSelect label="Vendor" value={vendorFilter} onChange={setVendorFilter} options={vendorOptions.map(v => ({value:v.key,label:v.name}))} placeholder="All vendors"/></div>
         <label className="space-y-1"><span className={labelCls}>Vendor payment</span><select aria-label="Vendor payment" value={paymentFilter} onChange={e => setPaymentFilter(e.target.value as PaymentState)} className={selectCls}><option value="">All payment states</option><option value="outstanding">Outstanding (unpaid + partial)</option><option value="unpaid">Not paid</option><option value="partial">Partially paid</option><option value="paid">Fully paid</option><option value="no-cost">No vendor cost entered</option></select></label>
@@ -314,7 +320,7 @@ export const Customers = () => {
         {user?.role === 'admin' && <div className="space-y-1"><span className={labelCls}>Agent</span><SearchSelect label="Agent" value={agentFilter} onChange={setAgentFilter} options={[{value:'__unassigned',label:'Unassigned'},...agentOptions.map(a => ({value:a,label:a}))]} placeholder="All agents"/></div>}
         <label className="space-y-1"><span className={labelCls}>Stage</span><select aria-label="Stage" value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className={selectCls}><option value="">All stages</option>{STATUS_COLUMNS.map(s => <option key={s}>{s}</option>)}</select></label>
       </div>
-      <div className="flex items-center justify-between flex-wrap gap-3 border-t border-slate-500/10 pt-3">
+      <div className="booking-view-controls flex items-center justify-between flex-wrap gap-3 border-t border-slate-500/10 pt-3">
         <SegmentedControl label="Accounts view" value={view} onChange={value => setView(value as 'bookings' | 'vendors')} options={[{value:'bookings',label:'Bookings'},{value:'vendors',label:'By vendor'}]}/>
         <div className="flex items-center gap-3"><label className="flex items-center gap-2 text-xs">Sort<select aria-label="Sort bookings" value={sort} onChange={e => setSort(e.target.value)} className={selectCls}><option value="recent">Newest booking</option><option value="owed">Highest outstanding</option><option value="collected">Highest collected</option><option value="name">Customer name</option></select></label>{hasActiveFilters && <button onClick={clearFilters} className="text-xs font-semibold underline whitespace-nowrap">Clear filters</button>}</div>
       </div>
@@ -327,7 +333,7 @@ export const Customers = () => {
       {loadError ? <>{loadError} <button className="underline" onClick={retryLoad}>Retry bookings</button></> : isLoading ? 'Loading all bookings. Totals and exports will be available when loading completes.' : paymentSummaryError ? <>Customer collections could not load. <button className="underline" onClick={refreshPaymentSummary}>Retry collections</button></> : 'Loading customer collections…'}
     </div>}
 
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3" aria-label="Filtered account totals">
+    <div className="customer-totals grid grid-cols-2 md:grid-cols-4 gap-3" aria-label="Filtered account totals">
       <MetricCard label="Matching bookings" value={ready ? filteredRows.length : null}/>
       <MetricCard label="Collected" value={ready && paymentSummaryLoaded ? totals.collected : null} format={fmtAmt}/>
       <MetricCard label="Vendor paid" value={ready ? totals.paid : null} format={fmtAmt}/>

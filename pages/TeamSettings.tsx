@@ -1,3 +1,4 @@
+import '../styles/work-areas.css';
 import { TicketsTimedRouting } from '../components/TicketsTimedRouting';
 import TeamRannWebhookSettings from '../components/TeamRannWebhookSettings';
 import SonaliWebhookSettings from '../components/SonaliWebhookSettings';
@@ -351,9 +352,9 @@ export const TeamSettings = () => {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
         
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="work-heading flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-                <h1 className={cn("text-2xl font-bold tracking-tight", getTextColor())}>Team Management</h1>
+                <h1 className={cn("text-2xl font-bold tracking-tight", getTextColor())}>Team settings</h1>
                 <p className={cn("text-sm opacity-60 mt-0.5", getTextColor())}>Manage access and permissions for your agency.</p>
             </div>
             <Button onClick={() => setIsAddModalOpen(true)} className="shadow-sm">
@@ -371,7 +372,7 @@ export const TeamSettings = () => {
 
         <Card noPadding className="overflow-hidden shadow-[0_8px_30px_-8px_rgba(15,23,42,0.12)]">
             <div className="overflow-x-auto">
-                <table className={cn("w-full text-left", getTextColor())}>
+                <table className={cn("team-roster w-full text-left", getTextColor())}>
                     <thead>
                         <tr className={cn("text-xs font-bold uppercase tracking-wider opacity-60 border-b", theme === 'light' ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-white/5')}>
                             <th className="p-5">Name</th>
@@ -384,12 +385,12 @@ export const TeamSettings = () => {
                     <tbody className={cn("divide-y", theme === 'light' ? 'divide-slate-100' : 'divide-white/5')}>
                         {users.map((u) => (
                             <tr key={u.id} className={cn("group transition-colors", theme === 'light' ? 'hover:bg-slate-50' : 'hover:bg-white/5')}>
-                                <td className="p-5 font-bold flex items-center gap-3">
+                                <td data-label="Name" className="p-5 font-bold flex items-center gap-3">
                                     <UserAvatar name={u.name} size={32} />
                                     {u.name}
                                     {u.id === user.id && <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 ml-2">You</span>}
                                 </td>
-                                <td className="p-5">
+                                <td data-label="Role" className="p-5">
                                     <span className={cn(
                                         "px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider border flex w-fit items-center gap-1.5",
                                         u.role === 'admin'
@@ -400,12 +401,13 @@ export const TeamSettings = () => {
                                         {u.role}
                                     </span>
                                 </td>
-                                <td className="p-5 font-mono text-sm">
+                                <td data-label="Passcode" className="p-5 font-mono text-sm">
                                     <div className="flex items-center gap-2">
                                         <span className={visiblePasswords[u.id] ? "" : "blur-sm select-none"}>
-                                            {u.passcode}
+                                            {visiblePasswords[u.id] ? u.passcode : '••••••'}
                                         </span>
                                         <button 
+                                            aria-label={`${visiblePasswords[u.id] ? 'Hide' : 'Show'} passcode for ${u.name}`}
                                             onClick={() => togglePasswordVisibility(u.id)}
                                             className="opacity-30 hover:opacity-100 transition-opacity"
                                         >
@@ -413,12 +415,12 @@ export const TeamSettings = () => {
                                         </button>
                                     </div>
                                 </td>
-                                <td className="p-5 text-sm">
+                                <td data-label="WhatsApp alerts" className="p-5 text-sm">
                                     {u.phone
                                         ? <span className="font-mono">{u.phone}</span>
                                         : <span className="opacity-40 italic text-xs">not set — no alerts</span>}
                                 </td>
-                                <td className="p-5 text-right">
+                                <td data-label="Actions" className="p-5 text-right">
                                     <div className="flex justify-end gap-2">
                                         <button
                                             onClick={() => openEditModal(u)}

@@ -1,3 +1,4 @@
+import '../styles/work-areas.css';
 import { sessionStore } from '../lib/browserStorage';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -759,7 +760,7 @@ export const BlockedRates = () => {
     <div className="space-y-6 animate-in fade-in duration-400 pb-20 max-w-6xl mx-auto">
 
       {/* Header */}
-      <div className={cn('flex items-center justify-between px-5 py-4 rounded-2xl border', headerBg)}>
+      <div className={cn('work-heading flex items-center justify-between px-5 py-4 rounded-2xl border', headerBg)}>
         <div className="flex items-center gap-3">
           <div className={cn('p-2 rounded-xl', theme === 'light' ? 'bg-blue-50 text-blue-600' : 'bg-blue-500/20 text-blue-300')}>
             <Building2 size={19} />

@@ -31,7 +31,7 @@ import {
   Users, 
   CheckSquare, 
   TrendingUp, 
-  DollarSign, 
+  IndianRupee,
   Clock,
   Briefcase,
   Trophy,
@@ -58,9 +58,8 @@ import {
   Radio
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
-import { motion, useReducedMotion } from 'framer-motion';
-import { TravelDesk } from '../components/dashboard/TravelDesk';
-import { DeskAgenda } from '../components/dashboard/DeskAgenda';
+import { motion } from 'framer-motion';
+import '../components/dashboard/travel-desk.css';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Lead, ActivityLog } from '../types';
 import { getAgentColor } from '../lib/agentColor';
@@ -731,7 +730,7 @@ const getOperationalLeads = (leads: Lead[], tab: OpTab) => {
 // --- Main Page Component ---
 
 export const Dashboard = () => {
-  const { leads, allLeads, reminders, remindersReady, activityLogs, activityLogsReady, isLoading: leadsLoading, loadError } = useLeads();
+  const { leads, allLeads, activityLogs, activityLogsReady, isLoading: leadsLoading, loadError } = useLeads();
   const { user, users } = useAuth();
   const { paymentSummary, paymentSummaryLoaded, paymentSummaryError, refreshPaymentSummary } = usePaymentSummary();
   // Only the Revenue/Net Profit cards depend on payment data — everything else on the page
@@ -743,7 +742,6 @@ export const Dashboard = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const reducedMotion = useReducedMotion();
   const requestedPeriod = searchParams.get('period');
   const initialTf: TimeFilter = requestedPeriod === 'Last Month' || requestedPeriod === 'All Time' ? requestedPeriod : 'This Month';
   const initialAgent = searchParams.get('as') || 'all';
@@ -757,6 +755,8 @@ export const Dashboard = () => {
   const [showCustomRange, setShowCustomRange] = useState(searchParams.get('period') === 'Custom' && validDateRange(searchParams.get('from') || '', searchParams.get('to') || ''));
   const [customStart, setCustomStart] = useState(searchParams.get('from') || '');
   const [customEnd, setCustomEnd] = useState(searchParams.get('to') || '');
+  const [showTeamReport, setShowTeamReport] = useState(false);
+  const [showTripReport, setShowTripReport] = useState(false);
   const [summarySending, setSummarySending] = useState(false);
 
   // Derived: are custom dates fully filled in?
@@ -822,39 +822,6 @@ export const Dashboard = () => {
     navigate(path);
   };
 
-  const recentLeads = useMemo(() => dashboardLeads
-        .filter((l) => l.status !== 'Won' && l.status !== 'Lost')
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-        .slice(0, 5), [dashboardLeads]);
-
-  const tasksToday = useMemo(() => {
-    const today = new Date().toDateString();
-    return reminders.filter((r) => {
-      const due = new Date(r.dueDate).toDateString();
-      return today === due && !r.isCompleted;
-    }).slice(0, 5);
-  }, [reminders]);
-
-  // Today's Focus — memoized so theme/hover doesn't recompute
-  const focusData = useMemo(() => {
-      const focusNow = new Date();
-      const focusSevenDaysLater = new Date(focusNow.getTime() + 7 * 86400000);
-      const overdueReminders = reminders.filter(r => !r.isCompleted && new Date(r.dueDate) < focusNow);
-      const staleLeads = dashboardLeads.filter(l =>
-          !['Won', 'Lost'].includes(l.status) &&
-          new Date(l.lastStatusUpdate || l.createdAt).getTime() < focusNow.getTime() - 86400000
-      );
-      const departingLeads = dashboardLeads.filter(l =>
-          l.tripDetails.startDate &&
-          new Date(l.tripDetails.startDate) >= focusNow &&
-          new Date(l.tripDetails.startDate) <= focusSevenDaysLater
-      );
-      return {
-          overdueReminders, staleLeads, departingLeads,
-      };
-  }, [reminders, dashboardLeads]);
-  const { overdueReminders, staleLeads, departingLeads } = focusData;
-
   const revenueBreakdown = useMemo(() => {
       if (user?.role !== 'admin' || viewAsAgent !== 'all') return null;
       const sorted = Object.entries(stats.revenueByAgent as Record<string, number>).sort((a, b) => b[1] - a[1]).slice(0, 3);
@@ -890,15 +857,6 @@ export const Dashboard = () => {
       });
       return Array.from(byAgent.values()).sort((a, b) => b.revenue - a.revenue);
   }, [compareMode, user, viewAsAgent, dashboardLeads]);
-
-  // Stale active leads (Contacted/Proposal Sent/Discussion not touched in 24h+)
-  const staleActiveCount = useMemo(() => {
-      const cutoff = Date.now() - 86400000;
-      return dashboardLeads.filter(l =>
-          ['Contacted', 'Proposal Sent', 'Discussion'].includes(l.status) &&
-          new Date(l.lastStatusUpdate || l.createdAt).getTime() < cutoff
-      ).length;
-  }, [dashboardLeads]);
 
   const isAdminGlobalView = user?.role === 'admin' && viewAsAgent === 'all';
 
@@ -959,61 +917,8 @@ export const Dashboard = () => {
     </div>
   );
 
-  const priorityGridSection = (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="h-full flex flex-col">
-            <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2"><Briefcase size={16} className={getSecondaryTextColor()} /><h3 className={cn("font-bold tracking-tight", getTextColor())}>Recent enquiries</h3></div>
-                <Link to="/leads" className="text-xs text-blue-500 hover:underline">View All</Link>
-            </div>
-            <div className="space-y-3">
-                {recentLeads.length === 0 ? <div className="text-center py-8 opacity-50 text-sm">No active enquiries.</div> :
-                    recentLeads.map(lead => (
-                        <Link key={lead.id} to={`/leads/${lead.id}`} className={cn(
-                            "flex items-center justify-between p-3 rounded-2xl border group",
-                            "transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5",
-                            theme === 'light'
-                                ? "bg-slate-50/80 border-slate-100 hover:border-slate-200 hover:shadow-[0_4px_20px_-4px_rgba(15,23,42,0.10)]"
-                                : theme === 'ocean' ? "bg-blue-950/50 border-blue-800/40 hover:border-blue-700/50" : "bg-slate-800/60 border-slate-700/50 hover:bg-slate-700/40"
-                        )}>
-                            <div className="flex items-center gap-3">
-                                <UserAvatar name={lead.name} size={32} />
-                                <div><p className={cn("text-sm font-bold tracking-tight", getTextColor())}>{lead.name}</p><p className={cn("text-[10px] tabular-nums tracking-wide", getSecondaryTextColor())}>{lead.tripDetails.destination} · {formatCompactCurrency(lead.tripDetails.budget)}</p></div>
-                            </div>
-                            <div className={cn(
-                                "w-6 h-6 rounded-full flex items-center justify-center",
-                                "opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 scale-75 group-hover:scale-100",
-                                "transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]",
-                                theme === 'light' ? "bg-slate-100 text-slate-500" : "bg-white/10 text-white/60"
-                            )}>
-                                <ArrowRight size={11} />
-                            </div>
-                        </Link>
-                    ))
-                }
-            </div>
-        </Card>
-        <Card className="h-full flex flex-col">
-            <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2"><CalendarDays size={16} className={getSecondaryTextColor()} /><h3 className={cn("font-bold tracking-tight", getTextColor())}>Today's Tasks</h3></div>
-                <Link to="/reminders" className="text-xs text-blue-500 hover:underline">View Agenda</Link>
-            </div>
-            <div className="space-y-3">
-                {!remindersReady ? <p className="p-4 text-sm">Awaiting your tasks…</p> : tasksToday.length === 0 ? <div className="text-center py-8 opacity-50 text-sm">No pending tasks.</div> :
-                    tasksToday.map(task => (
-                        <div key={task.id} className={cn("flex items-start gap-3 p-3 rounded-xl border", theme === 'light' ? "bg-white border-slate-100" : theme === 'ocean' ? "bg-blue-950/50 border-blue-800/40" : "bg-slate-800/60 border-slate-700/50")}>
-                            <div className={cn("mt-0.5 p-1 rounded-full border", theme === 'light' ? "border-slate-300 text-slate-300" : "border-slate-500/50 text-slate-500/50")}><CheckSquare size={12} /></div>
-                            <div className="flex-1 min-w-0"><p className={cn("text-sm font-medium line-clamp-1", getTextColor())}>{task.task}</p><p className={cn("text-[10px] opacity-50", getTextColor())}>Due Today</p></div>
-                        </div>
-                    ))
-                }
-            </div>
-        </Card>
-    </div>
-  );
-
   const kpiSection = (
-    <section className="desk-performance" aria-label="Business overview">
+    <section className="desk-performance" aria-label="Financial summary">
         <article className="desk-bookings">
         <motion.div
             className="h-full"
@@ -1026,11 +931,11 @@ export const Dashboard = () => {
                 value={formatCurrency(stats.totalRevenue)}
                 rawValue={stats.totalRevenue}
                 formatFn={formatCurrency}
-                subtext="Won in period · lifetime collections"
+                subtext="Value of deals won in this period"
                 breakdown={revenueBreakdown}
                 collected={stats.revenueCollected}
                 pending={stats.revenuePending}
-                icon={DollarSign}
+                icon={IndianRupee}
                 colorClass="bg-emerald-500"
                 delta={deltas?.revenue}
                 deltaLabel={periodLabel}
@@ -1040,9 +945,8 @@ export const Dashboard = () => {
                 unavailable={paymentSummaryError}
             />
         </motion.div>
-        <TrendChart title="Enquiries by day" description="Created during this reporting period" data={enquiryTrend}/>
         </article>
-        <div className="desk-secondary-metrics">
+        <div className="desk-profit">
         <motion.div
             className="h-full"
             initial={false}
@@ -1054,7 +958,7 @@ export const Dashboard = () => {
                 value={formatCurrency(stats.netProfit)}
                 rawValue={stats.netProfit}
                 formatFn={formatCurrency}
-                subtext="Recorded revenue − vendor cost"
+                subtext="Booked revenue less vendor costs"
                 collectedLabel="Margin covered"
                 pendingLabel={stats.profitPending < 0 ? 'Loss adjustment' : 'Remaining margin'}
                 collected={stats.profitCollected}
@@ -1070,6 +974,8 @@ export const Dashboard = () => {
                 unavailable={paymentSummaryError}
             />
         </motion.div>
+        </div>
+        <div className="desk-secondary-metrics">
         <motion.div
             initial={false}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -1085,11 +991,11 @@ export const Dashboard = () => {
             transition={{ duration: 0.6, delay: 0.21, ease: [0.32, 0.72, 0, 1] }}
         >
             <KPICard
-                title="New-stage Leads"
+                title="New leads"
                 value={stats.pendingCount}
                 rawValue={stats.pendingCount}
                 formatFn={(n: number) => Math.round(n).toLocaleString('en-IN')}
-                subtext={staleActiveCount > 0 ? `+ ${staleActiveCount} stale active` : "Untouched, status: New"}
+                subtext="Still at the New stage"
                 icon={Clock}
                 colorClass="bg-rose-500"
                 delta={deltas?.pending}
@@ -1099,7 +1005,6 @@ export const Dashboard = () => {
             />
         </motion.div>
         </div>
-        <DeskAgenda reminders={reminders} ready={remindersReady}/>
     </section>
   );
 
@@ -1201,24 +1106,26 @@ export const Dashboard = () => {
     </div>
   );
 
+  const hasSources = stats.sourceData.length > 0;
+  const activeMobileTab = (mobileAnalyticsTab === 'pipeline' && !pipelineSection) || (mobileAnalyticsTab === 'sources' && !hasSources) ? 'funnel' : mobileAnalyticsTab;
   const mobileAnalyticsBar = (
-      <div className={cn("md:hidden flex items-center rounded-xl p-1 border text-xs font-bold",
+      <div className={cn("desk-analysis-tabs md:hidden flex items-center rounded-xl p-1 border text-xs font-bold",
           theme === 'light' ? 'bg-white border-slate-200' : 'bg-slate-800/60 border-slate-700/50'
       )}>
           {([
               ['pipeline', 'Pipeline'],
               ['funnel', 'Funnel'],
               ['sources', 'Sources'],
-          ] as const).map(([k, label]) => (
-              <button key={k} onClick={() => setMobileAnalyticsTab(k)} className={cn(
+          ] as const).filter(([k]) => (k !== 'pipeline' || pipelineSection) && (k !== 'sources' || hasSources)).map(([k, label]) => (
+              <button key={k} aria-pressed={activeMobileTab === k} onClick={() => setMobileAnalyticsTab(k)} className={cn(
                   "flex-1 px-2 py-1.5 rounded-lg transition-all active:scale-[0.97]",
-                  mobileAnalyticsTab === k ? (theme === 'light' ? 'bg-slate-900 text-white' : 'bg-slate-600 text-white') : 'opacity-50'
+                  activeMobileTab === k ? (theme === 'light' ? 'bg-slate-900 text-white' : 'bg-slate-600 text-white') : 'opacity-50'
               )}>{label}</button>
           ))}
       </div>
   );
   const showOnMobile = (key: 'pipeline' | 'funnel' | 'sources') =>
-      mobileAnalyticsTab === key ? '' : 'hidden md:block';
+      activeMobileTab === key ? '' : 'hidden md:block';
 
   const compareSection = compareMode && comparisonRows && comparisonRows.length > 0 ? (
       <Card className="">
@@ -1302,20 +1209,22 @@ export const Dashboard = () => {
     </Card>
   ) : null;
 
+  const reportRange = customOverride || getPeriodRange(timeFilter);
+  const rangeFormat = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
+  const scopeLabel = reportRange.start && reportRange.end ? rangeFormat.format(reportRange.start) + ' – ' + rangeFormat.format(reportRange.end) : 'All dates';
   // ---- Render ----
 
   // Don't paint a figure until leads + payment records have both loaded — otherwise the
   // cash-basis Revenue/Net Profit cards flash ₹0 (or a stale number) before settling.
   return (
-    <div className="crm-dashboard space-y-6 relative pb-4 min-w-0">
+    <div className="field-reports space-y-6 relative pb-4 min-w-0">
 
-      <TravelDesk ready={dataReady} remindersReady={remindersReady} name={user?.name || 'Expert'} overdue={overdueReminders} waiting={staleLeads} departing={departingLeads} />
 
       <section className="desk-report-controls" aria-label="Report controls">
         <div className="desk-report-title">
-          <div><h2>Performance</h2>{viewAsAgent !== 'all' && <small>{viewAsAgent}</small>}</div>
+          <div><h1>Performance</h1><small>{scopeLabel}{user?.role === 'admin' && ' · ' + (viewAsAgent === 'all' ? 'All employees' : viewAsAgent)}</small></div>
           <details className="desk-tools">
-            <summary>Workspace tools</summary>
+            <summary><Filter size={15} aria-hidden="true"/>Report tools</summary>
             <div className="desk-tool-list">
               <button onClick={() => navigate('/attendance')}>Attendance &amp; leave</button>
             {/* CEO Mode Switcher */}
@@ -1338,7 +1247,7 @@ export const Dashboard = () => {
                     "[&>option]:text-black"
                   )}
                 >
-                  <option value="all">Global</option>
+                  <option value="all">All employees</option>
                   {users.filter(u => u.role === 'agent').map(u => (
                     <option key={u.id} value={u.name}>{u.name}</option>
                   ))}
@@ -1396,7 +1305,7 @@ export const Dashboard = () => {
         </div>
         <div className="desk-period-control">
               <div className={cn(
-                "desk-periods relative p-1 rounded-lg flex gap-0.5",
+                "desk-periods",
                 theme === 'light' ? "bg-slate-100 border border-slate-200/60" : theme === 'ocean' ? "bg-blue-950/50 border border-blue-800/40" : "bg-slate-800/60 border border-slate-700/50"
               )}>
                 {(['This Month', 'Last Month', 'All Time'] as TimeFilter[]).map((tf) => (
@@ -1474,58 +1383,26 @@ export const Dashboard = () => {
         <span>Payment totals couldn’t load.</span><button onClick={refreshPaymentSummary}>Retry payments</button>
       </div>}
       {/* Period filters apply to financial metrics and enquiry trends. */}
-      {!dataReady ? (loadError ? null : <div className="desk-pending-reports" aria-busy="true" aria-label="Loading dashboard figures"><i/><i/><i/></div>) : isAdminGlobalView ? (
-        <>
-          {[
-            kpiSection,
-            stageJourney,
-
-            compareSection,
-            activityLogsReady ? <ActivityMonitor logs={activityLogs} /> : null,
-            activityLogsReady ? <ActivityHeatmap logs={activityLogs} /> : null,
-            <div className="mb-8"><AdminLeaderboard leads={dashboardLeads} /></div>,
-            mobileAnalyticsBar,
-            pipelineSection ? <div className={showOnMobile('pipeline')}>{pipelineSection}</div> : null,
-            <div className={showOnMobile('funnel')}>{analyticsSection}</div>,
-            sourcesSection ? <div className={showOnMobile('sources')}>{sourcesSection}</div> : null,
-            operationsSection,
-            priorityGridSection,
-          ].filter(Boolean).map((section, i) => (
-            <motion.div
-              key={i}
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: Math.min(i, 4) * 0.04, ease: [0.25, 0.46, 0.45, 0.94] }}
-            >
-              {section}
-            </motion.div>
-          ))}
-        </>
-      ) : (
-        <>
-          {[
-            kpiSection,
-            stageJourney,
-            operationsSection,
-            priorityGridSection,
-
-            mobileAnalyticsBar,
-            pipelineSection ? <div className={showOnMobile('pipeline')}>{pipelineSection}</div> : null,
-            <div className={showOnMobile('funnel')}>{analyticsSection}</div>,
-            sourcesSection ? <div className={showOnMobile('sources')}>{sourcesSection}</div> : null,
-          ].filter(Boolean).map((section, i) => (
-            <motion.div
-              key={i}
-              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: Math.min(i, 4) * 0.04, ease: [0.25, 0.46, 0.45, 0.94] }}
-            >
-              {section}
-            </motion.div>
-          ))}
-        </>
-      )}
-
+      {!dataReady ? (loadError ? null : <div className="desk-pending-reports" aria-busy="true" aria-label="Loading dashboard figures"><i/><i/><i/></div>) : <>
+        {kpiSection}
+        {isAdminGlobalView && compareSection}
+        <div className="desk-report-insights">
+          <section className="desk-trend"><TrendChart title="Enquiries by day" description="Enquiries created during this period" data={enquiryTrend}/></section>
+          {stageJourney}
+        </div>
+        {mobileAnalyticsBar}
+        {pipelineSection && <div className={showOnMobile('pipeline')}>{pipelineSection}</div>}
+        <div className={showOnMobile('funnel')}>{analyticsSection}</div>
+        {sourcesSection && <div className={showOnMobile('sources')}>{sourcesSection}</div>}
+        {isAdminGlobalView && <section className="desk-secondary-report">
+          <button type="button" aria-expanded={showTeamReport} onClick={() => setShowTeamReport(open => !open)}><Users size={18}/>Team activity and rankings<ArrowRight size={16}/></button>
+          {showTeamReport && <div>{activityLogsReady && <><ActivityMonitor logs={activityLogs}/><ActivityHeatmap logs={activityLogs}/></>}<AdminLeaderboard leads={dashboardLeads}/></div>}
+        </section>}
+        <section className="desk-secondary-report">
+          <button type="button" aria-expanded={showTripReport} onClick={() => setShowTripReport(open => !open)}><PlaneTakeoff size={18}/>Trip operations<ArrowRight size={16}/></button>
+          {showTripReport && <div>{operationsSection}</div>}
+        </section>
+      </>}
 
     </div>
   );

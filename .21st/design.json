@@ -16,27 +16,30 @@
     "components": [
       "components/ui"
     ],
-    "assets": [],
+    "assets": [
+      "public/field-guide",
+      "public/quotation-assets"
+    ],
     "instructions": []
   },
   "design": {
     "colorMode": "light with dark and ocean alternatives",
     "colors": {
-      "background": "#f5f7fa",
-      "surface": "#ffffff",
-      "text": "#182536",
-      "muted": "#66758a",
-      "accent": "#2859dc",
-      "border": "#e3e8ef"
+      "background": "#f5f5ed",
+      "surface": "#fffefa",
+      "text": "#142820",
+      "muted": "#526457",
+      "accent": "#285a43",
+      "border": "#dce0d5"
     },
     "typography": {
       "body": "Plus Jakarta Sans, system-ui",
-      "headings": "same family, compact hierarchy"
+      "headings": "Plus Jakarta Sans with Georgia for select greetings and record titles"
     },
     "spacing": {},
     "radius": {
-      "cards": "12px",
-      "controls": "8px"
+      "cards": "16px, up to 25px on illustrated panels",
+      "controls": "9–13px"
     },
     "shadows": {},
     "motion": {},
@@ -88,7 +91,8 @@
     "4 November 2026: Remove Hot/Warm/Cold classification from visible CRM cards, forms, filters, grouping and export choices. Retire legacy saved-view temperature filters so they cannot silently hide enquiries. Keep the existing API/database field compatible with integrations.",
     "4 November 2026: Remove the desktop top bar to reclaim its full 72px. Keep search, New lead and theme controls in the sidebar; retain the compact mobile header where the sidebar is hidden.",
     "4 November 2026: User approved implementing all 16 shortlisted refinements. Adapt the researched interaction patterns into shared React components, retain compact desktop space, use mobile drawers and card tables, tactile primary actions, explicit save/error/upload feedback and reduced-motion-aware metric transitions. Provide a protected interactive tour with fictional examples; preserve existing roles, quotation calculations and storage integrations.",
-    "27 November 2026 preview: adapt the existing Travnivo forest and sage palette, travel illustrations and tactile motion for the TTE sign-in, mobile navigation and operations dashboard. Keep animations brief and honor reduced motion."
+    "27 November 2026 preview: adapt the existing Travnivo forest and sage palette, travel illustrations and tactile motion for the TTE sign-in, mobile navigation and operations dashboard. Keep animations brief and honor reduced motion.",
+    "27 November 2026 preview: use the new travel art direction and Today / Performance split. Lead with actionable follow-ups, show actual daily task progress, keep long reports on demand, and offer direct contact actions in the traveller record. The preview uses bespoke Kutch and compass artwork."
   ],
   "evidence": [
     {

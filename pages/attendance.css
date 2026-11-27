@@ -8,3 +8,7 @@
 /* Match the workspace theme instead of maintaining a second palette. */
 .at-page,.at-page.at-dark{--at-bg:var(--crm-surface);--at-soft:var(--crm-muted-surface);--at-line:var(--crm-border);--at-ink:var(--crm-text);--at-muted:var(--crm-muted);--at-accent:var(--crm-accent)}
 .at-page button.at-primary{background:#2859dc;box-shadow:none}.at-page button.at-primary:hover:not(:disabled){background:#214bbb}.at-page .at-calendar-day.today{background:var(--crm-accent-soft);box-shadow:inset 0 0 0 1px var(--crm-accent)}
+
+.at-page .at-page-head { border:1px solid var(--at-line); background:var(--at-bg); border-radius:18px; padding:clamp(14px,2vw,22px); }
+.at-page .at-page-head h1 { letter-spacing:-.045em; font-size:clamp(24px,2.35vw,34px); line-height:1.12; }
+.at-page button.at-primary,.at-page button.at-primary:hover:not(:disabled) { background:#2d493a; color:#f8fcf5; }

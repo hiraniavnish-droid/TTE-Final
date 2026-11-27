@@ -1,3 +1,4 @@
+import '../styles/work-areas.css';
 import { SegmentedControl, SearchSelect, TableToolbar } from '../components/ui/WorkspaceControls';
 import { EmptyState } from '../components/ui/WorkspaceVisuals';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -200,7 +201,7 @@ export const Payments = () => {
   return (
     <div className="animate-in fade-in duration-500 max-w-6xl mx-auto pb-20">
       {/* Header toolbar */}
-      <div className="flex flex-col md:flex-row md:items-center gap-3 mb-6">
+      <div className="work-heading payments-heading flex flex-col md:flex-row md:items-center gap-3 mb-6">
         <div className="shrink-0 flex items-center gap-2.5">
           <div className={cn('p-2 rounded-xl', theme === 'light' ? 'bg-slate-900 text-white' : 'bg-white/10 text-white')}>
             <CreditCard size={18} strokeWidth={2.5} />

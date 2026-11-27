@@ -87,7 +87,7 @@ export const GlobalSearch: React.FC = () => {
       {
         id: "dashboard",
         label: "Go to Dashboard",
-        description: "Overview and analytics",
+        description: "Today’s priorities and performance",
         icon: LayoutDashboard,
         action: () => navigateTo("/"),
       },

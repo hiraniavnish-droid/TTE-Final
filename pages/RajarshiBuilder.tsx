@@ -1,3 +1,4 @@
+import '../styles/work-areas.css';
 import { DateField } from '../components/ui/WorkspaceControls';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -294,18 +295,18 @@ export const RajarshiBuilder: React.FC = () => {
     theme === 'light' ? 'bg-white border-slate-200 text-slate-700 hover:border-slate-400 hover:shadow-sm' : 'bg-white/5 border-white/10 text-white/80 hover:border-white/30 hover:bg-white/10');
 
   return (
-    <div className="animate-in fade-in duration-500 pb-16">
-      <div className="flex items-center gap-2.5 mb-3 flex-wrap">
-        <button onClick={() => navigate('/rajarshi-builder')} title="Back to Rajarshi Travels" className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
+    <div className="quote-desk animate-in fade-in duration-500 pb-16">
+      <div className="work-heading quote-heading flex items-center gap-2.5 mb-3 flex-wrap">
+        <button aria-label="Back to Rajarshi Travels" onClick={() => navigate('/rajarshi-builder')} title="Back to Rajarshi Travels" className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
         <div className={cn('p-1.5 rounded-lg', theme === 'light' ? 'bg-orange-50 text-orange-600' : 'bg-orange-500/15 text-orange-300')}><Building2 size={16} /></div>
-        <div className="mr-1">
+        <div className="quote-identity mr-1">
           <h1 className={cn('text-[17px] font-bold tracking-tight leading-none', getTextColor())}>{RAJARSHI_SUPPLIER.name}</h1>
           <p className={cn('text-[10px] mt-1 leading-none', getSecondaryTextColor())}>Season {RAJARSHI_SUPPLIER.season} · {RAJARSHI_SUPPLIER.location} · {RAJARSHI_HOTELS.length} hotels · GST included</p>
         </div>
 
-        <div className={cn('inline-flex p-0.5 rounded-lg border', theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10')}>
+        <div className={cn('quote-modes inline-flex p-0.5 rounded-lg border', theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10')}>
           {([['package', 'Build Package', LayoutGrid], ['rates', 'Rates', Zap]] as [Mode, string, any][]).map(([m, label, Icon]) => (
-            <button key={m} onClick={() => setMode(m)}
+            <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}
               className={cn('flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-bold transition-all active:scale-[0.98]',
                 mode === m ? 'bg-slate-900 text-white' : cn(theme === 'light' ? 'text-slate-500 hover:text-slate-800' : 'text-white/50 hover:text-white/80'))}>
               <Icon size={13} /> {label}
@@ -313,7 +314,7 @@ export const RajarshiBuilder: React.FC = () => {
           ))}
         </div>
 
-        <div className="ml-auto flex items-center gap-2 flex-wrap">
+        <div className="quote-actions ml-auto flex items-center gap-2 flex-wrap">
           <span className={cn('text-[11.5px] font-semibold tabular-nums', headerCount ? getTextColor() : getSecondaryTextColor())}>
             {headerCount === 0
               ? (mode === 'rates' ? 'Tick any plan to add it' : 'No nights added')

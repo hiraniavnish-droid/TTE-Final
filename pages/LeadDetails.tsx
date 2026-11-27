@@ -666,7 +666,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
       />
 
       {/* Header Section */}
-      <div className="flex flex-col lg:flex-row justify-between items-start gap-3 mb-3">
+      <div className="travel-lead-header">
           <div>
               <div className="crm-lead-heading flex items-center gap-2.5 mb-2">
                   <Button disabled={profileSaving} variant="ghost" onClick={() => { if(embedded){onClose?.();return;} const target=sessionStore.getItem(`tte-lead-workspace:${user?.id || 'anonymous'}:return`); navigate(target?.startsWith('/leads?') ? target : '/leads'); }} aria-label="Back to lead workspace" className="p-0 h-auto hover:bg-transparent opacity-40 hover:opacity-100 active:scale-90 transition">
@@ -677,7 +677,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
 
               </div>
 
-              <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 text-sm", getSecondaryTextColor())}>
+              <div className={cn("travel-lead-facts flex flex-wrap items-center gap-x-4 gap-y-2 text-sm", getSecondaryTextColor())}>
                   <div className="flex items-center gap-1.5">
                       <MapPin size={15} strokeWidth={2} className="opacity-50" />
                       <span className="font-medium">{lead.tripDetails.destination}</span>
@@ -700,12 +700,17 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
               </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 w-full lg:w-auto justify-start lg:justify-end">
+          <div className="travel-lead-tools">
+              {lead.contact?.phone && /[0-9]/.test(lead.contact.phone) && <>
+                <a className="travel-contact-call" href={`tel:${lead.contact.phone}`}><Phone size={16}/>Call</a>
+                <a className="travel-contact-message" href={`https://wa.me/${lead.contact.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><MessageCircle size={16}/>WhatsApp</a>
+              </>}
               <Button variant="secondary" disabled={profileSaving} onClick={() => { if (isEditing) discardProfile(); else { setIsEditing(true); setDetailTab('trip'); } }}>
                   {isEditing ? <X size={16} /> : <Pencil size={16} />}
                   {isEditing ? 'Cancel Edit' : 'Edit Lead'}
               </Button>
-              <Button variant="secondary" onClick={handleCopyBrief} className="hidden sm:flex">
+              <details className="travel-lead-more"><summary>More actions</summary><div>
+              <Button variant="secondary" onClick={handleCopyBrief}>
                   <ClipboardList size={16} /> Copy Brief
               </Button>
               {lead.status === 'Lost' ? (
@@ -723,9 +728,10 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                       <XCircle size={16} /> Mark as Lost
                   </Button>
               )}
-              <Button aria-label="Delete lead" variant="danger" onClick={handleDeleteLead} className="hidden sm:flex">
-                  <Trash2 size={16} />
+              <Button aria-label="Delete lead" variant="danger" onClick={handleDeleteLead} >
+                  <Trash2 size={16} /> Delete lead
               </Button>
+              </div></details>
           </div>
       </div>
 

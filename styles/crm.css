@@ -2,18 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Travel desk surfaces are shared by route components, dialogs and native controls. */
 :root {
-  --crm-bg: #f5f7fa; --crm-surface: #fff; --crm-muted-surface: #f8fafc;
-  --crm-border: #e3e8ef; --crm-text: #182536; --crm-muted: #66758a;
-  --crm-accent: #2859dc; --crm-accent-soft: #edf2ff; --crm-radius: 12px;
+  --crm-bg: #f5f5ed;
+  --crm-surface: #fffefa;
+  --crm-muted-surface: #f4f5ed;
+  --crm-border: #dce0d5;
+  --crm-text: #142820;
+  --crm-muted: #526457;
+  --crm-accent: #285a43;
+  --crm-accent-soft: #e2eedc;
+  --crm-radius: 16px;
+  --guide-danger: #9b3c31;
+  --studio-ink: #203e30;
+  --studio-violet: #685a8e;
 }
-:root[data-theme="dark"], :root[data-theme="ocean"] {
-  --crm-bg: #111925; --crm-surface: #192432; --crm-muted-surface: #1f2c3c;
-  --crm-border: #304054; --crm-text: #e9eef5; --crm-muted: #a5b3c6;
-  --crm-accent: #94b4ff; --crm-accent-soft: #253956;
+:root[data-theme="dark"] {
+  --crm-bg: #161e1b;
+  --crm-surface: #212c27;
+  --crm-muted-surface: #293630;
+  --crm-border: #3b4b40;
+  --crm-text: #f0f3e9;
+  --crm-muted: #b8c5b9;
+  --crm-accent: #a4d7af;
+  --crm-accent-soft: #334b3d;
+  --guide-danger: #ffada0;
   color-scheme: dark;
 }
-:root[data-theme="ocean"] { --crm-bg:#0c1d2b; --crm-surface:#132b3a; --crm-border:#2a4859; }
+:root[data-theme="ocean"] {
+  --crm-bg: #10232e;
+  --crm-surface: #17303c;
+  --crm-muted-surface: #213c47;
+  --crm-border: #355361;
+  --crm-text: #ecf4f4;
+  --crm-muted: #acc4cb;
+  --crm-accent: #99dace;
+  --crm-accent-soft: #23474a;
+  --guide-danger: #ffada0;
+  color-scheme: dark;
+}
 * { box-sizing: border-box; }
 body { margin:0; background:var(--crm-bg); color:var(--crm-text); letter-spacing:-.015em; }
 body::before { display:none; }
@@ -234,8 +261,8 @@ button, a { touch-action:manipulation; }
 .ui-muted{color:var(--crm-muted)}
 .crm-card{border-radius:var(--crm-radius);box-shadow:0 2px 4px #18253603,0 12px 30px -24px #18253630}
 .crm-button{position:relative;isolation:isolate;overflow:hidden;transition:background .16s,border-color .16s,box-shadow .16s,transform .12s;white-space:normal;line-height:1.3}
-.crm-button-textured{background:linear-gradient(180deg,#3470ee,#2859dc);border-color:#2859dc;box-shadow:inset 0 1px 0 #ffffff38,0 1px 2px #102d7430,0 3px 8px #2859dc16}
-.crm-button-textured:hover:not(:disabled){background:linear-gradient(180deg,#2c63de,#214dc7);box-shadow:inset 0 1px 0 #ffffff38,0 3px 10px #2859dc30}
+.crm-button-textured{background:linear-gradient(180deg,#315d46,#244735);border-color:#284d3a;box-shadow:inset 0 1px 0 #ffffff38,0 1px 3px #1f3d292f}
+.crm-button-textured:hover:not(:disabled){background:linear-gradient(180deg,#294e3a,#193b29);box-shadow:inset 0 1px 0 #ffffff38,0 3px 10px #21372a26}
 .crm-button:active:not(:disabled){transform:translateY(1px);box-shadow:inset 0 1px 2px #102d7420}
 .ui-tabs{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--crm-border);overflow-x:auto;scrollbar-width:thin;margin-bottom:20px;max-width:100%}
 .ui-tabs button{position:relative;flex-shrink:0;padding:13px 2px;color:var(--crm-muted);font-size:13px;font-weight:600;min-height:46px;white-space:nowrap;border:0;background:transparent}
@@ -308,10 +335,6 @@ button, a { touch-action:manipulation; }
 @media(max-width:767px){.ui-calendar .rdp-root{--rdp-day_button-width:36px;--rdp-day-width:36px}}
 
 /* Travnivo workspace surfaces and a single active destination in the phone dock. */
-:root:not([data-theme="dark"]):not([data-theme="ocean"]) {
-  --crm-bg:#f4f7f4; --crm-muted-surface:#f6f8f5; --crm-border:#dce5dd;
-  --crm-text:#1d3329; --crm-muted:#536a5f; --crm-accent:#216046; --crm-accent-soft:#e5f1e8;
-}
 .crm-brand-mark { color:var(--crm-accent);background:var(--crm-accent-soft);border-color:var(--crm-border) }
 .crm-app .crm-sidebar-new-lead,.crm-app .crm-new-lead { background:#1a4a37;color:#fff;border-color:#1a4a37 }
 .crm-dock-indicator { display:none }
@@ -333,15 +356,6 @@ button, a { touch-action:manipulation; }
 }
 
 /* The Travnivo studio uses a compact purple rail and a capsule for workspace shortcuts. */
-:root:not([data-theme="dark"]):not([data-theme="ocean"]) {
-  --crm-bg:#f4f1f8; --crm-muted-surface:#f6f3fa; --crm-border:#e8e2ee;
-  --crm-text:#29243f; --crm-muted:#686176; --crm-accent:#7150b0; --crm-accent-soft:#ede6f7;
-}
-:root { --studio-violet:#7656b4; --studio-ink:#302647 }
-:root[data-theme="dark"] {
-  --crm-bg:#1b1825; --crm-surface:#25202f; --crm-muted-surface:#2e293a; --crm-border:#41394e;
-  --crm-accent:#c4a5ef; --crm-accent-soft:#3d304e; --crm-text:#f1edf6; --crm-muted:#c0b6cc;
-}
 .crm-brand-mark {
   border:1px solid #a68ace; background:linear-gradient(145deg,#aa89cc,#7654b2);
   box-shadow:inset 0 1px 1px #ffffff70,0 3px 8px #43256020; color:#fff;
@@ -388,4 +402,36 @@ button, a { touch-action:manipulation; }
 @media(max-width:380px) {
   .crm-topbar-actions .crm-new-lead { width:44px;padding:0 }
   .crm-topbar-actions .crm-new-lead span { display:none }
+}
+
+.guide-loader {
+  min-height: 50dvh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--crm-muted);
+}
+.guide-loader svg { color: var(--crm-accent); }
+.guide-route-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 50;
+  overflow: hidden;
+  background: var(--crm-accent-soft);
+}
+.guide-route-progress::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: var(--crm-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-loader svg { animation: guide-orient 1.7s ease-in-out infinite alternate; }
+  .guide-route-progress::after { animation: guide-traverse 1.4s ease-in-out infinite; }
+  @keyframes guide-orient { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
+  @keyframes guide-traverse { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 }

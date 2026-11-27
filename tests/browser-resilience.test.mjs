@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { readStoredArray, readStoredRecord, storageAdapter } from '../lib/browserStorage.ts';
+import { reopenSession } from '../lib/appRecovery.ts';
 import { fetchWithTimeout } from '../lib/fetchWithTimeout.ts';
 import { cleanLeadWorkspaceQuery } from '../lib/leadWorkspaceQuery.ts';
 
@@ -98,4 +99,26 @@ test('retired temperature filters and grouping cannot hide leads from legacy vie
   assert.equal(params.get('report'),'financial');
   assert.equal(params.get('agent'),'Test Agent');
   assert.equal(new URLSearchParams(cleanLeadWorkspaceQuery('group=agent&temperature=Cold')).get('group'),'agent');
+});
+
+test('session changes silently select the destination before restarting the data client', () => {
+  const original = globalThis.window;
+  for (const hash of ['#/', '#/login']) {
+    const calls = [];
+    const state = { idx: 2 };
+    const location = { reload: () => calls.push('reload') };
+    Object.defineProperty(location, 'hash', {
+      set() { throw new Error('dispatching hashchange starts imports on the departing page'); }
+    });
+    try {
+      globalThis.window = {
+        history: { state, replaceState: (...args) => calls.push(args) },
+        location
+      };
+      reopenSession(hash);
+      assert.deepEqual(calls, [[state, '', hash], 'reload']);
+    } finally {
+      globalThis.window = original;
+    }
+  }
 });

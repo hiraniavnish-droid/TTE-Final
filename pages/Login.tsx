@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Compass, ArrowRight, LockKeyhole } from 'lucide-react';
+import { ArrowRight, Compass, Eye, EyeOff, KeyRound, MapPin } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/Button';
 import './login.css';
@@ -7,35 +7,52 @@ import './login.css';
 export const Login = () => {
   const { login } = useAuth();
   const [passcode, setPasscode] = useState('');
+  const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const submit = async (event: React.FormEvent) => {
+
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (loading || !passcode.trim()) return;
-    setLoading(true); setError('');
-    if (!await login(passcode)) {
+    setLoading(true);
+    setError('');
+    try {
+      if (await login(passcode)) return;
+      setError('Check your access code and connection, then try again.');
+    } catch {
+      setError('We couldn’t connect to the CRM. Check your connection and try again.');
+    } finally {
       setLoading(false);
-      setError('We couldn’t sign you in. Check your access code and connection, then try again.');
     }
-  };
+  }
+
   return <main className="entry-workspace">
-    <section className="entry-atlas" aria-label="The Tourism Experts">
-      <img className="entry-landscape" src="/studio-assets/travnivo-dark-journey.webp" alt="" fetchPriority="high" />
-      <div className="entry-wordmark"><span className="entry-compass"><Compass size={21}/></span>The Tourism Experts</div>
-      <div className="entry-caption"><span>Team workspace</span><h2>Travel <em>desk.</em></h2></div>
-    </section>
-    <section className="entry-form" aria-labelledby="sign-in-title"><div>
-      <h1 id="sign-in-title">Welcome back.</h1>
-      <p>Sign in to your travel workspace.</p>
-      <form onSubmit={submit} aria-busy={loading}>
-        <label htmlFor="access-code">Your access code</label>
-        <div className="entry-field"><LockKeyhole size={17} aria-hidden="true"/>
-          <input id="access-code" type="password" autoComplete="current-password" value={passcode} onChange={event => { setPasscode(event.target.value); setError(''); }} required aria-invalid={!!error} aria-describedby={error ? 'login-error' : undefined} placeholder="Enter your access code"/>
+    <div className="entry-spread">
+      <figure className="entry-atlas">
+        <picture>
+          <source media="(max-width: 719px)" srcSet="/field-guide/compass-wide.webp" />
+          <img className="entry-landscape" src="/field-guide/compass-guide.webp" alt="" fetchPriority="high" width="780" height="1040" />
+        </picture>
+        <figcaption className="entry-place"><MapPin size={14} aria-hidden="true" /> Rann of Kutch, Gujarat</figcaption>
+      </figure>
+      <section className="entry-form" aria-labelledby="sign-in-title">
+        <div className="entry-wordmark"><span className="entry-compass"><Compass size={22} aria-hidden="true" /></span>The Tourism Experts</div>
+        <div className="entry-fields">
+          <h1 id="sign-in-title">Welcome <em>back.</em></h1>
+          <p>Sign in to your travel desk.</p>
+          <form onSubmit={submit} aria-busy={loading}>
+            <label htmlFor="access-code">Team access code</label>
+            <div className="entry-field">
+              <KeyRound size={17} aria-hidden="true" />
+              <input id="access-code" type={visible ? 'text' : 'password'} autoComplete="current-password" value={passcode} onChange={event => { setPasscode(event.target.value); setError(''); }} required aria-invalid={!!error} aria-describedby={error ? 'login-error' : undefined} placeholder="Enter your code" />
+              <button type="button" aria-label={visible ? 'Hide access code' : 'Show access code'} onClick={() => setVisible(value => !value)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+            </div>
+            {error && <p id="login-error" role="alert">{error}</p>}
+            <Button type="submit" className="entry-submit" disabled={loading || !passcode.trim()} size="lg">{loading ? 'Signing in…' : 'Sign in'}<ArrowRight size={18} aria-hidden="true" /></Button>
+          </form>
         </div>
-        {error && <p id="login-error" role="alert">{error}</p>}
-        <Button type="submit" className="entry-submit" disabled={loading || !passcode.trim()} size="lg">{loading ? 'Signing in…' : 'Sign in'}<ArrowRight size={18}/></Button>
-      </form>
-      <p className="entry-help">Need an access code? Ask your team administrator.</p>
-    </div></section>
+        <p className="entry-help">Need a code? Ask your team administrator.</p>
+      </section>
+    </div>
   </main>;
 };

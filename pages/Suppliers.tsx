@@ -1,3 +1,4 @@
+import '../styles/work-areas.css';
 
 import React, { useState, useMemo, KeyboardEvent } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
@@ -386,7 +387,7 @@ export const Suppliers = () => {
 
             {/* Header & Search Toolbar */}
             <div className="mb-6 space-y-4">
-                <div className="flex items-center justify-between gap-4">
+                <div className="work-heading flex items-center justify-between gap-4">
                     <div className="flex items-baseline gap-2.5">
                         <h1 className={cn("text-2xl font-bold tracking-tight", getTextColor())}>Suppliers</h1>
                         <span className={cn("text-sm font-medium", theme === 'light' ? 'text-slate-400' : 'text-white/40')}>

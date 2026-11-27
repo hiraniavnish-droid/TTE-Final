@@ -11,7 +11,7 @@ import { Layout } from './components/Layout';
 import { PageLoader } from './components/ui/PageLoader';
 
 // --- LAZY LOADED PAGES ---
-const Dashboard = React.lazy(() => import('./pages/Dashboard').then(module => ({ default: module.Dashboard })));
+const Dashboard = React.lazy(() => import('./components/dashboard/Home').then(module => ({ default: module.Dashboard })));
 const Leads = React.lazy(() => import('./pages/Leads').then(module => ({ default: module.Leads })));
 const LeadDetails = React.lazy(() => import('./pages/LeadDetails').then(module => ({ default: module.LeadDetails })));
 const Reminders = React.lazy(() => import('./pages/Reminders').then(module => ({ default: module.Reminders })));
