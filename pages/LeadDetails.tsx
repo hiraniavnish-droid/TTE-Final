@@ -1,4 +1,5 @@
-import { UserAvatar } from '../components/ui/UserAvatar';
+import { LeadAvatar } from '../components/ui/UserAvatar';
+import { LeadAvatarPicker } from '../components/leads/LeadAvatarPicker';
 import { sessionStore } from '../lib/browserStorage';
 
 import React, { useState, useEffect } from 'react';
@@ -496,6 +497,10 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                       <div className="space-y-4">
                           <h4 className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>Contact Info</h4>
                           <div className="space-y-3">
+                              {isEditing && <LeadAvatarPicker lead={formData}
+                                  onChange={portraitId => setFormData({
+                                      ...formData, contact: { ...formData.contact, portraitId },
+                                  })}/>}
                               <div>
                                   <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Name</label>
                                   {isEditing ? (
@@ -673,7 +678,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                   <Button disabled={profileSaving} variant="ghost" onClick={() => { if(embedded){onClose?.();return;} const target=sessionStore.getItem(`tte-lead-workspace:${user?.id || 'anonymous'}:return`); navigate(target?.startsWith('/leads?') ? target : '/leads'); }} aria-label="Back to lead workspace" className="p-0 h-auto hover:bg-transparent opacity-40 hover:opacity-100 active:scale-90 transition">
                       <ArrowLeft size={20} strokeWidth={2.5} />
                   </Button>
-                  <UserAvatar name={lead.name} seed={lead.id} size={40}/>
+                  <LeadAvatar lead={isEditing ? formData : lead} size={40}/>
                   <h1 className={cn("min-w-0 text-xl md:text-2xl font-bold tracking-tight break-words", getTextColor())}>{lead.name}</h1>
                   <LeadCodeChip code={lead.leadCode} size="md" />
 

@@ -1,6 +1,6 @@
 import './mobile-leads.css';
 import { PageArt } from '../components/ui/AtlasArt';
-import { Portrait } from '../components/ui/Portrait';
+import { LeadAvatar } from '../components/ui/UserAvatar';
 import { TableToolbar, SegmentedControl, DateField, SearchSelect } from '../components/ui/WorkspaceControls';
 import { EmptyState } from '../components/ui/WorkspaceVisuals';
 import { cleanLeadWorkspaceQuery } from '../lib/leadWorkspaceQuery';
@@ -157,19 +157,6 @@ const getAvatarGradient = (name: string): string => {
   return AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length];
 };
 
-const getInitials = (name: string): string => {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-  return name.slice(0, 2).toUpperCase();
-};
-
-function TravellerAvatar({ lead, size = 36 }: { lead: Lead; size?: number }) {
-  return <span className="traveller-avatar" style={{ width: size, height: size }} aria-hidden="true">
-    {getInitials(lead.name)}
-    <Portrait seed={lead.id}/>
-  </span>;
-}
-
 const getBandStyle = (urgencyColor: string): string => {
   if (urgencyColor === 'red') return 'linear-gradient(90deg, #ef4444, #f97316)';
   if (urgencyColor === 'orange') return 'linear-gradient(90deg, #f97316, #fbbf24)';
@@ -268,7 +255,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
       title={urgencyTooltip} data-urgency={hasUrgency ? (isRed ? 'red' : 'orange') : undefined}
     >
       <div className="flex items-start gap-2.5">
-        <TravellerAvatar lead={lead} size={compact ? 30 : 38}/>
+        <LeadAvatar className="traveller-avatar" lead={lead} size={compact ? 30 : 38}/>
 
         <div className="flex-1 min-w-0">
           {/* Name — its own full-width line so it's never squeezed by the
@@ -422,7 +409,7 @@ const MobileLeadCard: React.FC<MobileLeadCardProps> = ({ lead, onStatusChange })
     <article className="mobile-enquiry" data-urgency={urgency}>
       <div className="mobile-enquiry-heading">
         <Link to={`/leads/${lead.id}`} className="mobile-enquiry-name">
-          <TravellerAvatar lead={lead} size={42}/>
+          <LeadAvatar className="traveller-avatar" lead={lead} size={42}/>
           <span>
             <strong>{lead.name}</strong>
             <small>{[lead.leadCode, timeAgo(lead.createdAt)].filter(Boolean).join(' · ')}</small>
@@ -665,7 +652,7 @@ const OverviewLeadCard: React.FC<{
       <div className="p-4 pb-3">
         {/* Row 1: Avatar + Name + Time */}
         <div className="flex items-start gap-2.5 mb-3">
-          <TravellerAvatar lead={lead} size={40}/>
+          <LeadAvatar className="traveller-avatar" lead={lead} size={40}/>
           <div className="flex-1 min-w-0">
             <div className={cn('text-[14px] font-bold tracking-tight truncate leading-tight', theme === 'light' ? 'text-slate-900' : 'text-white')}>
               {lead.name}

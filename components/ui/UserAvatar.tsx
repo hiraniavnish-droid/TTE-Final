@@ -1,5 +1,6 @@
 import React from 'react';
-import { Portrait } from './Portrait';
+import type { Lead } from '../../types';
+import { Portrait, leadPortraitId } from './Portrait';
 import { UserRound } from 'lucide-react';
 
 interface UserAvatarProps {
@@ -7,9 +8,10 @@ interface UserAvatarProps {
   size?: number;
   className?: string;
   seed?: string;
+  selectedPortrait?: number;
 }
 
-export function UserAvatar({name, size = 32, className = '', seed = name}: UserAvatarProps) {
+export function UserAvatar({name, size = 32, className = '', seed = name, selectedPortrait}: UserAvatarProps) {
   const matches = name.match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu) ?? [];
   const first = matches[0];
   const last = matches.length > 1 ? matches[matches.length - 1] : '';
@@ -18,7 +20,12 @@ export function UserAvatar({name, size = 32, className = '', seed = name}: UserA
     <span className={('crm-initials ' + className).trim()} aria-hidden="true"
       style={{position:'relative',overflow:'hidden',width:size,height:size,fontSize:Math.max(9,Math.round(size * .34))}}>
       {initials || <UserRound size={Math.round(size * .55)} />}
-      {name && <Portrait seed={seed}/>}
+      {name && <Portrait seed={seed} selected={selectedPortrait}/>}
     </span>
   );
+}
+
+export function LeadAvatar({ lead, size, className }: { lead: Lead; size?: number; className?: string }) {
+  return <UserAvatar name={lead.name} seed={lead.id} size={size} className={className}
+    selectedPortrait={leadPortraitId(lead.id, lead.contact?.portraitId)}/>;
 }

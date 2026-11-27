@@ -1,3 +1,4 @@
+import { LeadAvatar } from '../components/ui/UserAvatar';
 import { PageArt } from '../components/ui/AtlasArt';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
@@ -280,7 +281,7 @@ export const Customers = () => {
   const shownCount = view === 'vendors' ? vendorGroups.length : filteredRows.length;
 
   const bookingColumns: TableColumn<AccountRow>[] = [
-    {key:'customer',label:'Customer / TTE ID',sortValue:r=>r.lead.name,render:r=><div><div className="customer-record-name"><label aria-label={`Select ${r.lead.name}`}><input type="checkbox" aria-label={`Select booking ${r.lead.leadCode || r.lead.name}`} checked={selectedBookings.includes(r.lead.id)} onChange={()=>setSelectedBookings(current=>current.includes(r.lead.id)?current.filter(id=>id!==r.lead.id):[...current,r.lead.id])}/></label><button type="button" onClick={()=>setSelectedLead(r.lead.id)}>{r.lead.name}</button></div><div className="mt-1"><LeadCodeChip code={r.lead.leadCode}/></div>{r.lead.contact?.phone && <a className="customer-contact-link" href={`tel:${r.lead.contact.phone}`}>{r.lead.contact.phone}</a>}</div>},
+    {key:'customer',label:'Customer / TTE ID',sortValue:r=>r.lead.name,render:r=><div><div className="customer-record-name"><label aria-label={`Select ${r.lead.name}`}><input type="checkbox" aria-label={`Select booking ${r.lead.leadCode || r.lead.name}`} checked={selectedBookings.includes(r.lead.id)} onChange={()=>setSelectedBookings(current=>current.includes(r.lead.id)?current.filter(id=>id!==r.lead.id):[...current,r.lead.id])}/></label><button type="button" className="customer-avatar-name" onClick={()=>setSelectedLead(r.lead.id)}><LeadAvatar lead={r.lead} size={30}/><span>{r.lead.name}</span></button></div><div className="mt-1"><LeadCodeChip code={r.lead.leadCode}/></div>{r.lead.contact?.phone && <a className="customer-contact-link" href={`tel:${r.lead.contact.phone}`}>{r.lead.contact.phone}</a>}</div>},
     {key:'destination',label:'Destination',sortValue:r=>r.lead.tripDetails?.destination || '',render:r=>r.lead.tripDetails?.destination || '—'},
     {key:'date',label:'Booked',sortValue:r=>r.lead.wonAt || '',render:r=>r.lead.wonAt ? formatDate(r.lead.wonAt) : r.lead.status === 'Won' ? 'Date not recorded' : r.lead.status},
     {key:'collected',label:'Collected',align:'right',sortValue:r=>r.collected,render:r=>paymentSummaryLoaded ? fmtAmt(r.collected) : '—'},

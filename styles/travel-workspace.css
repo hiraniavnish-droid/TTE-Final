@@ -198,3 +198,6 @@
   border-color:#5278a6;
   color:#ecf4ff;
 }
+
+.customer-record-name .customer-avatar-name { display: inline-flex; align-items: center; gap: 7px; min-width: 0; text-align: start; }
+.customer-avatar-name > span:last-child { min-width: 0; overflow-wrap: anywhere; }
