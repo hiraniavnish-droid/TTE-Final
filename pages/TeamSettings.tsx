@@ -6,7 +6,8 @@ import SonaliWebhookSettings from '../components/SonaliWebhookSettings';
 import GoogleContactsSettings from '../components/GoogleContactsSettings';
 import MaxAutomationSettings from '../components/MaxAutomationSettings';
 
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { supabase } from '../lib/supabase';
@@ -18,6 +19,8 @@ import { User, Shield, Key, Trash2, Plus, Eye, EyeOff, UserPlus, LogOut, UserCog
 import { cn } from '../utils/helpers';
 import { User as UserType } from '../types';
 import { UserAvatar } from '../components/ui/UserAvatar';
+
+const TeamInsights = lazy(() => import('../components/dashboard/TeamInsights').then(module => ({default:module.TeamInsights})));
 
 interface LeadRoutingRule {
   source_key: 'rannutsav_website' | 'rannutsav_tickets' | 'soubooking';
@@ -281,7 +284,15 @@ export const TeamSettings = () => {
   const { user, users, addUser, removeUser, updateUserPasscode, updateUserPhone, logoutAllDevices } = useAuth();
   const { theme, getTextColor, getInputClass } = useTheme();
 
-  const [section, setSection] = useState('people');
+  const [params, setParams] = useSearchParams();
+  const selectedSection = params.get('section');
+  const section = selectedSection && ['insights','routing','integrations'].includes(selectedSection) ? selectedSection : 'people';
+  const setSection = (value: string) => setParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (value === 'people') next.delete('section');
+      else next.set('section', value);
+      return next;
+  }, {replace:true});
 
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -367,8 +378,11 @@ export const TeamSettings = () => {
         </div>
 
         <WorkspaceTabs id="team-settings" label="Team settings sections" value={section} onChange={setSection}
-            options={[{value:'people', label:'People'}, {value:'routing', label:'Lead routing'}, {value:'integrations', label:'Integrations'}]} />
+            options={[{value:'people', label:'People'}, {value:'insights', label:'Team insights'}, {value:'routing', label:'Lead routing'}, {value:'integrations', label:'Integrations'}]} />
 
+        <TabPanel id="team-settings" value="insights" active={section}>
+            {section === 'insights' && <Suspense fallback={<p role="status">Opening team insights…</p>}><TeamInsights/></Suspense>}
+        </TabPanel>
         <TabPanel id="team-settings" value="routing" active={section}>
             <div className="space-y-4">
                 <LeadRoutingCard agents={users.filter(u => u.role === 'agent')} />

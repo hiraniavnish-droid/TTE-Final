@@ -1,6 +1,6 @@
 import { PageArt } from '../ui/AtlasArt';
 import { LeadAvatar } from '../ui/UserAvatar';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Check, ChevronRight, Clock3, PlaneTakeoff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
@@ -9,6 +9,8 @@ import { useTasks } from '../../contexts/TaskContext';
 import { businessDate } from '../../lib/dashboardPeriods';
 import type { Lead } from '../../types';
 import { DeskBrief } from './DeskBrief';
+
+const HomeInsights = lazy(() => import('./HomeInsights').then(module => ({ default: module.HomeInsights })));
 
 const day = 86_400_000;
 const dateLabel = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
@@ -120,5 +122,6 @@ export function TravelDesk() {
         {leadsReady && departures.length > 3 && <div className="field-queue-more"><button onClick={()=>setMoreDepartures(value=>!value)} aria-expanded={moreDepartures}>{moreDepartures ? 'Show fewer' : 'Show all departures'}</button></div>}
       </section>
     </div>
+    <Suspense fallback={<p role="status" className="field-pending">Loading performance insights…</p>}><HomeInsights today={today}/></Suspense>
   </div>;
 }
