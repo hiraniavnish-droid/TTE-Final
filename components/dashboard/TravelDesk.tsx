@@ -19,7 +19,7 @@ const initials = (name: string) => name.trim().split(/\s+/).filter(Boolean).slic
 export function TravelDesk() {
   const { user } = useAuth();
   const { tasks: teamTasks } = useTasks();
-  const { leads, reminders, isLoading, remindersReady, loadError } = useLeads();
+  const { leads, reminders, isLoading, remindersReady, loadError, supportingLoadError } = useLeads();
   const [now, setNow] = useState(Date.now);
   const [moreAttention, setMoreAttention] = useState(false);
   const [moreDepartures, setMoreDepartures] = useState(false);
@@ -53,6 +53,7 @@ export function TravelDesk() {
   const done = dueToday.filter(task => task.status === 'completed').length;
   const allTasksDone = dueToday.length > 0 && done === dueToday.length;
   const nextReady = leadsReady && tasksReady;
+  const queueIncomplete = !nextReady && Boolean(loadError || supportingLoadError);
   const overdue = next && Date.parse(next.dueDate) < now;
   const actionLead = next ? nextLead : fallback;
   const date = new Date(now);
@@ -70,11 +71,11 @@ export function TravelDesk() {
     </section>
 
     <div className="field-action-row">
-      <section className="field-next" aria-busy={!nextReady} aria-label="Next action">
+      <section className="field-next" aria-busy={!nextReady && !queueIncomplete} aria-label="Next action">
         <div className="field-next-status"><span className="field-symbol"><MessagesSquare size={18}/></span><h2>{next || !nextReady ? 'Next follow-up' : fallback ? 'Next enquiry' : 'Follow-ups'}</h2>
           {nextReady && next && <span className={'field-due'+(overdue?' is-due':'')}>{overdue ? 'Overdue' : businessDate(new Date(next.dueDate)) === today ? 'Today' : 'Scheduled'}</span>}
         </div>
-        {!nextReady ? <p className="field-pending">Loading your work queue…</p> : <>
+        {!nextReady ? <p className="field-pending">{queueIncomplete ? 'Follow-up data is incomplete.' : 'Loading your work queue…'}</p> : <>
           <h3>{next?.task || fallback?.name || 'Your queue is clear.'}</h3>
           {(next || fallback) && <p>{next && nextLead && <span>{nextLead.name}</span>}{next && <span>{dateLabel.format(new Date(next.dueDate))} · {timeLabel.format(new Date(next.dueDate))}</span>}{!next && fallback && <span>{fallback.tripDetails.destination || fallback.status}</span>}</p>}
           <Link className="field-primary" to={actionLead ? leadLink(actionLead) : next ? '/reminders' : '/leads'}>{actionLead ? 'Open lead' : next ? 'Open tasks' : 'Browse leads'}<ArrowRight size={16}/></Link>
@@ -95,19 +96,19 @@ export function TravelDesk() {
     </div>
 
     <div className="field-queues">
-      <section aria-busy={!leadsReady}>
+      <section aria-busy={isLoading}>
         <header className="field-section-head"><div><span className="field-symbol"><Clock3 size={18}/></span><h2>Needs attention</h2></div>{leadsReady && <span className="field-count">{waiting.length}</span>}</header>
         <p className="field-explainer">Open leads with no stage update in 24 hours.</p>
-        {!leadsReady ? <p className="field-pending">Loading leads…</p> : !waiting.length ? <div className="field-empty"><Check size={18}/>All open leads are up to date.</div> : <ul>{waiting.slice(0,moreAttention ? 12 : 3).map(lead => <li key={lead.id}><Link to={leadLink(lead)}>
+        {!leadsReady ? <p className="field-pending">{loadError ? 'Lead details are unavailable.' : 'Loading leads…'}</p> : !waiting.length ? <div className="field-empty"><Check size={18}/>All open leads are up to date.</div> : <ul>{waiting.slice(0,moreAttention ? 12 : 3).map(lead => <li key={lead.id}><Link to={leadLink(lead)}>
           <span className="field-avatar">{initials(lead.name)}</span><span className="field-person"><b>{lead.name}</b><small>{lead.tripDetails.destination || lead.status}</small></span>
           <span className="field-age">{Math.floor((now-lastUpdate(lead))/day)}d</span><ChevronRight size={14}/>
         </Link></li>)}</ul>}
         {leadsReady && waiting.length > 3 && <div className="field-queue-more"><button onClick={()=>setMoreAttention(value => !value)} aria-expanded={moreAttention}>{moreAttention ? 'Show fewer' : 'Show more'}</button>{moreAttention && waiting.length>12 && <Link to="/leads">All leads <ArrowRight size={14}/></Link>}</div>}
       </section>
-      <section aria-busy={!leadsReady}>
+      <section aria-busy={isLoading}>
         <header className="field-section-head"><div><span className="field-symbol field-blue"><PlaneTakeoff size={18}/></span><h2>Upcoming departures</h2></div>{leadsReady && <span className="field-count">{departures.length}</span>}</header>
         <p className="field-explainer">Confirmed trips departing in the next 7 days.</p>
-        {!leadsReady ? <p className="field-pending">Loading departures…</p> : !departures.length ? <div className="field-empty field-empty-trip"><img src="/field-guide/compass-portrait.webp" alt="" width="66" height="66" loading="lazy"/><span>No confirmed departures this week.</span></div> : <ul>{departures.slice(0,moreDepartures ? undefined : 3).map(lead => {
+        {!leadsReady ? <p className="field-pending">{loadError ? 'Departure details are unavailable.' : 'Loading departures…'}</p> : !departures.length ? <div className="field-empty field-empty-trip"><img src="/field-guide/compass-portrait.webp" alt="" width="66" height="66" loading="lazy"/><span>No confirmed departures this week.</span></div> : <ul>{departures.slice(0,moreDepartures ? undefined : 3).map(lead => {
           const start = new Date(tripDay(lead) + 'T12:00:00+05:30');
           return <li key={lead.id}><Link to={leadLink(lead)}>
             <span className="field-date"><b>{start.getUTCDate()}</b><small>{start.toLocaleDateString('en-IN',{month:'short',timeZone:'Asia/Kolkata'})}</small></span>
