@@ -635,6 +635,24 @@ function OverviewLeadCard({ lead, onSelect }: { lead: Lead; onSelect: () => void
   </article>;
 }
 
+type LeadListSort = 'newest' | 'budget' | 'name';
+
+function leadListGroups(leads: Lead[], sortBy: LeadListSort, groupBy: 'agent' | 'none') {
+  const sorted = [...leads].sort((a, b) => {
+    if (sortBy === 'budget') return b.tripDetails.budget - a.tripDetails.budget;
+    if (sortBy === 'name') return a.name.localeCompare(b.name);
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+  });
+  if (groupBy === 'none') return [{ key: 'all', label: null as string | null, leads: sorted }];
+  const groups = new Map<string, Lead[]>();
+  for (const lead of sorted) {
+    const key = lead.assignedTo || 'Unassigned';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(lead);
+  }
+  return Array.from(groups, ([key, grouped]) => ({ key, label: key, leads: grouped }));
+}
+
 // ─── Overview Grid ─────────────────────────────────────────────────────────────
 
 const OverviewGrid: React.FC<{
@@ -653,7 +671,7 @@ const OverviewGrid: React.FC<{
   const desktop = useDesktopLayout();
   const [overviewParams,setOverviewParams]=useSearchParams();
   const groupBy = overviewParams.get('group') === 'agent' ? 'agent' : 'none';
-  const sortBy=(overviewParams.get('sort') || 'newest') as 'newest'|'budget'|'name';
+  const sortBy=(overviewParams.get('sort') || 'newest') as LeadListSort;
   const setGroupBy=(fn:(v:typeof groupBy)=>typeof groupBy)=>setOverviewParams(p=>{const n=new URLSearchParams(p);n.set('group',fn(groupBy));return n;},{replace:true});
   const setSortBy=(fn:(v:typeof sortBy)=>typeof sortBy)=>setOverviewParams(p=>{const n=new URLSearchParams(p);n.set('sort',fn(sortBy));return n;},{replace:true});
 
@@ -678,24 +696,7 @@ const OverviewGrid: React.FC<{
 
   const filtered = useMemo(() => stageFilter ? leads.filter(l => l.status === stageFilter) : leads, [leads, stageFilter]);
 
-  const sorted = useMemo(() => [...filtered].sort((a, b) => {
-    if (sortBy === 'budget') return b.tripDetails.budget - a.tripDetails.budget;
-    if (sortBy === 'name') return a.name.localeCompare(b.name);
-    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-  }), [filtered, sortBy]);
-
-  const groups = useMemo(() => {
-    if (groupBy === 'agent') {
-      const map = new Map<string, Lead[]>();
-      sorted.forEach(l => {
-        const key = l.assignedTo || 'Unassigned';
-        if (!map.has(key)) map.set(key, []);
-        map.get(key)!.push(l);
-      });
-      return Array.from(map.entries()).map(([key, gLeads]) => ({ key, label: key, leads: gLeads }));
-    }
-    return [{ key: 'all', label: null as string | null, leads: sorted }];
-  }, [sorted, groupBy]);
+  const groups = useMemo(() => leadListGroups(filtered, sortBy, groupBy), [filtered, sortBy, groupBy]);
 
   const sortLabels = { newest: 'Newest', budget: 'Budget', name: 'A–Z' };
   const groupLabels = { none: 'No Group', agent: 'By Agent' };
@@ -810,7 +811,7 @@ const OverviewGrid: React.FC<{
             </div>
           ))}
 
-          {sorted.length === 0 && (
+          {filtered.length === 0 && (
             <div className={cn('flex flex-col items-center justify-center h-40 opacity-40', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
               <SearchX size={32} className="mb-2" />
               <p className="text-sm font-medium">No leads match this filter</p>
@@ -1025,9 +1026,12 @@ export const Leads = () => {
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelDirty=useRef(false);
+  const triageInFlight = useRef(false);
+  const [triageSaving, setTriageSaving] = useState(false);
+  const [triageError, setTriageError] = useState('');
   const reportDirty=React.useCallback((dirty:boolean)=>{panelDirty.current=dirty;},[]);
-  const allowPanelChange=()=>!panelDirty.current || window.confirm('Discard unsaved lead changes?');
-  const movePanel=(id:string)=>{if(allowPanelChange()){panelDirty.current=false;setPanelId(id);}};
+  const allowPanelChange=()=>!triageInFlight.current && (!panelDirty.current || window.confirm('Discard unsaved lead changes?'));
+  const movePanel=(id:string)=>{if(allowPanelChange()){panelDirty.current=false;setTriageError('');setPanelId(id);}};
   const returnFocus = useRef<HTMLElement | null>(null);
   const [panelId, setPanelId] = useState<string | null>(null);
   useEffect(() => {
@@ -1070,6 +1074,7 @@ export const Leads = () => {
   const setFilters = (next: any) => { const value = typeof next === 'function' ? next(filters) : next; changeQuery({agent:value.assignedTo, pay:value.paymentStatus}); };
   const search = searchParams.get('q') || '';
   const destination = searchParams.get('destination') || '';
+  const source = searchParams.get('source') || '';
   const needsAttention = searchParams.get('attention') === '1';
   const mobileStage = searchParams.get('mobile') as LeadStatus | null;
   const activeMobileStatus = stageFilter || (mobileStage && STATUS_COLUMNS.includes(mobileStage) ? mobileStage : 'All stages');
@@ -1115,7 +1120,7 @@ export const Leads = () => {
     (main || root).addEventListener('scroll',save,true);
     return () => { (main || root).removeEventListener('scroll',save,true); };
   }, [searchParams.toString(),leads.length,view,lostExpanded]);
-  const openLead = (id:string) => { returnFocus.current=document.activeElement as HTMLElement; setPanelId(id); };
+  const openLead = (id:string) => { returnFocus.current=document.activeElement as HTMLElement; setTriageError(''); setPanelId(id); };
   const closePanel = () => { if(!allowPanelChange())return; panelDirty.current=false;setPanelId(null); returnFocus.current?.focus(); };
   useEffect(() => {
     if (!panelId) return;
@@ -1134,7 +1139,7 @@ export const Leads = () => {
     document.addEventListener('keydown',onKey);
     return()=>document.removeEventListener('keydown',onKey);
   },[panelId]);
-  const clearFilters = () => { changeQuery({agent:'',pay:'',from:'',to:'',status:'',q:'',destination:'',mobile:'',attention:'',report:''}); setCustomDates(false); };
+  const clearFilters = () => { changeQuery({agent:'',pay:'',from:'',to:'',status:'',q:'',destination:'',source:'',mobile:'',attention:'',report:''}); setCustomDates(false); };
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -1155,6 +1160,7 @@ export const Leads = () => {
     if (search && ![l.name,l.leadCode,l.contact.phone,l.contact.email,l.tripDetails.destination].join(' ').toLowerCase().includes(search.toLowerCase())) return false;
     if (stageFilter && l.status !== stageFilter) return false;
     if (destination && l.tripDetails.destination !== destination) return false;
+    if (source && l.source !== source) return false;
     if (filters.assignedTo) {
       if (filters.assignedTo === 'Unassigned') {
         if (l.assignedTo) return false;
@@ -1181,7 +1187,7 @@ export const Leads = () => {
   const stageCounts = new Map<string, number>();
   for (const lead of filteredLeads) stageCounts.set(lead.status, (stageCounts.get(lead.status) || 0) + 1);
 
-  const hasActiveFilters = !!(financialReport || filters.assignedTo || filters.paymentStatus || createdFrom || createdTo || search || stageFilter || destination || needsAttention);
+  const hasActiveFilters = !!(financialReport || filters.assignedTo || filters.paymentStatus || createdFrom || createdTo || search || stageFilter || destination || source || needsAttention);
 
   const applyTimePreset = (preset:string) => {
     setCustomDates(false);
@@ -1196,10 +1202,39 @@ export const Leads = () => {
   useEffect(()=>{if(stageFilter==='Lost')setLostExpanded(true);},[stageFilter]);
   const filterLabelClass=cn('block text-[11px] font-semibold uppercase tracking-[0.07em]',theme==='light'?'text-slate-500':'text-slate-400');
   const filterControlClass=cn('w-full h-10 min-w-0 rounded-xl border px-3 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus:border-indigo-400',theme==='light'?'bg-white border-slate-200 text-slate-700 hover:border-slate-300':'bg-slate-800 border-slate-700 text-slate-200 hover:border-slate-500');
-  const advancedFilterCount=[stageFilter,filters.paymentStatus,destination].filter(Boolean).length;
+  const advancedFilterCount=[stageFilter,filters.paymentStatus,destination,source].filter(Boolean).length;
   const panelLead=leads.find(l=>l.id===panelId);
-  const panelLeads = !isDesktop && view === 'kanban' ? mobileLeads : filteredLeads;
+  const panelLeads = panelId && view === 'overview'
+    ? leadListGroups(filteredLeads, searchParams.get('sort') as LeadListSort, searchParams.get('group') === 'agent' ? 'agent' : 'none').flatMap(group => group.leads)
+    : !isDesktop && view === 'kanban' ? mobileLeads : filteredLeads;
   const panelIndex = panelLeads.findIndex(l => l.id === panelId);
+  const canTriage = panelLead?.status === 'New' && panelIndex >= 0;
+  const nextNewLead = canTriage
+    ? panelLeads.find((lead, index) => index > panelIndex && lead.status === 'New')
+    : undefined;
+
+  async function markLostAndContinue() {
+    if (!panelLead || !canTriage || !allowPanelChange()) return;
+    triageInFlight.current = true;
+    setTriageSaving(true);
+    setTriageError('');
+    try {
+      await updateLeadStatus(panelLead.id, 'Lost', undefined, 'New');
+      panelDirty.current = false;
+      setPanelId(nextNewLead?.id ?? null);
+      if (!nextNewLead) requestAnimationFrame(() => {
+        const searchInput = rootRef.current?.querySelector<HTMLInputElement>('.crm-filter-search input');
+        (returnFocus.current?.isConnected ? returnFocus.current : searchInput)?.focus();
+      });
+    } catch {
+      setTriageError('Lead could not be moved. Check its current stage and try again.');
+    } finally {
+      triageInFlight.current = false;
+      setTriageSaving(false);
+    }
+  }
+  const leadSources = Array.from(new Set(leads.map(lead => lead.source).filter(Boolean))).sort();
+
   const destinations=Array.from(new Set(leads.map(l=>l.tripDetails.destination).filter(Boolean))).sort();
   const saveView=()=>{ const name=viewName.trim(); if(!name)return; const next=[...savedViews.filter(v=>v.name!==name),{name,query:searchParams.toString()}]; setSavedViews(next);localStore.setItem(`${workspaceKey}:views`,JSON.stringify(next));setSavingView(false);setViewName(''); };
   const dateLabel = (createdFrom && createdTo)
@@ -1364,17 +1399,25 @@ export const Leads = () => {
         </div>
         {(customDates || activeTimePreset==='Custom') && <div className={cn('mx-3 md:mx-4 mb-3 rounded-xl px-3 py-2.5 flex flex-wrap items-center gap-3 text-xs',theme==='light'?'bg-indigo-50/60 text-slate-600':'bg-slate-800 text-slate-300')}><Calendar size={16} className="text-indigo-500"/><span className="font-semibold">{financialReport ? 'Custom won dates' : 'Custom creation dates'}</span><label className="flex items-center gap-2">From<DateField label="Lead start date" value={createdFrom} onValueChange={value=>changeQuery({from:value,to:createdTo && value>createdTo?value:createdTo})} max={createdTo || undefined}/></label><label className="flex items-center gap-2">To<DateField label="Lead end date" value={createdTo} onValueChange={value=>changeQuery({to:value,from:createdFrom && value<createdFrom?value:createdFrom})} min={createdFrom || undefined}/></label></div>}
         {moreFilters && <div id="advanced-lead-filters" className={cn('px-3 md:px-4 py-3 border-t',theme==='light'?'bg-slate-50/60 border-slate-100':'bg-slate-800/40 border-slate-700')}>
-          <div className="flex items-center justify-between mb-2.5"><span className={cn('text-xs font-semibold',getTextColor())}>Refine your results</span>{advancedFilterCount>0 && <button onClick={()=>changeQuery({status:'',pay:'',destination:'',temperature:''})} className="text-xs text-indigo-600 font-semibold focus-visible:ring-2 rounded">Reset advanced</button>}</div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_1.4fr] gap-3">
+          <div className="flex items-center justify-between mb-2.5"><span className={cn('text-xs font-semibold',getTextColor())}>Refine your results</span>{advancedFilterCount>0 && <button onClick={()=>changeQuery({status:'',pay:'',destination:'',source:'',temperature:''})} className="text-xs text-indigo-600 font-semibold focus-visible:ring-2 rounded">Reset advanced</button>}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
             <label className="space-y-1.5"><span className={filterLabelClass}>Pipeline stage</span><select aria-label="Stage" value={stageFilter} onChange={e=>setStageFilter(e.target.value)} className={filterControlClass}><option value="">All stages</option>{STATUS_COLUMNS.map(v=><option key={v}>{v}</option>)}</select></label>
             <label className="space-y-1.5"><span className={filterLabelClass}>Payment status</span><select aria-label="Payment status" value={filters.paymentStatus} onChange={e=>changeQuery({pay:e.target.value})} className={filterControlClass}><option value="">Any payment status</option><option value="unpaid">Won · No payment</option><option value="partial">Won · Part paid</option><option value="paid">Won · Paid</option></select></label>
             <label className="space-y-1.5"><span className={filterLabelClass}>Destination</span><select aria-label="Destination" value={destination} onChange={e=>changeQuery({destination:e.target.value})} className={filterControlClass}><option value="">All destinations</option>{destinations.map(v=><option key={v}>{v}</option>)}</select></label>
+            <label className="space-y-1.5">
+              <span className={filterLabelClass}>Lead source</span>
+              <select aria-label="Lead source" value={source} onChange={event => changeQuery({source:event.target.value})} className={filterControlClass}>
+                <option value="">All sources</option>
+                {source && !leadSources.some(value => value === source) && <option value={source}>{source}</option>}
+                {leadSources.map(value => <option key={value} value={value}>{value}</option>)}
+              </select>
+            </label>
 
           </div>
         </div>}
         {hasActiveFilters && <div className={cn('flex flex-wrap items-center gap-2 px-3 md:px-4 py-2.5 border-t text-xs',theme==='light'?'border-slate-100':'border-slate-700')} aria-label="Active filters">
           <span className={cn('font-semibold mr-1',getSecondaryTextColor())}>{filteredLeads.length} results</span>
-          {[[financialReport ? 'financial' : '', 'Financial report · Won date', 'report'],[search,'Search: '+search,'q'],[filters.assignedTo,filters.assignedTo,'agent'],[dateLabel,dateLabel,'dates'],[stageFilter,stageFilter,'status'],[filters.paymentStatus,'Payment: '+filters.paymentStatus,'pay'],[destination,destination,'destination'],[needsAttention?'1':'','Needs attention','attention']].filter(v=>v[0]).map(([value,label,key])=><button key={key} aria-label={`Remove ${label} filter`} onClick={()=>{if(key==='dates'){setCustomDates(false);changeQuery({from:'',to:''});}else changeQuery({[key]:''});}} className={cn('flex items-center gap-1.5 rounded-lg px-2 py-1 border max-w-full focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors',theme==='light'?'bg-indigo-50/60 border-indigo-100 text-indigo-700 hover:bg-indigo-100':'bg-indigo-500/10 border-indigo-500/20 text-indigo-300')}><span className="truncate max-w-[220px]">{label}</span><X size={12} className="shrink-0"/></button>)}
+          {[[financialReport ? 'financial' : '', 'Financial report · Won date', 'report'],[search,'Search: '+search,'q'],[filters.assignedTo,filters.assignedTo,'agent'],[dateLabel,dateLabel,'dates'],[stageFilter,stageFilter,'status'],[filters.paymentStatus,'Payment: '+filters.paymentStatus,'pay'],[destination,destination,'destination'],[source,'Source: '+source,'source'],[needsAttention?'1':'','Needs attention','attention']].filter(v=>v[0]).map(([value,label,key])=><button key={key} aria-label={`Remove ${label} filter`} onClick={()=>{if(key==='dates'){setCustomDates(false);changeQuery({from:'',to:''});}else changeQuery({[key]:''});}} className={cn('flex items-center gap-1.5 rounded-lg px-2 py-1 border max-w-full focus-visible:ring-2 focus-visible:ring-indigo-500 transition-colors',theme==='light'?'bg-indigo-50/60 border-indigo-100 text-indigo-700 hover:bg-indigo-100':'bg-indigo-500/10 border-indigo-500/20 text-indigo-300')}><span className="truncate max-w-[220px]">{label}</span><X size={12} className="shrink-0"/></button>)}
           <button onClick={clearFilters} className="ml-auto text-slate-500 hover:text-rose-600 font-semibold px-2 py-1 focus-visible:ring-2 rounded">Clear filters</button>
         </div>}
       </section>
@@ -1561,12 +1604,17 @@ export const Leads = () => {
         <div className="absolute inset-0 bg-slate-900/20" aria-label="Close lead panel backdrop" onClick={closePanel} role="button" tabIndex={-1}/>
         <div ref={panelRef} role="dialog" aria-modal="true" aria-label={`Lead details: ${panelLead.name}`} tabIndex={-1} className={cn('crm-lead-panel relative w-full sm:w-[min(1180px,calc(100vw-64px))] max-w-full h-full flex flex-col shadow-2xl focus-visible:ring-2 focus-visible:ring-indigo-500 outline-none',theme==='light'?'bg-white text-slate-900':'bg-slate-900 text-white')}>
           <div className="lead-panel-bar">
-            <button aria-label="Previous lead" disabled={panelIndex <= 0} onClick={() => movePanel(panelLeads[panelIndex - 1].id)}><ChevronLeft size={18}/></button>
+            <button aria-label="Previous lead" disabled={triageSaving || panelIndex <= 0} onClick={() => movePanel(panelLeads[panelIndex - 1].id)}><ChevronLeft size={18}/></button>
             <span aria-live="polite">{panelIndex >= 0 ? `${panelIndex + 1} of ${panelLeads.length} leads` : 'Outside this view'}</span>
-            <button aria-label="Next lead" disabled={panelIndex < 0 || panelIndex >= panelLeads.length - 1} onClick={() => movePanel(panelLeads[panelIndex + 1].id)}><ChevronRight size={18}/></button>
+            <button aria-label="Next lead" disabled={triageSaving || panelIndex < 0 || panelIndex >= panelLeads.length - 1} onClick={() => movePanel(panelLeads[panelIndex + 1].id)}><ChevronRight size={18}/></button>
+            {(canTriage || triageSaving) && <button type="button" className="lead-triage-action"
+              aria-busy={triageSaving} disabled={triageSaving} onClick={() => void markLostAndContinue()}>
+              {triageSaving ? 'Moving…' : nextNewLead ? 'Lost & next' : 'Mark as lost'}
+            </button>}
             <Link to={`/leads/${panelLead.id}`} data-full-page aria-label="Open full view" title="Open full view" onClick={e => { if (!allowPanelChange()) e.preventDefault(); }}><ExternalLink size={17}/></Link>
-            <button aria-label="Close lead details" onClick={closePanel}><X size={19}/></button>
+            <button aria-label="Close lead details" onClick={closePanel} disabled={triageSaving}><X size={19}/></button>
           </div>
+          {triageError && <p className="lead-triage-error" role="alert">{triageError}</p>}
           <div className="lead-panel-scroll flex-1 min-h-0 overflow-y-auto custom-scrollbar" key={panelLead.id}><React.Suspense fallback={<div role="status" className="p-8 text-center text-sm">Loading lead details…</div>}><EmbeddedLeadDetails key={panelLead.id} leadId={panelLead.id} embedded onClose={closePanel} onDirtyChange={reportDirty}/></React.Suspense></div>
         </div>
       </div>,document.body)}

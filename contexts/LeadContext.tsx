@@ -26,7 +26,7 @@ interface LeadContextType {
   addLead: (lead: Lead) => Promise<void>;
   addLeads: (leads: Lead[]) => Promise<void>;
   updateLead: (id: string, updates: Partial<Lead>, options?: { throwOnError?: boolean }) => Promise<void>;
-  updateLeadStatus: (id: string, status: LeadStatus, customLog?: string) => Promise<void>;
+  updateLeadStatus: (id: string, status: LeadStatus, customLog?: string, expectedStatus?: LeadStatus) => Promise<void>;
   deleteLead: (id: string) => Promise<void>;
   addInteraction: (interaction: Interaction) => void;
   addReminder: (reminder: Reminder) => void;
@@ -454,7 +454,7 @@ const SessionLeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  const updateLeadStatus = async (id: string, status: LeadStatus, customLog?: string) => {
+  const updateLeadStatus = async (id: string, status: LeadStatus, customLog?: string, expectedStatus?: LeadStatus) => {
     const currentLead = internalLeads.find(l => l.id === id);
     const oldStatus = currentLead?.status;
     const newTimestamp = new Date().toISOString();
@@ -479,8 +479,6 @@ const SessionLeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       timestamp: newTimestamp,
       sentiment: 'Neutral'
     };
-    addInteraction(interaction);
-
     try {
         const updatePayload: any = {
             status: status,
@@ -490,14 +488,14 @@ const SessionLeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (status === 'Won' && !currentLead?.wonAt) {
             updatePayload.won_at = newTimestamp;
         }
-        const { data, error } = await supabase.from('leads').update(updatePayload)
-        .eq('id', id)
-        .select()
-        .single();
-
+        const update = supabase.from('leads').update(updatePayload).eq('id', id);
+        if (expectedStatus) update.eq('status', expectedStatus);
+        const { data, error } = await update.select().single();
         if (error) throw error;
+        if (expectedStatus && !data) throw new Error('Lead stage changed before the update.');
 
         if (data) {
+            addInteraction(interaction);
             const updatedLead = mapLeadFromDB(data);
             setInternalLeads(prev => prev.map(l => l.id === id ? updatedLead : l));
 
