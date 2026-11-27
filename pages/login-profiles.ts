@@ -9,5 +9,5 @@ export const loginProfiles: LoginProfile[] = [
   { name: 'Admin', placeholderPortrait: 18 },
   { name: 'Sonali', placeholderPortrait: 34, portraitSrc: '/staff-portraits/sonali.png' },
   { name: 'Prakash', placeholderPortrait: 21, portraitSrc: '/staff-portraits/prakash.png' },
-  { name: 'Jigar', placeholderPortrait: 25 },
+  { name: 'Jigar', placeholderPortrait: 25, portraitSrc: '/staff-portraits/jigar.png' },
 ];
