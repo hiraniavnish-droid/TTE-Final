@@ -84,6 +84,10 @@ export const Login = () => {
                     {account === profile.name && <span className="entry-profile-check"><Check size={11} aria-hidden="true"/></span>}
                   </span>
                   <span>{profile.name}</span>
+                  <span className="entry-profile-popover" aria-hidden="true">
+                    <UserAvatar name={profile.name} selectedPortrait={profile.placeholderPortrait}
+                      imageSrc={profile.portraitSrc} size={96}/>
+                  </span>
                 </button>
               ))}
             </div>

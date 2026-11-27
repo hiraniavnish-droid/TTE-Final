@@ -79,6 +79,7 @@
 .entry-team { min-width: 0; margin-top: 21px; }
 .entry-team-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
 .entry-profile {
+  position: relative;
   display: grid; justify-items: center; align-content: center; gap: 7px; min-width: 0;
   min-height: 91px; padding: 9px 3px; border: 1px solid var(--crm-border); border-radius: 13px;
   color: var(--crm-text); background: var(--crm-muted-surface);
@@ -91,6 +92,42 @@
 }
 .entry-profile-portrait { position: relative; display: grid; place-items: center; }
 .entry-profile-portrait > .crm-initials { border-color: var(--crm-border); box-shadow: 0 3px 10px var(--crm-elevation); }
+.entry-profile-popover {
+  position: absolute;
+  inset: auto auto calc(100% + 8px) 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  border: 1px solid var(--crm-control-border);
+  border-radius: 22px;
+  background: var(--crm-surface);
+  box-shadow: var(--crm-shadow);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  translate: -50% 4px;
+  scale: .94;
+  transform-origin: bottom center;
+}
+.entry-profile-popover > .crm-initials { border-radius: 16px; }
+.entry-profile:focus-visible .entry-profile-popover {
+  opacity: 1;
+  visibility: visible;
+  translate: -50% 0;
+  scale: 1;
+}
+@media (hover: hover) {
+  .entry-profile:hover .entry-profile-popover {
+    opacity: 1;
+    visibility: visible;
+    translate: -50% 0;
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry-profile-popover { transition: opacity .16s ease, translate .19s ease, scale .19s ease; }
+}
 .entry-profile-check {
   position: absolute; right: -1px; bottom: -1px; display: grid; place-items: center;
   width: 17px; height: 17px; border: 1px solid var(--crm-surface); border-radius: 50%;
