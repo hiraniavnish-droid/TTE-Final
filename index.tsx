@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles/crm.css';
 import './styles/surface-details.css';
+import './styles/luxe.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

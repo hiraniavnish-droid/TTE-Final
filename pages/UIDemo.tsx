@@ -37,6 +37,7 @@ import {
   TableColumn,
 } from "../components/ui/WorkspaceVisuals";
 import { useTheme } from "../contexts/ThemeContext";
+import { AppearanceControl } from "../components/ui/AppearanceControl";
 import { formatCurrency } from "../utils/helpers";
 
 const travellers = [
@@ -109,7 +110,7 @@ function DemoSection({
 }
 
 export function UIDemo() {
-  const { theme, setTheme, getInputClass } = useTheme();
+  const { theme, getInputClass } = useTheme();
   const [search, setSearch] = useState(""),
     [hidden, setHidden] = useState<string[]>([]),
     [selected, setSelected] = useState<string[]>([]);
@@ -270,16 +271,7 @@ export function UIDemo() {
             the updated pages, demonstrated with fictional records.
           </p>
         </div>
-        <SegmentedControl
-          label="Demo appearance"
-          value={theme}
-          onChange={(value) => setTheme(value as "light" | "dark" | "ocean")}
-          options={[
-            { value: "light", label: "Light" },
-            { value: "dark", label: "Dark" },
-            { value: "ocean", label: "Ocean" },
-          ]}
-        />
+        <AppearanceControl />
       </div>
       <div className="ui-demo-links">
         <Link to="/">Dashboard ↗</Link>

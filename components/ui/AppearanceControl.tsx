@@ -1,10 +1,11 @@
 import React from 'react';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Diamond, Monitor, Moon, Sun } from 'lucide-react';
 import { useTheme } from '../../contexts/ThemeContext';
 
 const appearances = [
   { value: 'light', label: 'Day', icon: Sun },
   { value: 'dark', label: 'Night', icon: Moon },
+  { value: 'luxe', label: 'Luxe', icon: Diamond },
   { value: 'system', label: 'System', icon: Monitor },
 ] as const;
 

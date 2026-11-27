@@ -16,6 +16,7 @@ import {
   Plus,
   Sun,
   Moon,
+  Diamond,
   Monitor,
   Building2,
   Map,
@@ -170,6 +171,16 @@ export const GlobalSearch: React.FC = () => {
         icon: Monitor,
         action: () => {
           setTheme("system");
+          close();
+        },
+      },
+      {
+        id: "luxe",
+        label: "Switch to Luxe Mode",
+        description: "Appearance",
+        icon: Diamond,
+        action: () => {
+          setTheme("luxe");
           close();
         },
       },

@@ -484,7 +484,7 @@ button, a { touch-action:manipulation; }
 }
 .appearance-options {
   display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
   background:var(--crm-recess);
   border:1px solid var(--crm-border);
   border-radius:11px;
@@ -503,6 +503,7 @@ button, a { touch-action:manipulation; }
   color:var(--crm-muted);
   font-size:12px;
 }
+@media (max-width: 400px) { .appearance-options {grid-template-columns:repeat(2,minmax(0,1fr));} }
 .appearance-options button svg { flex:none; }
 .appearance-options button:hover { background:var(--crm-muted-surface); }
 .appearance-control .appearance-options button[aria-pressed="true"] {

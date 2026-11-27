@@ -3,7 +3,7 @@ import React, { createContext, useContext, useState, useEffect, ReactNode } from
 import { ThemeMode } from '../types';
 import { localStore } from '../lib/browserStorage';
 
-type ThemePreference = 'light' | 'dark' | 'system';
+export type ThemePreference = 'light' | 'dark' | 'luxe' | 'system';
 
 interface ThemeContextType {
   theme: ThemeMode;
@@ -23,7 +23,8 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
   const [preference, setTheme] = useState<ThemePreference>(() => {
     const stored = localStore.getItem('tte:theme');
     if (stored === 'dark' || stored === 'ocean') return 'dark';
-    return stored === 'light' ? 'light' : 'system';
+    if (stored === 'light' || stored === 'luxe' || stored === 'system') return stored;
+    return window.location.hostname === 'ttecrm-luxe-preview.vercel.app' ? 'luxe' : 'system';
   });
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
   useEffect(() => {
@@ -33,9 +34,10 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     sync();
     return () => query.removeEventListener('change', sync);
   }, []);
-  const theme = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference;
+  const theme: ThemeMode = preference === 'system' ? (systemDark ? 'dark' : 'light') : preference === 'luxe' ? 'dark' : preference;
   React.useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.appearance = preference;
     localStore.setItem('tte:theme', preference);
   }, [theme, preference]);
 

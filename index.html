@@ -9,9 +9,14 @@
       (() => {
         let preference;
         try { preference = localStorage.getItem('tte:theme'); } catch {}
+        if (!['light', 'dark', 'ocean', 'luxe', 'system'].includes(preference)) {
+          preference = location.hostname === 'ttecrm-luxe-preview.vercel.app' ? 'luxe' : 'system';
+        }
         const night = preference === 'dark' || preference === 'ocean' ||
+          preference === 'luxe' ||
           (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.dataset.theme = night ? 'dark' : 'light';
+        document.documentElement.dataset.appearance = preference;
       })();
     </script>
     <script src="/app-recovery.js"></script>
