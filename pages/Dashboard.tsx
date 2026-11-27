@@ -884,6 +884,10 @@ export const Dashboard = () => {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                         {opLeads.map(lead => {
+                            const agent = lead.assignedTo?.trim() || 'Unassigned';
+                            const { sellingPrice, netCost } = lead.commercials ?? {};
+                            const profit = typeof sellingPrice === 'number' && sellingPrice > 0 && Number.isFinite(sellingPrice)
+                              && typeof netCost === 'number' && Number.isFinite(netCost) ? sellingPrice - netCost : null;
                             const startDate = new Date(lead.tripDetails.startDate);
                             const today = new Date();
                             const diffDays = Math.ceil((startDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
@@ -902,6 +906,18 @@ export const Dashboard = () => {
                                       <DialButton phoneNumber={lead.contact.phone} className="w-8 h-8" />
                                   </div>
                                   <div className="flex items-center gap-2 mb-3 p-2 rounded-lg bg-gray-500/5"><Calendar size={14} className="opacity-50" /><span className={cn("text-xs font-mono", getTextColor())}>{formatDate(lead.tripDetails.startDate)}</span></div>
+                                  <dl className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-xs">
+                                      <div className="min-w-0">
+                                          <dt className={getSecondaryTextColor()}>Agent</dt>
+                                          <dd className="mt-0.5 truncate font-semibold" title={agent}>{agent}</dd>
+                                      </div>
+                                      <div className="text-right">
+                                          <dt className={getSecondaryTextColor()}>Profit</dt>
+                                          <dd className={cn("mt-0.5 whitespace-nowrap font-semibold tabular-nums", profit === null ? getSecondaryTextColor() : profit < 0 ? 'text-[var(--guide-danger)]' : profit > 0 ? 'crm-text-success' : '')}>
+                                              {profit === null ? 'Not recorded' : profit === 0 ? '₹0' : formatCurrency(profit)}
+                                          </dd>
+                                      </div>
+                                  </dl>
                                   <div className="flex items-center justify-between pt-2 border-t border-gray-500/10">
                                       <span className={cn("text-[10px] font-bold uppercase tracking-wider", statusColor)}>{statusText}</span>
                                       <Link to={`/leads/${lead.id}`} className="text-xs text-blue-500 hover:underline">View Trip</Link>
