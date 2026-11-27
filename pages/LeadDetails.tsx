@@ -67,6 +67,7 @@ import {
   Minus,
   CreditCard,
   ChevronRight,
+  ChevronDown,
   FileText,
   LayoutList
 } from 'lucide-react';
@@ -551,6 +552,14 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
       getTextColor()
   );
 
+  const enquiryFacts: [string, string][] = [];
+  const enquiryMessages: [string, string][] = [];
+  for (const field of Object.entries(lead.tripDetails.websiteFields ?? {})) {
+    const label = field[0].toLowerCase().replace(/[^a-z]/g, '');
+    const isMessage = /^(message|yourmessage|comments|enquiry|inquiry|additionaldetails)$/.test(label);
+    (isMessage ? enquiryMessages : enquiryFacts).push(field);
+  }
+
   const profileContent = (
     <fieldset className="lead-profile" disabled={profileSaving}>
       {isEditing ? <Card>
@@ -629,20 +638,28 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                   </div>
               </Card>}
               <SaveChangesBar dirty={isEditing && JSON.stringify(formData) !== JSON.stringify(lead)} saving={profileSaving} error={profileError} onSave={handleSaveProfile} onDiscard={discardProfile}/>
-                  {Object.keys(lead.tripDetails.websiteFields || {}).length > 0 && (
-                      <Card className="lead-website-enquiry">
-                          <p className={cn("text-xs font-bold uppercase tracking-wider mb-3", getTextColor())}>Website Enquiry Details</p>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
-                              {Object.entries(lead.tripDetails.websiteFields || {}).map(([label, value]) => (
-                                  <div key={label} className="min-w-0">
-                                      <p className="text-[10px] uppercase tracking-wide opacity-45 mb-0.5">{label}</p>
-                                      <p className="text-sm font-medium break-words">{value}</p>
-                                  </div>
-                              ))}
-                          </div>
-                      </Card>
-                  )}
-              </fieldset>
+      {!!(enquiryFacts.length || enquiryMessages.length) && (
+        <Card className="lead-website-enquiry">
+          <h4 className="lead-profile-subhead">Website enquiry details</h4>
+          {!!enquiryFacts.length && <dl className="lead-website-facts lead-profile-facts">
+            {enquiryFacts.map(([label, value]) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>}
+          {enquiryMessages.map(([label, value]) => (
+            <details key={lead.id + ':' + label} className="lead-website-message">
+              <summary>
+                <MessageCircle size={16} aria-hidden="true"/>
+                <span className="lead-website-message-show">Show {label.toLowerCase()}</span>
+                <span className="lead-website-message-hide">Hide {label.toLowerCase()}</span>
+                <ChevronDown size={16} aria-hidden="true"/>
+              </summary>
+              <p>{value}</p>
+            </details>
+          ))}
+        </Card>
+      )}
+    </fieldset>
   );
 
   return (

@@ -148,7 +148,33 @@
 .lead-profile-preferences { margin-top: 10px; }
 .lead-profile-preferences > div { display: flex; gap: 5px 12px; align-items: baseline; flex-wrap: wrap; }
 .lead-profile-preferences > div > * { margin-block: 0; }
-.lead-website-enquiry { margin-top: 8px; }
+.lead-website-enquiry { margin-top: 8px; padding: clamp(11px, 1.35vw, 18px); }
+.lead-website-facts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+}
+.lead-website-message {
+  margin-top: 8px; border: 1px solid var(--crm-border); border-radius: 10px;
+  background: var(--crm-muted-surface);
+}
+.lead-website-message summary {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 10px;
+  border-radius: inherit; list-style: none; cursor: pointer;
+  color: var(--crm-accent); font-size: 13px; font-weight: 680;
+}
+.lead-website-message summary::-webkit-details-marker { display: none; }
+.lead-website-message summary:focus-visible {
+  outline: 2px solid var(--crm-accent); outline-offset: -2px;
+}
+.lead-website-message summary svg { flex: none; }
+.lead-website-message summary svg:last-child { margin-inline-start: auto; }
+.lead-website-message[open] summary svg:last-child { transform: rotate(180deg); }
+.lead-website-message:not([open]) .lead-website-message-hide,
+.lead-website-message[open] .lead-website-message-show { display: none; }
+.lead-website-message p {
+  border-top: 1px solid var(--crm-border); padding: 9px 10px;
+  color: var(--crm-text); font-size: 13px; line-height: 1.5;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
 .lead-activity-launchers, .lead-notes-content { display: grid; gap: 6px; min-width: 0; }
 .lead-activity-launcher {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px;
