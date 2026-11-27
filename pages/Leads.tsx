@@ -271,58 +271,58 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
             <span>{timeAgo(lead.createdAt)}</span>
           </div>
           {destPax && <p className="lead-board-trip">{destPax}</p>}
+        </div>
+      </div>
 
-          {!compact && (lead.assignedTo || websiteSources.length > 0 || lead.legacy || budget || profit !== null) && (
-            <div className="lead-board-badges">
-              {lead.assignedTo && (
-                <span title={lead.assignedTo} className={cn('lead-board-owner text-[10px] font-semibold px-1.5 py-0.5 rounded-full', theme === 'light' ? 'bg-violet-50 text-violet-600' : 'bg-violet-500/20 text-violet-300')}>
-                  {lead.assignedTo}
-                </span>
-              )}
-              {websiteSources.map(site => (
-                <span key={site} title={site} className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md border border-sky-200 text-sky-700 bg-sky-50">{site}</span>
-              ))}
-              {lead.legacy && (
-                <span className={cn('text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md', theme === 'light' ? 'bg-slate-200 text-slate-500' : 'bg-white/10 text-white/40')}>
-                  Legacy
-                </span>
-              )}
-              {(budget || profit !== null) && (
-                <div className="ml-auto flex items-center gap-1 shrink-0">
-                  {profit !== null && (
-                    <span className={cn('text-[9.5px] font-bold font-mono px-1.5 py-0.5 rounded-md shrink-0', profit >= 0 ? (theme === 'light' ? 'bg-indigo-50 text-indigo-600' : 'bg-indigo-500/15 text-indigo-300') : (theme === 'light' ? 'bg-rose-50 text-rose-600' : 'bg-rose-500/15 text-rose-300'))}>
-                      {profit < 0 ? '-' : ''}{formatCompactCurrency(Math.abs(profit)) || '₹0'}
-                    </span>
-                  )}
-                  {budget && (
-                    <span className={cn('text-[9.5px] font-bold font-mono px-1.5 py-0.5 rounded-md shrink-0', theme === 'light' ? 'bg-emerald-50 text-emerald-600' : 'bg-emerald-500/15 text-emerald-300')}>
-                      {budget}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
+      {!compact && (lead.assignedTo || websiteSources.length > 0 || lead.legacy || budget || profit !== null) && (
+        <div className="lead-board-badges">
+          {lead.assignedTo && (
+            <span title={lead.assignedTo} className={cn('lead-board-owner text-[10px] font-semibold px-1.5 py-0.5 rounded-full', theme === 'light' ? 'bg-violet-50 text-violet-600' : 'bg-violet-500/20 text-violet-300')}>
+              {lead.assignedTo}
+            </span>
           )}
-
-          {/* Payment flag — only rendered once a lead is Won. Realized (collected) is bold; unrealized (still owed) is small & faded. */}
-          {!compact && payState && (
-            <div className="flex items-center gap-1 mt-0.5 flex-wrap">
-              <div className={cn('flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md w-fit',
-                payState === 'unpaid' ? 'bg-rose-100 text-rose-700 animate-pulse'
-                : payState === 'partial' ? 'bg-amber-100 text-amber-700'
-                : 'bg-emerald-100 text-emerald-700')}>
-                <IndianRupee size={9} />
-                {payState === 'unpaid' ? 'No Payment' : payState === 'partial' ? `${formatCompactCurrency(collected)} realized` : 'Paid'}
-              </div>
-              {payState !== 'paid' && expectedAmount > collected && (
-                <span className={cn('text-[8.5px] font-semibold opacity-40', theme === 'light' ? 'text-slate-500' : 'text-white/50')}>
-                  + {formatCompactCurrency(expectedAmount - collected)} unrealized
+          {websiteSources.map(site => (
+            <span key={site} title={site} className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md border border-sky-200 text-sky-700 bg-sky-50">{site}</span>
+          ))}
+          {lead.legacy && (
+            <span className={cn('text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md', theme === 'light' ? 'bg-slate-200 text-slate-500' : 'bg-white/10 text-white/40')}>
+              Legacy
+            </span>
+          )}
+          {(budget || profit !== null) && (
+            <div className="ml-auto flex items-center gap-1 shrink-0">
+              {profit !== null && (
+                <span className={cn('text-[9.5px] font-bold font-mono px-1.5 py-0.5 rounded-md shrink-0', profit >= 0 ? (theme === 'light' ? 'bg-indigo-50 text-indigo-600' : 'bg-indigo-500/15 text-indigo-300') : (theme === 'light' ? 'bg-rose-50 text-rose-600' : 'bg-rose-500/15 text-rose-300'))}>
+                  {profit < 0 ? '-' : ''}{formatCompactCurrency(Math.abs(profit)) || '₹0'}
+                </span>
+              )}
+              {budget && (
+                <span className={cn('text-[9.5px] font-bold font-mono px-1.5 py-0.5 rounded-md shrink-0', theme === 'light' ? 'bg-emerald-50 text-emerald-600' : 'bg-emerald-500/15 text-emerald-300')}>
+                  {budget}
                 </span>
               )}
             </div>
           )}
         </div>
-      </div>
+      )}
+
+      {/* Payment flag — only rendered once a lead is Won. Realized (collected) is bold; unrealized (still owed) is small & faded. */}
+      {!compact && payState && (
+        <div className="flex items-center gap-1 mt-0.5 flex-wrap">
+          <div className={cn('flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md w-fit',
+            payState === 'unpaid' ? 'bg-rose-100 text-rose-700 animate-pulse'
+            : payState === 'partial' ? 'bg-amber-100 text-amber-700'
+            : 'bg-emerald-100 text-emerald-700')}>
+            <IndianRupee size={9} />
+            {payState === 'unpaid' ? 'No Payment' : payState === 'partial' ? `${formatCompactCurrency(collected)} realized` : 'Paid'}
+          </div>
+          {payState !== 'paid' && expectedAmount > collected && (
+            <span className={cn('text-[8.5px] font-semibold opacity-40', theme === 'light' ? 'text-slate-500' : 'text-white/50')}>
+              + {formatCompactCurrency(expectedAmount - collected)} unrealized
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Hover actions (hidden when compact) */}
       {!compact && (
