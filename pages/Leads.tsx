@@ -278,11 +278,29 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
         </div>
       </div>
 
-      {!compact && (lead.assignedTo || websiteSources.length > 0 || lead.legacy || budget || profit !== null) && (
+      {!compact && (lead.assignedTo || payState || websiteSources.length > 0 || lead.legacy || budget || profit !== null) && (
         <div className="lead-board-badges">
-          {lead.assignedTo && (
-            <span title={lead.assignedTo} className={cn('lead-board-owner text-[10px] font-semibold px-1.5 py-0.5 rounded-full', theme === 'light' ? 'bg-violet-50 text-violet-600' : 'bg-violet-500/20 text-violet-300')}>
-              {lead.assignedTo}
+          {(lead.assignedTo || payState) && (
+            <span className="lead-board-owner-payment">
+              {lead.assignedTo && (
+                <span title={lead.assignedTo} className={cn('lead-board-owner text-[10px] font-semibold px-1.5 py-0.5 rounded-full', theme === 'light' ? 'bg-violet-50 text-violet-600' : 'bg-violet-500/20 text-violet-300')}>
+                  {lead.assignedTo}
+                </span>
+              )}
+              {payState && (
+                <span className={cn('lead-board-payment flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md w-fit',
+                  payState === 'unpaid' ? 'bg-rose-100 text-rose-700 animate-pulse'
+                  : payState === 'partial' ? 'bg-amber-100 text-amber-700'
+                  : 'bg-emerald-100 text-emerald-700')}>
+                  <IndianRupee size={9} />
+                  {payState === 'unpaid' ? 'No Payment' : payState === 'partial' ? `${formatCompactCurrency(collected)} realized` : 'Paid'}
+                </span>
+              )}
+            </span>
+          )}
+          {payState && payState !== 'paid' && expectedAmount > collected && (
+            <span className={cn('lead-board-outstanding text-[8.5px] font-semibold opacity-40', theme === 'light' ? 'text-slate-500' : 'text-white/50')}>
+              + {formatCompactCurrency(expectedAmount - collected)} unrealized
             </span>
           )}
           {websiteSources.map(site => (
@@ -306,24 +324,6 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
                 </span>
               )}
             </div>
-          )}
-        </div>
-      )}
-
-      {/* Payment flag — only rendered once a lead is Won. Realized (collected) is bold; unrealized (still owed) is small & faded. */}
-      {!compact && payState && (
-        <div className="flex items-center gap-1 mt-0.5 flex-wrap">
-          <div className={cn('lead-board-payment flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md w-fit',
-            payState === 'unpaid' ? 'bg-rose-100 text-rose-700 animate-pulse'
-            : payState === 'partial' ? 'bg-amber-100 text-amber-700'
-            : 'bg-emerald-100 text-emerald-700')}>
-            <IndianRupee size={9} />
-            {payState === 'unpaid' ? 'No Payment' : payState === 'partial' ? `${formatCompactCurrency(collected)} realized` : 'Paid'}
-          </div>
-          {payState !== 'paid' && expectedAmount > collected && (
-            <span className={cn('lead-board-outstanding text-[8.5px] font-semibold opacity-40', theme === 'light' ? 'text-slate-500' : 'text-white/50')}>
-              + {formatCompactCurrency(expectedAmount - collected)} unrealized
-            </span>
           )}
         </div>
       )}

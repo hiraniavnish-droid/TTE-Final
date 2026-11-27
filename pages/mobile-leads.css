@@ -29,7 +29,9 @@
 .lead-board-card > div[data-urgency="red"] { border-inline-start-color: #c95252; }
 .lead-board-card > div[data-urgency="orange"] { border-inline-start-color: #cd8c37; }
 .lead-board-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 4px; margin-top: 3px; }
-.lead-board-owner { max-width: min(100%, 13ch); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lead-board-owner-payment { display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
+.lead-board-owner-payment .lead-board-payment { flex: none; white-space: nowrap; }
+.lead-board-owner { min-width: 0; max-width: min(100%, 13ch); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mobile-stage-strip {
   display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 2px 7px;
   scrollbar-width: thin; scroll-padding-inline: 2px;
