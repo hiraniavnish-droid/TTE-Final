@@ -1,7 +1,7 @@
 import '../styles/travel-workspace.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, CalendarCheck, CalendarRange, Moon, Sun, BookUser, Handshake, CreditCard, LogOut, ShieldCheck, Map, Building2, Search, ChevronLeft, ChevronRight, GraduationCap, Plus, Menu, Bell, ArrowUpRight } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarCheck, CalendarRange, Diamond, Monitor, Moon, Sun, BookUser, Handshake, CreditCard, LogOut, ShieldCheck, Map, Building2, Search, ChevronLeft, ChevronRight, GraduationCap, Plus, Menu, Bell, ArrowUpRight } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useLeads } from '../contexts/LeadContext';
@@ -33,9 +33,10 @@ const navigation = [
   { path: '/quote-trainer', label: 'Quote trainer', icon: GraduationCap, group: 'Operations' },
   { path: '/team-settings', label: 'Team settings', icon: ShieldCheck, group: 'Operations', admin: true },
 ];
+const appearanceIcons = {light: Sun, dark: Moon, luxe: Diamond, system: Monitor};
 
 export const Layout = () => {
-  const { theme, setTheme } = useTheme();
+  const { theme, preference } = useTheme();
   const { user, logout, logoutAllDevices } = useAuth();
   const { reminders, loadError: leadLoadError, supportingLoadError, retryLoad, isLoading, isAddLeadModalOpen, setAddLeadModalOpen } = useLeads();
   const loadError = leadLoadError || supportingLoadError;
@@ -48,6 +49,7 @@ export const Layout = () => {
   const mainRef = useRef<HTMLElement>(null);
   const [notificationMessage, setNotificationMessage] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => localStore.getItem('tte:sidebar-collapsed') === 'true');
   useReminderNotifications();
   const navItems = navigation.filter(item => !item.admin || user?.role === 'admin');
@@ -58,17 +60,20 @@ export const Layout = () => {
   const isWide = isBoard || location.pathname.startsWith('/leads/') || /builder|quote-trainer/.test(location.pathname);
   const taskCount = useMemo(() => reminders.filter(r => !r.isCompleted && new Date(r.dueDate) < new Date()).length, [reminders]) + getPendingCount(user?.name || '');
   const search = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true }));
-  const toggleTheme = () => setTheme(theme === 'light' ? 'dark' : 'light');
-  const ThemeIcon = theme === 'light' ? Moon : Sun;
+  const ThemeIcon = appearanceIcons[preference];
+  const openAppearance = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.currentTarget.focus();
+    setAppearanceOpen(true);
+  };
   function openWorkspaceMenu(event: React.MouseEvent<HTMLButtonElement>) {
     event.currentTarget.focus();
     setMenuOpen(true);
   }
-  const themeAction = theme === 'light' ? 'Switch to Night mode' : 'Switch to Day mode';
 
   useEffect(() => {
     if (!isBoard) mainRef.current?.scrollTo({ top: 0 });
     setMenuOpen(false);
+    setAppearanceOpen(false);
     document.title = `${pageTitle} · TTE CRM`;
   }, [location.pathname]);
 
@@ -117,7 +122,7 @@ export const Layout = () => {
           <button className="travel-rail-account" onClick={openWorkspaceMenu} aria-label="Open account and workspace menu" aria-haspopup="dialog" aria-expanded={menuOpen} title="Account and workspace menu">
             <UserAvatar name={user?.name || 'Expert'} size={29}/>{!collapsed && <span>{user?.name}</span>}
           </button>
-          <button className="crm-icon-button" onClick={toggleTheme} aria-label={themeAction} title={themeAction}><ThemeIcon size={17}/></button>
+          <button type="button" className="crm-icon-button" onClick={openAppearance} aria-label="Choose appearance" title="Choose appearance" aria-haspopup="dialog" aria-expanded={appearanceOpen}><ThemeIcon size={17} aria-hidden="true"/></button>
           <button className="crm-icon-button crm-collapse" onClick={toggleSidebar} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}>
             {collapsed ? <ChevronRight size={17}/> : <ChevronLeft size={17}/>}
           </button>
@@ -132,7 +137,7 @@ export const Layout = () => {
           <div className="crm-topbar-actions">
             <button className="crm-icon-button" onClick={search} aria-label="Search workspace" title="Search workspace"><Search size={19}/></button>
             <Button onClick={() => setAddLeadModalOpen(true)} className="crm-new-lead" aria-label="New lead"><Plus size={16}/><span>New lead</span></Button>
-            <button className="crm-icon-button crm-shell-theme" onClick={toggleTheme} aria-label={themeAction} title={themeAction}><ThemeIcon size={18}/></button>
+            <button type="button" className="crm-icon-button crm-shell-theme" onClick={openAppearance} aria-label="Choose appearance" title="Choose appearance" aria-haspopup="dialog" aria-expanded={appearanceOpen}><ThemeIcon size={18} aria-hidden="true"/></button>
             <button className="crm-icon-button crm-shell-profile" onClick={openWorkspaceMenu} aria-label="Open account and workspace menu" aria-haspopup="dialog" aria-expanded={menuOpen}>
               <UserAvatar name={user?.name || 'Expert'} size={30}/>
             </button>
@@ -155,6 +160,9 @@ export const Layout = () => {
           <button className={cn('crm-bottom-link', dockIndex === primaryNavigation.length && 'is-active')} onClick={openWorkspaceMenu} aria-haspopup="dialog" aria-expanded={menuOpen}><Menu size={21}/><span>More</span></button>
         </nav>
       </div>
+      <Modal isOpen={appearanceOpen} onClose={() => setAppearanceOpen(false)} title="Appearance">
+        <AppearanceControl showLabel={false}/>
+      </Modal>
       <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title="Your workspace">
         <div className="crm-menu-account"><UserAvatar name={user?.name || 'Expert'} size={40}/><div><strong>{user?.name}</strong><p>{user?.role === 'admin' ? 'Administrator' : 'Travel consultant'}</p></div></div>
         <nav className="crm-menu-sections" aria-label="All workspace sections">
