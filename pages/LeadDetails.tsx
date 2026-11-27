@@ -3,17 +3,16 @@ import { LeadAvatar } from '../components/ui/UserAvatar';
 import { LeadAvatarPicker } from '../components/leads/LeadAvatarPicker';
 import { sessionStore } from '../lib/browserStorage';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useLeadHistory, useLeads } from '../contexts/LeadContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { WorkspaceTabs, TabPanel, DateField, SearchSelect, SaveChangesBar } from '../components/ui/WorkspaceControls';
-import { ActivityTimeline, EmptyState } from '../components/ui/WorkspaceVisuals';
+import { DateField, SearchSelect, SaveChangesBar } from '../components/ui/WorkspaceControls';
+import { ActivityTimeline } from '../components/ui/WorkspaceVisuals';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
-import { DialButton } from '../components/ui/DialButton';
 import { ServiceSelector } from '../components/ServiceSelector';
 import { PaxSelector } from '../components/PaxSelector';
 import { TravelPreferences } from '../components/TravelPreferences';
@@ -47,7 +46,6 @@ import {
   ClipboardList,
   CheckCircle2,
   User,
-  History,
   CheckSquare,
   Trash2,
   AlertTriangle,
@@ -66,7 +64,10 @@ import {
   RefreshCw,
   ThumbsUp,
   ThumbsDown,
-  Minus
+  Minus,
+  CreditCard,
+  FileText,
+  LayoutList
 } from 'lucide-react';
 
 const WORKFLOW_ORDER: LeadStatus[] = ['New', 'Contacted', 'Proposal Sent', 'Discussion', 'Won'];
@@ -289,6 +290,45 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
     );
 };
 
+const LEAD_SECTIONS = [
+  { key: 'overview', label: 'Overview', icon: LayoutList },
+  { key: 'trip', label: 'Trip details', icon: MapPin },
+  { key: 'activity', label: 'Activity & chat', icon: MessageCircle },
+  { key: 'quotes', label: 'Quotations', icon: Calculator },
+  { key: 'payments', label: 'Payments', icon: CreditCard },
+  { key: 'documents', label: 'Documents', icon: FileText },
+] as const;
+
+type LeadSectionKey = typeof LEAD_SECTIONS[number]['key'];
+
+function LeadRecordSection({ id, title, icon: Icon, action, defer = false, children }: {
+  id: string; title: string; icon: typeof MapPin; action?: React.ReactNode; defer?: boolean; children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const [ready, setReady] = useState(!defer);
+  useEffect(() => {
+    if (ready || !ref.current) return;
+    if (typeof IntersectionObserver !== 'function') { setReady(true); return; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setReady(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '240px 0px' });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [ready]);
+
+  return <section ref={ref} id={id} className="lead-record-section" aria-labelledby={id + '-title'}>
+    <header className="lead-record-section-head">
+      <span className="lead-record-icon"><Icon size={17} aria-hidden="true"/></span>
+      <h2 id={id + '-title'} tabIndex={-1}>{title}</h2>
+      {action}
+    </header>
+    {ready ? children : <div className="lead-record-placeholder" aria-hidden="true"/>}
+  </section>;
+}
+
 export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }: {leadId?:string;embedded?:boolean;onClose?:()=>void;onDirtyChange?:(dirty:boolean)=>void} = {}) => {
   const { id: routeId } = useParams<{ id: string }>();
   const id=leadId || routeId;
@@ -307,7 +347,18 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
   const [isVendorModalOpen, setIsVendorModalOpen] = useState(false);
   const [pendingStatus, setPendingStatus] = useState<LeadStatus | null>(null);
 
-  const [detailTab, setDetailTab] = useState('overview');
+  const recordId = useId();
+  const sectionId = (key: LeadSectionKey) => recordId + '-' + key;
+  const jumpToSection = (key: LeadSectionKey) => {
+    const section = document.getElementById(sectionId(key));
+    if (!section) return;
+    section.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true });
+    section.scrollIntoView({ block: 'start' });
+  };
+  const openFollowUp = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.currentTarget.focus({ preventScroll: true });
+    setReminderModalOpen(true);
+  };
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileError, setProfileError] = useState('');
   const [isEditing, setIsEditing] = useState(false);
@@ -318,7 +369,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
     if (lead && !isEditing) setFormData(lead);
   }, [lead, isEditing]);
 
-  useEffect(() => { setIsEditing(false); setProfileError(''); setDetailTab('overview'); }, [id]);
+  useEffect(() => { setIsEditing(false); setProfileError(''); }, [id]);
 
   useEffect(() => { onDirtyChange?.(isEditing && !!lead && !!formData && JSON.stringify(formData)!==JSON.stringify(lead)); }, [isEditing,formData,lead,onDirtyChange]);
 
@@ -450,6 +501,10 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
   };
 
   const discardProfile = () => { setFormData(lead); setIsEditing(false); setProfileError(''); };
+  const editProfile = () => {
+    setIsEditing(true);
+    jumpToSection('trip');
+  };
   const handleSaveProfile = async () => {
       if (!formData || profileSaving) return;
       if (!formData.name.trim()) { setProfileError('Please enter the client name.'); return; }
@@ -488,168 +543,85 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
   );
 
   const profileContent = (
-<fieldset disabled={profileSaving}><Card>
-                  <div className="flex items-center gap-2.5 mb-3 border-b border-gray-500/10 pb-3">
-                      <div className={cn("p-2 rounded-lg", theme === 'light' ? 'bg-slate-100 text-slate-700' : 'bg-white/10 text-white')}>
-                          <User size={18} strokeWidth={2.5} />
-                      </div>
-                      <h3 className={cn("text-base font-bold font-serif", getTextColor())}>Trip Profile</h3>
-
+    <fieldset className="lead-profile" disabled={profileSaving}>
+      {isEditing ? <Card>
+                  <div className="lead-profile-edit-head">
+                      <h3>Edit trip profile</h3>
+                      <Button size="sm" variant="secondary" onClick={discardProfile}>Cancel edit</Button>
                   </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                  <div className="lead-profile-columns">
                       {/* Contact */}
                       <div className="space-y-4">
-                          <h4 className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>Contact Info</h4>
+                          <h4 className="lead-profile-subhead">Contact info</h4>
                           <div className="space-y-3">
-                              {isEditing && <LeadAvatarPicker lead={formData}
-                                  onChange={portraitId => setFormData({
-                                      ...formData, contact: { ...formData.contact, portraitId },
-                                  })}/>}
-                              <div>
-                                  <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Name</label>
-                                  {isEditing ? (
-                                      <input
-                                          aria-label="Name" value={formData.name}
-                                          onChange={e => setFormData({...formData, name: e.target.value})}
-                                          className={editInputClass}
-                                          placeholder="Client name"
-                                      />
-                                  ) : (
-                                      <span className="text-sm font-semibold">{lead.name}</span>
-                                  )}
-                              </div>
-                              <div>
-                                  <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Phone</label>
-                                  {isEditing ? (
-                                      <input
-                                          aria-label="Phone" value={formData.contact.phone}
-                                          onChange={e => setFormData({...formData, contact: {...formData.contact, phone: e.target.value}})}
-                                          className={editInputClass}
-                                      />
-                                  ) : (
-                                      <div className="flex items-center justify-between">
-                                          <span className="font-mono text-sm">{lead.contact.phone}</span>
-                                          <div className="flex gap-2">
-                                              <DialButton phoneNumber={lead.contact.phone} className="w-8 h-8" />
-                                              <a aria-label={`Message ${lead.name} on WhatsApp`} href={`https://wa.me/${lead.contact.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className={cn("w-8 h-8 flex items-center justify-center rounded-full bg-green-50 text-green-600 hover:bg-green-100 transition-all active:scale-90")}>
-                                                  <MessageCircle size={14} strokeWidth={2.5} />
-                                              </a>
-                                          </div>
-                                      </div>
-                                  )}
-                              </div>
-                              <div>
-                                  <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Email</label>
-                                  {isEditing ? (
-                                      <input
-                                          aria-label="Email" value={formData.contact.email}
-                                          onChange={e => setFormData({...formData, contact: {...formData.contact, email: e.target.value}})}
-                                          className={editInputClass}
-                                      />
-                                  ) : (
-                                      <span className="text-sm">{lead.contact.email || '-'}</span>
-                                  )}
-                              </div>
-                              <div>
-                                  <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Assigned To</label>
-                                  {isEditing && user?.role === 'admin' ? (
+                              <LeadAvatarPicker lead={formData} onChange={portraitId => setFormData({
+                                  ...formData, contact: { ...formData.contact, portraitId },
+                              })}/>
+                              <label className="lead-profile-field">Name
+                                  <input aria-label="Name" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className={editInputClass} placeholder="Client name"/>
+                              </label>
+                              <label className="lead-profile-field">Phone
+                                  <input aria-label="Phone" value={formData.contact.phone} onChange={e => setFormData({...formData, contact: {...formData.contact, phone: e.target.value}})} className={editInputClass}/>
+                              </label>
+                              <label className="lead-profile-field">Email
+                                  <input aria-label="Email" value={formData.contact.email} onChange={e => setFormData({...formData, contact: {...formData.contact, email: e.target.value}})} className={editInputClass}/>
+                              </label>
+                              <div className="lead-profile-field">Assigned to
+                                  {user?.role === 'admin' ? (
                                       <SearchSelect label="Assigned employee" value={formData.assignedTo || 'Unassigned'} allowClear={false} disabled={profileSaving} options={[{ value: 'Unassigned', label: 'Unassigned' }, ...users.filter(u => u.role === 'agent').map(u => ({ value: u.name, label: u.name }))]} onChange={value => setFormData({...formData, assignedTo: value === 'Unassigned' ? null : value})} />
-                                  ) : (
-                                      <span className="text-sm font-medium">{(!lead.assignedTo || lead.assignedTo === 'System' || lead.assignedTo === 'Unassigned') ? 'Admin' : lead.assignedTo}</span>
-                                  )}
-                              </div>
-                              <div>
-                                  <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Lead Source</label>
-                                  <span className="text-sm font-medium">{lead.source || 'Manual CRM entry'}</span>
+                                  ) : <strong>{lead.assignedTo || 'Unassigned'}</strong>}
                               </div>
                           </div>
                       </div>
 
-                      {/* Key Details */}
                       <div className="space-y-4">
-                          <h4 className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>Trip Basics</h4>
-                          <div className="space-y-3">
-                              <div className="grid grid-cols-2 gap-4">
-                                  <div>
-                                      <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Destination</label>
-                                      {isEditing ? (
-                                          <input
-                                              aria-label="Destination" value={formData.tripDetails.destination}
-                                              onChange={e => setFormData({...formData, tripDetails: {...formData.tripDetails, destination: e.target.value}})}
-                                              className={editInputClass}
-                                          />
-                                      ) : (
-                                          <span className="text-sm font-medium">{lead.tripDetails.destination}</span>
-                                      )}
-                                  </div>
-                                  <div className="ui-trip-date">
-                                      <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Start Date</label>
-                                      {isEditing ? (
-                                          <DateField label="Trip start date"
-                                              value={formData.tripDetails.startDate}
-                                              onValueChange={value => setFormData({...formData, tripDetails: {...formData.tripDetails, startDate: value}})}
-
-                                          />
-                                      ) : (
-                                          <span className="text-sm font-mono">{formatDate(lead.tripDetails.startDate)}</span>
-                                      )}
-                                  </div>
+                          <h4 className="lead-profile-subhead">Trip basics</h4>
+                          <div className="lead-profile-facts">
+                              <label className="lead-profile-field">Destination
+                                  <input aria-label="Destination" value={formData.tripDetails.destination} onChange={e => setFormData({...formData, tripDetails: {...formData.tripDetails, destination: e.target.value}})} className={editInputClass}/>
+                              </label>
+                              <div className="lead-profile-field">Start date
+                                  <DateField label="Trip start date" value={formData.tripDetails.startDate} onValueChange={value => setFormData({...formData, tripDetails: {...formData.tripDetails, startDate: value}})}/>
                               </div>
-                              <div className="grid grid-cols-2 gap-4">
-                                  <div>
-                                      <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Nights</label>
-                                      {isEditing ? (
-                                          <input
-                                              type="number"
-                                              min={1}
-                                              aria-label="Nights" value={formData.tripDetails.nights ?? ''}
-                                              onChange={e => setFormData({...formData, tripDetails: {...formData.tripDetails, nights: e.target.value ? Number(e.target.value) : undefined}})}
-                                              className={editInputClass}
-                                          />
-                                      ) : (
-                                          <span className="text-sm font-mono">{lead.tripDetails.nights ? `${lead.tripDetails.nights} Nights` : '—'}</span>
-                                      )}
-                                  </div>
-                                  <div>
-                                      <label className="text-[10px] text-[color:var(--crm-muted)] block mb-1">Budget</label>
-                                      {isEditing ? (
-                                          <input
-                                              type="number"
-                                              aria-label="Budget" value={formData.tripDetails.budget}
-                                              onChange={e => setFormData({...formData, tripDetails: {...formData.tripDetails, budget: Number(e.target.value)}})}
-                                              className={editInputClass}
-                                          />
-                                      ) : (
-                                          <span className="text-sm font-mono font-bold crm-text-success">{formatCurrency(lead.tripDetails.budget)}</span>
-                                      )}
-                                  </div>
-                              </div>
+                              <label className="lead-profile-field">Nights
+                                  <input type="number" min={1} aria-label="Nights" value={formData.tripDetails.nights ?? ''} onChange={e => setFormData({...formData, tripDetails: {...formData.tripDetails, nights: e.target.value ? Number(e.target.value) : undefined}})} className={editInputClass}/>
+                              </label>
+                              <label className="lead-profile-field">Budget
+                                  <input type="number" aria-label="Budget" value={formData.tripDetails.budget} onChange={e => setFormData({...formData, tripDetails: {...formData.tripDetails, budget: Number(e.target.value)}})} className={editInputClass}/>
+                              </label>
                           </div>
+                          <PaxSelector value={formData.tripDetails.paxConfig} onChange={paxConfig => setFormData({...formData, tripDetails: {...formData.tripDetails, paxConfig}})}/>
+                          <TravelPreferences value={formData.preferences} onChange={preferences => setFormData({...formData, preferences})}/>
                       </div>
                   </div>
-
-                  <div className="mt-8 pt-6 border-t border-gray-500/10">
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                          <div className="space-y-2">
-                              <PaxSelector
-                                  value={formData.tripDetails.paxConfig}
-                                  onChange={(p) => setFormData({...formData, tripDetails: {...formData.tripDetails, paxConfig: p}})}
-                                  readOnly={!isEditing}
-                              />
-                          </div>
-                          <div className="space-y-2">
-                              <TravelPreferences
-                                  value={formData.preferences}
-                                  onChange={(p) => setFormData({...formData, preferences: p})}
-                                  readOnly={!isEditing}
-                              />
-                          </div>
+              </Card> : <Card className="lead-profile-summary">
+                  <div className="lead-profile-columns">
+                      <div>
+                          <h3 className="lead-profile-subhead"><User size={15} aria-hidden="true"/> Contact</h3>
+                          <dl className="lead-profile-facts">
+                              <div><dt>Phone</dt><dd>{lead.contact.phone || '—'}</dd></div>
+                              <div><dt>Email</dt><dd>{lead.contact.email ? <a href={`mailto:${lead.contact.email}`}>{lead.contact.email}</a> : '—'}</dd></div>
+                              <div><dt>Assigned to</dt><dd>{lead.assignedTo || 'Unassigned'}</dd></div>
+                              <div><dt>Lead source</dt><dd>{lead.source || 'Manual CRM entry'}</dd></div>
+                          </dl>
+                      </div>
+                      <div>
+                          <h3 className="lead-profile-subhead"><MapPin size={15} aria-hidden="true"/> Trip profile</h3>
+                          <dl className="lead-profile-facts">
+                              <div><dt>Destination</dt><dd>{lead.tripDetails.destination || '—'}</dd></div>
+                              <div><dt>Start date</dt><dd>{lead.tripDetails.startDate ? formatDate(lead.tripDetails.startDate) : '—'}</dd></div>
+                              <div><dt>Nights</dt><dd>{lead.tripDetails.nights || '—'}</dd></div>
+                              <div><dt>Budget</dt><dd>{lead.tripDetails.budget > 0 ? formatCurrency(lead.tripDetails.budget) : '—'}</dd></div>
+                              <div className="lead-profile-wide"><dt>Travellers</dt><dd>{lead.tripDetails.paxConfig.adults} adults{lead.tripDetails.paxConfig.children > 0 && ` · ${lead.tripDetails.paxConfig.children} kids${lead.tripDetails.paxConfig.childAges?.length ? ` (ages ${lead.tripDetails.paxConfig.childAges.join(', ')})` : ''}`}</dd></div>
+                              {!!lead.interestedServices?.length && <div className="lead-profile-wide"><dt>Services</dt><dd>{lead.interestedServices.join(', ')}</dd></div>}
+                          </dl>
+                          {Object.values(lead.preferences || {}).some(Boolean) && <div className="lead-profile-preferences"><TravelPreferences value={lead.preferences} onChange={() => {}} readOnly/></div>}
                       </div>
                   </div>
-
+              </Card>}
+              <SaveChangesBar dirty={isEditing && JSON.stringify(formData) !== JSON.stringify(lead)} saving={profileSaving} error={profileError} onSave={handleSaveProfile} onDiscard={discardProfile}/>
                   {Object.keys(lead.tripDetails.websiteFields || {}).length > 0 && (
-                      <div className="mt-6 pt-5 border-t border-gray-500/10">
+                      <Card className="lead-website-enquiry">
                           <p className={cn("text-xs font-bold uppercase tracking-wider mb-3", getTextColor())}>Website Enquiry Details</p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-3">
                               {Object.entries(lead.tripDetails.websiteFields || {}).map(([label, value]) => (
@@ -659,13 +631,13 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                                   </div>
                               ))}
                           </div>
-                      </div>
+                      </Card>
                   )}
-              </Card></fieldset>
+              </fieldset>
   );
 
   return (
-    <div className={cn("max-w-[1680px] mx-auto relative pb-10", !embedded && "animate-in fade-in slide-in-from-right-8 duration-500")}>
+    <div className="lead-record">
 
 
       {/* --- Gatekeeper Modal --- */}
@@ -676,7 +648,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
           onSave={handleVendorSave}
       />
 
-      <header className="travel-lead-header lead-identity-card atlas-heading">
+      <header id={sectionId('overview')} className="travel-lead-header lead-identity-card atlas-heading">
         <div className="lead-identity">
           {!embedded && <Button disabled={profileSaving} variant="ghost"
             onClick={() => {
@@ -687,7 +659,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
           </Button>}
           <LeadAvatar lead={isEditing ? formData : lead} size={40}/>
           <div className="lead-identity-name">
-            <h1>{lead.name}</h1>
+            <h1 tabIndex={-1}>{lead.name}</h1>
             <div className="lead-identity-meta">
               <LeadCodeChip code={lead.leadCode}/>
               <span className="lead-identity-stage" data-stage={lead.status}>{lead.status}</span>
@@ -706,9 +678,9 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
             <a className="lead-call" href={`tel:${lead.contact.phone}`}><Phone size={16} aria-hidden="true"/>Call</a>
             <a className="lead-message" href={`https://wa.me/${lead.contact.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden="true"/>WhatsApp</a>
           </>}
-          <button type="button" onClick={() => setReminderModalOpen(true)}><Clock size={16} aria-hidden="true"/>Follow-up</button>
+          <button type="button" onClick={openFollowUp}><Clock size={16} aria-hidden="true"/>Follow-up</button>
           <button type="button" disabled={profileSaving} aria-label={isEditing ? 'Cancel Edit' : 'Edit Lead'}
-            onClick={() => { if (isEditing) discardProfile(); else { setIsEditing(true); setDetailTab('trip'); } }}>
+            onClick={isEditing ? discardProfile : editProfile}>
             {isEditing ? <X size={16} aria-hidden="true"/> : <Pencil size={16} aria-hidden="true"/>}
             {isEditing ? 'Cancel' : 'Edit'}
           </button>
@@ -725,47 +697,40 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
         </div>
       </header>
 
-      <WorkspaceTabs id="lead-detail" label="Lead sections" value={detailTab} onChange={setDetailTab} options={[
-        { value: 'overview', label: 'Overview' }, { value: 'activity', label: 'Activity & chat' },
-        { value: 'trip', label: 'Trip details' }, { value: 'quotes', label: 'Quotations' },
-        { value: 'payments', label: 'Payments' }, { value: 'documents', label: 'Documents' },
-      ]}/>
-      <TabPanel id="lead-detail" value="overview" active={detailTab}>{detailTab === 'overview' && <>
-        <section className="lead-overview-progress" aria-label="Pipeline">
-          <WorkflowStepper currentStatus={lead.status} onStepClick={handleStepClick}/>
-        </section>
-        <div className="lead-overview-grid">
-          <section className="lead-overview-card">
-            <header><Clock size={16} aria-hidden="true"/><h2>Next follow-up</h2>{upcoming.length > 0 && <span className="lead-overview-count" title="Open follow-ups">{upcoming.length}</span>}</header>
-            {nextFollowUp ? <>
-              <strong className="lead-next-task">{nextFollowUp.task}</strong>
-              <div className="lead-overview-meta">
-                {new Date(nextFollowUp.dueDate) < new Date() && <span className="crm-tint-danger">Overdue</span>}
-                <time dateTime={nextFollowUp.dueDate}>{new Date(nextFollowUp.dueDate).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZone:'Asia/Kolkata' })}</time>
-              </div>
-              {upcoming.length > 1 && <details className="lead-remaining-tasks"><summary>{upcoming.length - 1} more follow-ups</summary>
-                <ul>{upcoming.slice(1).map(reminder => <li key={reminder.id}>{reminder.task} · {formatDate(reminder.dueDate)}</li>)}</ul>
-              </details>}
-            </> : <p>No follow-up scheduled.</p>}
-          </section>
-          <section className="lead-overview-card">
-            <header><History size={16} aria-hidden="true"/><h2>Recent activity</h2>
-              <button type="button" className="lead-activity-link" onClick={() => setDetailTab('activity')}>View all</button>
-            </header>
-            <ActivityTimeline events={interactions.slice(0, 2)}/>
-          </section>
+      <nav className="lead-section-nav" aria-label="Lead sections">
+        {LEAD_SECTIONS.map(({key, label, icon: Icon}) => (
+          <button type="button" key={key} aria-controls={sectionId(key)} onClick={() => jumpToSection(key)}>
+            <Icon size={15} aria-hidden="true"/>{label}
+          </button>
+        ))}
+      </nav>
+
+      <section className="lead-overview-progress" aria-label="Pipeline">
+        <WorkflowStepper currentStatus={lead.status} onStepClick={handleStepClick}/>
+      </section>
+      <section className="lead-follow-up" aria-labelledby={recordId + '-follow-up'}>
+        <span className="lead-record-icon"><Clock size={17} aria-hidden="true"/></span>
+        <div className="lead-follow-up-body">
+          <h2 id={recordId + '-follow-up'}>Next follow-up</h2>
+          {nextFollowUp ? <>
+            <strong className="lead-next-task">{nextFollowUp.task}</strong>
+            <div className="lead-overview-meta">
+              {new Date(nextFollowUp.dueDate) < new Date() && <span className="crm-tint-danger">Overdue</span>}
+              <time dateTime={nextFollowUp.dueDate}>{new Date(nextFollowUp.dueDate).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZone:'Asia/Kolkata' })}</time>
+            </div>
+          </> : <p>No follow-up scheduled.</p>}
         </div>
-      </>}</TabPanel>
-      <TabPanel id="lead-detail" value="trip" active={detailTab}>{detailTab === 'trip' && profileContent}</TabPanel>
-      <TabPanel id="lead-detail" value="quotes" active={detailTab}>{detailTab === 'quotes' && <CommercialsView
-                  lead={lead}
-                  commercials={formData.commercials || { sellingPrice: 0, netCost: 0, vendorId: '' }}
-                  onEdit={() => setIsVendorModalOpen(true)}
-                  onSaveVendor={handleSaveGeneratedVendor}
-                  onLogNote={handleLogQuoteNote}
-              />}</TabPanel>
-      <TabPanel id="lead-detail" value="payments" active={detailTab}>{detailTab === 'payments' && <div className="max-w-3xl"><PaymentLinkWidget lead={lead}/></div>}</TabPanel>
-      <TabPanel id="lead-detail" value="activity" active={detailTab}>{detailTab === 'activity' && <div className="lead-conversation-layout"><WhatsAppChatWidget lead={lead}/><div className="space-y-3"><Card noPadding className="p-3">
+        {upcoming.length > 1 && <details className="lead-remaining-tasks"><summary>{upcoming.length - 1} more follow-ups</summary>
+          <ul>{upcoming.slice(1).map(reminder => <li key={reminder.id}>{reminder.task} · {formatDate(reminder.dueDate)}</li>)}</ul>
+        </details>}
+      </section>
+
+      <LeadRecordSection id={sectionId('trip')} title="Trip details" icon={MapPin}
+        action={!isEditing && <Button variant="secondary" size="sm" className="lead-section-action" onClick={editProfile}><Pencil size={14} aria-hidden="true"/>Edit trip details</Button>}>
+        {profileContent}
+      </LeadRecordSection>
+      <LeadRecordSection id={sectionId('activity')} title="Activity & chat" icon={MessageCircle}>
+        <div className="lead-conversation-layout"><div className="lead-activity-column"><Card noPadding className="p-3">
                       <form onSubmit={handleLogInteraction}>
                           <label className="lead-activity-kind">Log activity <select value={interactionType} onChange={event => setInteractionType(event.target.value as InteractionType)}><option>Note</option><option>Call</option><option>Email</option></select></label>
                           <div className="relative">
@@ -787,7 +752,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                               </button>
                           </div>
                           {interactionText.trim() && (
-                              <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-gray-100/50">
+                              <div className="lead-activity-sentiment flex flex-wrap items-center gap-1.5 mt-2 pt-2 border-t border-gray-100/50">
                                   <span className={cn("text-[10px] font-semibold opacity-40 mr-0.5", getTextColor())}>Sentiment:</span>
                                   {(['Positive', 'Neutral', 'Negative'] as Sentiment[]).map(s => (
                                       <button
@@ -811,9 +776,21 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                               </div>
                           )}
                       </form>
-                  </Card><Card><ActivityTimeline events={interactions.map(interaction => ({ ...interaction, content: interaction.content, type: interaction.sentiment && interaction.sentiment !== 'Neutral' ? `${interaction.type} · ${interaction.sentiment}` : interaction.type }))}/></Card></div></div>}</TabPanel>
-      <TabPanel id="lead-detail" value="documents" active={detailTab}>{detailTab === 'documents' && <div className="max-w-3xl"><DocumentsPanel leadId={lead.id} uploadedBy={user?.name || 'Unknown'}/></div>}</TabPanel>
-      <SaveChangesBar dirty={isEditing && JSON.stringify(formData) !== JSON.stringify(lead)} saving={profileSaving} error={profileError} onSave={handleSaveProfile} onDiscard={discardProfile}/>
+                  </Card><Card><ActivityTimeline events={interactions.map(interaction => ({ ...interaction, type: interaction.sentiment && interaction.sentiment !== 'Neutral' ? `${interaction.type} · ${interaction.sentiment}` : interaction.type }))}/></Card>
+          </div><WhatsAppChatWidget lead={lead}/>
+        </div>
+      </LeadRecordSection>
+      <LeadRecordSection id={sectionId('quotes')} title="Quotations" icon={Calculator}>
+        <CommercialsView key={lead.id} lead={lead}
+          commercials={formData.commercials || { sellingPrice: 0, netCost: 0, vendorId: '' }}
+          onEdit={() => setIsVendorModalOpen(true)} onSaveVendor={handleSaveGeneratedVendor} onLogNote={handleLogQuoteNote}/>
+      </LeadRecordSection>
+      <LeadRecordSection id={sectionId('payments')} title="Payments" icon={CreditCard} defer>
+        <PaymentLinkWidget key={lead.id} lead={lead}/>
+      </LeadRecordSection>
+      <LeadRecordSection id={sectionId('documents')} title="Documents" icon={FileText} defer>
+        <DocumentsPanel key={lead.id} leadId={lead.id} uploadedBy={user?.name || 'Unknown'}/>
+      </LeadRecordSection>
 
       {/* Reminder Modal */}
       <Modal isOpen={isReminderModalOpen} onClose={() => setReminderModalOpen(false)} title="Set Follow-up">
