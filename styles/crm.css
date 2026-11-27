@@ -331,3 +331,61 @@ button, a { touch-action:manipulation; }
   .crm-dock-indicator { transition:transform .28s cubic-bezier(.22,.8,.22,1) }
   .crm-bottom-link:active svg { transform:scale(.92) }
 }
+
+/* The Travnivo studio uses a compact purple rail and a capsule for workspace shortcuts. */
+:root:not([data-theme="dark"]):not([data-theme="ocean"]) {
+  --crm-bg:#f4f1f8; --crm-muted-surface:#f6f3fa; --crm-border:#e8e2ee;
+  --crm-text:#29243f; --crm-muted:#686176; --crm-accent:#7150b0; --crm-accent-soft:#ede6f7;
+}
+:root { --studio-violet:#7656b4; --studio-ink:#302647 }
+:root[data-theme="dark"] {
+  --crm-bg:#1b1825; --crm-surface:#25202f; --crm-muted-surface:#2e293a; --crm-border:#41394e;
+  --crm-accent:#c4a5ef; --crm-accent-soft:#3d304e; --crm-text:#f1edf6; --crm-muted:#c0b6cc;
+}
+.crm-brand-mark {
+  border:1px solid #a68ace; background:linear-gradient(145deg,#aa89cc,#7654b2);
+  box-shadow:inset 0 1px 1px #ffffff70,0 3px 8px #43256020; color:#fff;
+}
+.crm-mobile-brand { display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;line-height:1.12;letter-spacing:-.04em;font-weight:550;color:var(--crm-text) }
+.crm-mobile-brand strong { display:block;font-size:1.1em;font-weight:760 }
+.crm-app .crm-new-lead { background:var(--studio-ink);color:#fff;border:1px solid #514261;border-radius:11px;box-shadow:0 3px 8px #32203d1c }
+.crm-topbar-actions { gap:3px }
+.crm-topbar { background:var(--crm-surface) }
+.crm-top-links { display:none }
+.crm-shell-profile { overflow:hidden;padding:3px }
+.crm-sidebar-nav { padding-top:14px }
+.crm-nav-link.is-active:not(.is-collapsed) { background:var(--crm-accent-soft);color:var(--crm-accent) }
+.crm-nav-link.is-collapsed.is-active { color:white;background:linear-gradient(145deg,#aa8bcd,#7856b3);box-shadow:inset 0 1px 0 #ffffff40,0 4px 10px #4a2b6b1c }
+.crm-menu-sections { display:grid;gap:14px }
+.crm-menu-sections h3 { font-size:11px;letter-spacing:.06em;color:var(--crm-muted);font-weight:700;text-transform:uppercase;margin:0 0 6px 8px }
+.crm-menu-grid { gap:4px }
+.crm-menu-grid .crm-nav-link { border:1px solid var(--crm-border);align-items:center;padding:8px 10px }
+.crm-shell-theme { color:var(--crm-muted) }
+@media(min-width:1024px) {
+  .crm-app { display:grid;grid-template-rows:56px minmax(0,1fr);grid-template-columns:auto minmax(0,1fr);border:8px solid var(--crm-border);border-radius:24px;overflow:hidden }
+  .crm-workspace { display:contents }
+  .crm-topbar { grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:1fr auto 1fr;height:auto;min-height:0;padding:0 16px 0 12px;gap:10px }
+  .crm-topbar-actions { justify-self:end }
+  .crm-top-links { display:flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--crm-border);background:var(--crm-muted-surface);border-radius:99px }
+  .crm-top-links a { border-radius:99px;padding:7px 13px;color:var(--crm-muted);font-size:12px;font-weight:600;white-space:nowrap }
+  .crm-top-links a[aria-current=page] { color:#fff;background:var(--studio-ink);box-shadow:0 2px 6px #2d214626 }
+  .crm-sidebar { grid-row:2;grid-column:1;min-height:0 }
+  .crm-sidebar.is-collapsed { width:62px }
+  .crm-sidebar.is-collapsed .crm-sidebar-nav { padding-inline:8px }
+  .crm-sidebar.is-collapsed .crm-nav-group + .crm-nav-group { border-top:1px solid var(--crm-border);margin-top:9px;padding-top:9px }
+  .crm-sidebar.is-collapsed .crm-nav-link { min-height:38px }
+  .crm-sidebar-footer { padding:5px;display:flex;justify-content:center }
+  .crm-main { grid-row:2;grid-column:2 }
+}
+@media(max-width:1023px) {
+  .crm-topbar { height:calc(52px + env(safe-area-inset-top));min-height:calc(52px + env(safe-area-inset-top));padding:max(0px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left)) }
+  .crm-topbar-actions .crm-icon-button,.crm-topbar-actions .crm-new-lead { width:44px;height:44px;min-height:44px;min-width:44px }
+  .crm-topbar-actions .crm-new-lead { width:auto;margin-left:0 }
+  .crm-topbar-actions .crm-shell-theme { display:none }
+  .crm-dock-indicator { background:linear-gradient(140deg,#9879c5,#7554ae);box-shadow:inset 0 1px 0 #ffffff38;left:calc(max(6px,env(safe-area-inset-left)) + 2px);width:calc((100% - max(6px,env(safe-area-inset-left)) - max(6px,env(safe-area-inset-right))) / 5 - 4px);transform:translateX(calc(var(--dock-index) * (100% + 4px))) }
+  .crm-bottom-nav .crm-bottom-link.is-active { color:white }
+}
+@media(max-width:380px) {
+  .crm-topbar-actions .crm-new-lead { width:44px;padding:0 }
+  .crm-topbar-actions .crm-new-lead span { display:none }
+}

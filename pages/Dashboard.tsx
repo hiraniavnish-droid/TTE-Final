@@ -60,9 +60,10 @@ import {
 import { useTheme } from '../contexts/ThemeContext';
 import { motion, useReducedMotion } from 'framer-motion';
 import { TravelDesk } from '../components/dashboard/TravelDesk';
+import { DeskAgenda } from '../components/dashboard/DeskAgenda';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Lead, ActivityLog } from '../types';
-import { getAgentColor } from './Leads';
+import { getAgentColor } from '../lib/agentColor';
 
 import { getPeriodRange, businessDate, dateBoundary, validDateRange, type DashboardPeriod } from '../lib/dashboardPeriods';
 
@@ -520,14 +521,14 @@ const AdminLeaderboard = ({ leads }: { leads: Lead[] }) => {
 
 // --- Standard Agent Dashboard Components ---
 
-const KPICard = ({ collectedLabel = 'Collected', pendingLabel = 'Pending', title, value, rawValue, formatFn, subtext, breakdown, icon: Icon, colorClass, onClick, delta, deltaLabel, emptyHint, extraFaded, collected, pending, loading }: any) => {
+const KPICard = ({ collectedLabel = 'Collected', pendingLabel = 'Pending', title, value, rawValue, formatFn, subtext, breakdown, icon: Icon, colorClass, onClick, delta, deltaLabel, emptyHint, extraFaded, collected, pending, loading, unavailable }: any) => {
 
     const empty = typeof rawValue === 'number' && rawValue === 0;
     const displayValue = empty && value === 'TBD' ? '₹0' : typeof rawValue === 'number' && formatFn ? <AnimatedNumber value={rawValue} format={formatFn}/> : value;
     return <div className="crm-kpi" role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick}
       onKeyDown={event => { if (onClick && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onClick(); } }}>
       <div className="crm-kpi-title"><span>{title}</span><Icon size={17} aria-hidden="true"/></div>
-      {loading ? <div className="h-8 w-24 bg-slate-100 rounded animate-pulse mt-3" role="status" aria-label={`Loading ${title}`}/> : <>
+      {unavailable ? <p className="crm-kpi-caption" role="status">Payment totals unavailable</p> : loading ? <div className="h-8 w-24 bg-slate-100 rounded animate-pulse mt-3" role="status" aria-label={`Loading ${title}`}/> : <>
         <h3 className="crm-kpi-value">{displayValue}</h3>
         {delta && <p className="crm-kpi-caption"><span className={delta.isUp === true ? 'text-emerald-600' : delta.isUp === false ? 'text-rose-600' : ''}>{delta.text}</span>{deltaLabel && ` vs ${deltaLabel}`}</p>}
         {subtext && <p className="crm-kpi-caption">{subtext}</p>}
@@ -730,9 +731,9 @@ const getOperationalLeads = (leads: Lead[], tab: OpTab) => {
 // --- Main Page Component ---
 
 export const Dashboard = () => {
-  const { leads, allLeads, reminders, activityLogs, isLoading: leadsLoading, loadError } = useLeads();
+  const { leads, allLeads, reminders, remindersReady, activityLogs, activityLogsReady, isLoading: leadsLoading, loadError } = useLeads();
   const { user, users } = useAuth();
-  const { paymentSummary, paymentSummaryLoaded } = usePaymentSummary();
+  const { paymentSummary, paymentSummaryLoaded, paymentSummaryError, refreshPaymentSummary } = usePaymentSummary();
   // Only the Revenue/Net Profit cards depend on payment data — everything else on the page
   // only needs `leads`, so gating the WHOLE page on payments too just makes it feel slow.
   // Skeleton the page on leads only; the two payment-dependent cards skeleton independently.
@@ -998,7 +999,7 @@ export const Dashboard = () => {
                 <Link to="/reminders" className="text-xs text-blue-500 hover:underline">View Agenda</Link>
             </div>
             <div className="space-y-3">
-                {tasksToday.length === 0 ? <div className="text-center py-8 opacity-50 text-sm">No pending tasks.</div> :
+                {!remindersReady ? <p className="p-4 text-sm">Awaiting your tasks…</p> : tasksToday.length === 0 ? <div className="text-center py-8 opacity-50 text-sm">No pending tasks.</div> :
                     tasksToday.map(task => (
                         <div key={task.id} className={cn("flex items-start gap-3 p-3 rounded-xl border", theme === 'light' ? "bg-white border-slate-100" : theme === 'ocean' ? "bg-blue-950/50 border-blue-800/40" : "bg-slate-800/60 border-slate-700/50")}>
                             <div className={cn("mt-0.5 p-1 rounded-full border", theme === 'light' ? "border-slate-300 text-slate-300" : "border-slate-500/50 text-slate-500/50")}><CheckSquare size={12} /></div>
@@ -1012,8 +1013,8 @@ export const Dashboard = () => {
   );
 
   const kpiSection = (
-    <div className="crm-kpi-grid">
-        {/* Revenue — double-wide anchor card */}
+    <section className="desk-performance" aria-label="Business overview">
+        <article className="desk-bookings">
         <motion.div
             className="h-full"
             initial={false}
@@ -1036,8 +1037,12 @@ export const Dashboard = () => {
                 emptyHint="Add a lead and close it to start tracking revenue"
                 onClick={() => handleNav('/leads?status=Won&report=financial')}
                 loading={!cashDataReady}
+                unavailable={paymentSummaryError}
             />
         </motion.div>
+        <TrendChart title="Enquiries by day" description="Created during this reporting period" data={enquiryTrend}/>
+        </article>
+        <div className="desk-secondary-metrics">
         <motion.div
             className="h-full"
             initial={false}
@@ -1062,6 +1067,7 @@ export const Dashboard = () => {
                 emptyHint="No cash movement in this period yet"
                 onClick={() => handleNav('/leads?status=Won&report=financial')}
                 loading={!cashDataReady}
+                unavailable={paymentSummaryError}
             />
         </motion.div>
         <motion.div
@@ -1092,8 +1098,20 @@ export const Dashboard = () => {
                 onClick={() => handleNav('/leads?status=New')}
             />
         </motion.div>
-    </div>
+        </div>
+        <DeskAgenda reminders={reminders} ready={remindersReady}/>
+    </section>
   );
+
+  const stageJourney = <section className="desk-journey" aria-label="Lead journey">
+    <header><h3>The lead journey</h3><span>{stats.activePipelineCount} active</span></header>
+    <div>{stats.funnelData.filter(stage => stage.name !== 'Won').map(stage => {
+      const StageIcon = stage.name === 'New' ? Users : stage.name === 'Contacted' ? Radio : stage.name === 'Discussion' ? Briefcase : Package;
+      return <button type="button" key={stage.name} onClick={() => handleNav('/leads?status=' + encodeURIComponent(stage.name))}>
+        <StageIcon size={16}/><strong><AnimatedNumber value={stage.value}/></strong><span>{stage.name}</span><ArrowRight size={14}/>
+      </button>;
+    })}</div>
+  </section>;
 
   const pipelineSection = stats.activePipelineCount > 0 ? (
     <Card className="flex flex-col gap-4">
@@ -1288,30 +1306,10 @@ export const Dashboard = () => {
 
   // Don't paint a figure until leads + payment records have both loaded — otherwise the
   // cash-basis Revenue/Net Profit cards flash ₹0 (or a stale number) before settling.
-  if (!dataReady) {
-    const pulse = theme === 'light' ? 'bg-slate-100' : 'bg-white/5';
-    return (
-      <div className="space-y-6 md:space-y-8 pb-20 px-2 md:px-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className={cn('h-7 w-48 max-w-full rounded-lg animate-pulse', pulse)} />
-          <div className={cn('h-9 w-60 max-w-full rounded-lg animate-pulse', pulse)} />
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
-          <div className={cn('col-span-2 h-40 rounded-xl animate-pulse', pulse)} />
-          <div className={cn('h-40 rounded-xl animate-pulse', pulse)} />
-          <div className={cn('h-40 rounded-xl animate-pulse', pulse)} />
-          <div className={cn('h-40 rounded-xl animate-pulse', pulse)} />
-        </div>
-        <div className={cn('h-64 rounded-2xl animate-pulse', pulse)} />
-        <div className={cn('h-96 rounded-2xl animate-pulse', pulse)} />
-      </div>
-    );
-  }
-
   return (
     <div className="crm-dashboard space-y-6 relative pb-4 min-w-0">
 
-      <TravelDesk name={user?.name || 'Expert'} overdue={overdueReminders} waiting={staleLeads} departing={departingLeads} />
+      <TravelDesk ready={dataReady} remindersReady={remindersReady} name={user?.name || 'Expert'} overdue={overdueReminders} waiting={staleLeads} departing={departingLeads} />
 
       <section className="desk-report-controls" aria-label="Report controls">
         <div className="desk-report-title">
@@ -1472,15 +1470,19 @@ export const Dashboard = () => {
         </div>
       </section>
 
+      {paymentSummaryError && <div role="status" className="crm-data-status has-error">
+        <span>Payment totals couldn’t load.</span><button onClick={refreshPaymentSummary}>Retry payments</button>
+      </div>}
       {/* Period filters apply to financial metrics and enquiry trends. */}
-      {isAdminGlobalView ? (
+      {!dataReady ? (loadError ? null : <div className="desk-pending-reports" aria-busy="true" aria-label="Loading dashboard figures"><i/><i/><i/></div>) : isAdminGlobalView ? (
         <>
           {[
             kpiSection,
-            <Card><TrendChart title="Enquiry trend" description="Enquiries created in the selected period, grouped by day" data={enquiryTrend}/></Card>,
+            stageJourney,
+
             compareSection,
-            <ActivityMonitor logs={activityLogs} />,
-            <ActivityHeatmap logs={activityLogs} />,
+            activityLogsReady ? <ActivityMonitor logs={activityLogs} /> : null,
+            activityLogsReady ? <ActivityHeatmap logs={activityLogs} /> : null,
             <div className="mb-8"><AdminLeaderboard leads={dashboardLeads} /></div>,
             mobileAnalyticsBar,
             pipelineSection ? <div className={showOnMobile('pipeline')}>{pipelineSection}</div> : null,
@@ -1503,9 +1505,10 @@ export const Dashboard = () => {
         <>
           {[
             kpiSection,
+            stageJourney,
             operationsSection,
             priorityGridSection,
-            <Card><TrendChart title="Enquiry trend" description="Enquiries created in the selected period, grouped by day" data={enquiryTrend}/></Card>,
+
             mobileAnalyticsBar,
             pipelineSection ? <div className={showOnMobile('pipeline')}>{pipelineSection}</div> : null,
             <div className={showOnMobile('funnel')}>{analyticsSection}</div>,

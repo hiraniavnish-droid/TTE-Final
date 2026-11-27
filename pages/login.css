@@ -13,7 +13,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(24px, 5vw, 72px);
-  background: #15382f;
+  background: #211a31;
   color: white;
 }
 .entry-landscape {
@@ -30,11 +30,11 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(168deg, rgb(16 46 38 / 68%), transparent 60%), linear-gradient(0deg, rgb(7 33 30 / 85%), transparent 46%);
+  background: linear-gradient(168deg, rgb(37 24 52 / 45%), transparent 60%), linear-gradient(0deg, rgb(24 17 39 / 83%), transparent 46%);
 }
 .entry-wordmark { display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:-.035em }
-.entry-compass { display:grid;place-items:center;width:34px;height:34px;border:1px solid #ffffff70;border-radius:11px;color:#fff;background:#183b3352 }
-.entry-caption span { display:block;font-size:12px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#e3f1d9 }
+.entry-compass { display:grid;place-items:center;width:34px;height:34px;border:1px solid #ffffff70;border-radius:11px;color:#fff;background:#69509385 }
+.entry-caption span { display:block;font-size:12px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#e1d5ff }
 .entry-caption h2 { margin:8px 0 0;font-weight:550;font-size:clamp(42px,6.3vw,90px);line-height:1.05;letter-spacing:-.065em }
 .entry-form { display:grid;place-items:center;padding:clamp(24px,5vw,72px);min-width:0 }
 .entry-form > div { width:min(100%,370px) }
@@ -47,7 +47,7 @@
 .entry-field input { min-width:0;width:100%;min-height:50px;background:transparent;font-size:16px;color:var(--crm-text);outline:none }
 .entry-field:has(input[aria-invalid="true"]) { border-color:#c34949 }
 .entry-form #login-error { color:#b43c3c }
-.entry-form .entry-submit { justify-content:space-between;width:100%;min-height:50px;margin-top:15px;border-color:#1c5744;background:#174735;color:#fff;border-radius:12px;padding-inline:17px }
+.entry-form .entry-submit { justify-content:space-between;width:100%;min-height:50px;margin-top:15px;border-color:#30263f;background:#30263f;color:#fff;border-radius:12px;padding-inline:17px }
 .entry-form .entry-submit:disabled { opacity:.62 }
 .entry-help { padding-top:20px;border-top:1px solid var(--crm-border);margin-top:27px!important;font-size:12px!important }
 @media(max-width:720px) {
@@ -71,3 +71,5 @@
   @keyframes entry-landscape-reveal { from { transform:scale(1.035) } to { transform:scale(1) } }
   @keyframes entry-caption-rise { from { opacity:.25;transform:translateY(8px) } to { opacity:1;transform:translateY(0) } }
 }
+
+.entry-caption h2 em { font-style:normal;color:#d7c2ff }

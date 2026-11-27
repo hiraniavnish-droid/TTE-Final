@@ -28,3 +28,21 @@
   .crm-lead-filters .crm-filter-more { order:0 }
   .crm-lead-filters .crm-filter-more button,.crm-lead-filters .crm-lead-export { min-height:44px }
 }
+
+.traveller-avatar {
+  position:relative;display:inline-grid;place-items:center;flex:none;overflow:hidden;
+  border-radius:50%;background:var(--crm-accent-soft);color:var(--crm-accent);font-size:11px;font-weight:700;
+}
+.traveller-avatar img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover }
+.traveller-avatar img[hidden] { display:none }
+.mobile-enquiry { box-shadow:0 4px 14px #38254409;border-radius:18px }
+.mobile-enquiry-name { display:flex;align-items:center;gap:10px }
+.mobile-enquiry-name > span:last-child { min-width:0;display:grid;gap:2px }
+.mobile-enquiry-name small { letter-spacing:.025em }
+.mobile-enquiry-trip { padding:8px 10px;border-radius:9px;background:var(--crm-muted-surface);color:var(--crm-muted) }
+.mobile-enquiry-source { padding-inline:2px }
+.mobile-enquiry-actions a:focus-visible { outline-color:var(--crm-accent) }
+.crm-mobile-pipeline [aria-label="Pipeline stage"] [aria-pressed="true"] { background:var(--studio-ink);border-color:var(--studio-ink);box-shadow:0 2px 6px #32244622 }
+.crm-lead-actions .ui-segments { border-radius:99px }
+.crm-lead-actions .ui-segments button { border-radius:99px }
+.crm-lead-actions .ui-segments button[aria-pressed="true"] { background:var(--studio-ink);color:#fff }

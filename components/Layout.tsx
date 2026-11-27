@@ -7,12 +7,20 @@ import { useLeads } from '../contexts/LeadContext';
 import { useTasks } from '../contexts/TaskContext';
 import { cn } from '../utils/helpers';
 import { localStore } from '../lib/browserStorage';
-import { AddLeadModal } from './AddLeadModal';
+import { PageLoader, NavigationBar } from './ui/PageLoader';
+
+const AddLeadModal = React.lazy(() => import('./AddLeadModal').then(module => ({ default: module.AddLeadModal })));
 import { GlobalSearch } from './GlobalSearch';
 import { UserAvatar } from './ui/UserAvatar';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
 import { useReminderNotifications } from '../hooks/useReminderNotifications';
+
+const topNavigation = [
+  { path: '/', label: 'Command center' },
+  { path: '/customers', label: 'Customer workspace' },
+  { path: '/payments', label: 'Payments' },
+];
 
 const navigation = [
   { path: '/', label: 'Overview', icon: LayoutDashboard, group: 'Workspace' },
@@ -33,14 +41,19 @@ const navigation = [
 export const Layout = () => {
   const { theme, setTheme } = useTheme();
   const { user, logout, logoutAllDevices } = useAuth();
-  const { reminders, loadError, retryLoad, isLoading, setAddLeadModalOpen } = useLeads();
+  const { reminders, loadError: leadLoadError, supportingLoadError, retryLoad, isLoading, isAddLeadModalOpen, setAddLeadModalOpen } = useLeads();
+  const loadError = leadLoadError || supportingLoadError;
   const { getPendingCount } = useTasks();
+  const [leadFormVisited, setLeadFormVisited] = useState(false);
+  useEffect(() => {
+    if (isAddLeadModalOpen) setLeadFormVisited(true);
+  }, [isAddLeadModalOpen]);
   const location = useLocation();
   const navigate = useNavigate();
   const mainRef = useRef<HTMLElement>(null);
   const [notificationMessage, setNotificationMessage] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(() => localStore.getItem('tte:sidebar-collapsed') === 'true');
+  const [collapsed, setCollapsed] = useState(() => localStore.getItem('tte:sidebar-collapsed') !== 'false');
   useReminderNotifications();
   const navItems = navigation.filter(item => !item.admin || user?.role === 'admin');
   const active = (path: string) => path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
@@ -73,7 +86,7 @@ export const Layout = () => {
   const navLink = (item: typeof navigation[number], mobile = false) => (
     <Link key={item.path} to={item.path} aria-current={active(item.path) ? 'page' : undefined}
       className={cn('crm-nav-link', active(item.path) && 'is-active', collapsed && !mobile && 'is-collapsed')}
-      title={!mobile && collapsed ? item.label : undefined} onClick={() => setMenuOpen(false)}>
+      aria-label={item.label} title={!mobile && collapsed ? item.label : undefined} onClick={() => setMenuOpen(false)}>
       <item.icon size={19} strokeWidth={1.8} aria-hidden="true" />
       {(mobile || !collapsed) && <span>{item.label}</span>}
       {item.path === '/reminders' && taskCount > 0 && <span className="crm-count">{taskCount > 99 ? '99+' : taskCount}</span>}
@@ -83,22 +96,11 @@ export const Layout = () => {
   return (
     <div className="crm-app" data-theme={theme}>
       <a className="crm-skip-link" href="#crm-main" onClick={e => { e.preventDefault(); mainRef.current?.focus(); }}>Skip to content</a>
-      <AddLeadModal />
+      {(isAddLeadModalOpen || leadFormVisited) && <React.Suspense fallback={<NavigationBar />}>
+        <AddLeadModal />
+      </React.Suspense>}
       <GlobalSearch />
       <aside className={cn('crm-sidebar', collapsed && 'is-collapsed')} aria-label="Main navigation">
-        <div className="crm-brand-row">
-          <Link to="/" className="crm-brand" aria-label="The Tourism Experts home">
-            <span className="crm-brand-mark"><Compass size={23} strokeWidth={1.8} /></span>
-            {!collapsed && <span>The Tourism<br /><strong>Experts</strong></span>}
-          </Link>
-          <button className="crm-icon-button crm-collapse" onClick={toggleSidebar} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}>
-            {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
-          </button>
-        </div>
-        <Button onClick={() => setAddLeadModalOpen(true)} className="crm-sidebar-new-lead" aria-label="New lead" title="New lead">
-          <Plus size={18}/>{!collapsed && <span>New lead</span>}
-        </Button>
-        <button className="crm-sidebar-search" onClick={search} aria-label="Search workspace"><Search size={17} />{!collapsed && <><span>Search anything</span><kbd>⌘ K</kbd></>}</button>
         <nav className="crm-sidebar-nav">
           {['Workspace', 'Sales tools', 'Operations'].map(group => <div className="crm-nav-group" key={group}>
             {!collapsed && <p className="crm-nav-label">{group}</p>}
@@ -106,22 +108,28 @@ export const Layout = () => {
           </div>)}
         </nav>
         <div className="crm-sidebar-footer">
-          <div className="crm-sidebar-account-row">
-          <button className="crm-account" onClick={() => setMenuOpen(true)} aria-label="Open account and workspace menu">
-            <UserAvatar name={user?.name || 'Expert'} size={34} />
-            {!collapsed && <><span><strong>{user?.name}</strong><small>{user?.role === 'admin' ? 'Administrator' : 'Travel consultant'}</small></span><ChevronRight size={15} /></>}
+          <button className="crm-icon-button crm-collapse" onClick={toggleSidebar} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}>
+            {collapsed ? <ChevronRight size={17}/> : <ChevronLeft size={17}/>}
           </button>
-          <button className="crm-icon-button" onClick={toggleTheme} aria-label={`Change theme, current ${theme}`} title={`Theme: ${theme}`}><ThemeIcon size={19}/></button>
-          </div>
         </div>
       </aside>
 
       <div className="crm-workspace">
         <header className="crm-topbar">
-          <Link to="/" className="crm-mobile-brand" aria-label="The Tourism Experts home"><span className="crm-brand-mark"><Compass size={20}/></span><span>The Tourism <strong>Experts</strong></span></Link>
+          <Link to="/" className="crm-mobile-brand" aria-label="The Tourism Experts home">
+            <span className="crm-brand-mark"><Compass size={21} strokeWidth={1.7}/></span>
+            <span>The Tourism <strong>Experts</strong></span>
+          </Link>
+          <nav className="crm-top-links" aria-label="Workspace shortcuts">
+            {topNavigation.map(item => <NavLink key={item.path} to={item.path} end={item.path === '/'}>{item.label}</NavLink>)}
+          </nav>
           <div className="crm-topbar-actions">
-            <button className="crm-icon-button" onClick={search} aria-label="Search workspace" title="Search workspace"><Search size={20}/></button>
-            <Button onClick={() => setAddLeadModalOpen(true)} className="crm-new-lead" aria-label="New lead"><Plus size={18}/><span>New lead</span></Button>
+            <button className="crm-icon-button" onClick={search} aria-label="Search workspace" title="Search workspace"><Search size={19}/></button>
+            <Button onClick={() => setAddLeadModalOpen(true)} className="crm-new-lead" aria-label="New lead"><Plus size={16}/><span>New lead</span></Button>
+            <button className="crm-icon-button crm-shell-theme" onClick={toggleTheme} aria-label={`Change theme, current ${theme}`} title={`Theme: ${theme}`}><ThemeIcon size={18}/></button>
+            <button className="crm-icon-button crm-shell-profile" onClick={() => setMenuOpen(true)} aria-label="Open account and workspace menu">
+              <UserAvatar name={user?.name || 'Expert'} size={30}/>
+            </button>
           </div>
         </header>
         <main id="crm-main" ref={mainRef} tabIndex={-1} className={cn('crm-main', isBoard && 'crm-main-board')}>
@@ -129,7 +137,7 @@ export const Layout = () => {
             {!isBoard && (loadError || isLoading) && <div role="status" className={cn('crm-data-status', loadError && 'has-error')}>
               <span>{loadError || 'Loading your workspace…'}</span>{loadError && <button onClick={retryLoad}>Try again <ArrowUpRight size={14}/></button>}
             </div>}
-            <Outlet />
+            <React.Suspense fallback={<PageLoader />}><Outlet /></React.Suspense>
           </div>
         </main>
         <nav className="crm-bottom-nav" aria-label="Mobile navigation" style={{ '--dock-index': dockIndex } as React.CSSProperties}>

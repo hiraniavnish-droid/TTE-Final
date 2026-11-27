@@ -2,7 +2,6 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLeads } from "../contexts/LeadContext";
 import { useTheme } from "../contexts/ThemeContext";
-import { useAuth } from "../contexts/AuthContext";
 import { Modal } from "./ui/Modal";
 import { EmptyState } from "./ui/EmptyState";
 import {
@@ -26,9 +25,8 @@ export const GlobalSearch: React.FC = () => {
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState(""),
     [active, setActive] = useState(0);
-  const { leads } = useLeads();
+  const { leads, setAddLeadModalOpen } = useLeads();
   const { setTheme } = useTheme();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -54,6 +52,7 @@ export const GlobalSearch: React.FC = () => {
     navigate(path);
   };
   const results = useMemo(() => {
+    if (!open) return [];
     const term = query.trim().toLowerCase();
     const records = leads
       .filter(
@@ -141,10 +140,7 @@ export const GlobalSearch: React.FC = () => {
         icon: Plus,
         action: () => {
           close();
-          setTimeout(
-            () => window.dispatchEvent(new CustomEvent("open-add-lead")),
-            0,
-          );
+          setAddLeadModalOpen(true);
         },
       },
       {
@@ -190,7 +186,7 @@ export const GlobalSearch: React.FC = () => {
         group === "Actions" ? 2 : group === "Customers" ? 1 : 0;
       return rank(a.group) - rank(b.group);
     });
-  }, [query, leads, navigate, setTheme, user?.role]);
+  }, [open, query, leads, navigate, setTheme, setAddLeadModalOpen]);
   useEffect(() => {
     setActive(0);
   }, [query, results.length]);

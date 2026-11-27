@@ -10,6 +10,8 @@ import './travel-desk.css';
 type Queue = 'overdue' | 'waiting' | 'departing';
 type Props = {
   name: string;
+  ready: boolean;
+  remindersReady: boolean;
   overdue: Reminder[];
   waiting: Lead[];
   departing: Lead[];
@@ -21,7 +23,7 @@ const queues = {
   departing: { icon: PlaneTakeoff, label: 'Departing soon', empty: 'No departures in the next seven days.' },
 };
 
-export function TravelDesk({ name, overdue, waiting, departing }: Props) {
+export function TravelDesk({ name, ready, remindersReady, overdue, waiting, departing }: Props) {
   const [queue, setQueue] = useState<Queue | null>(null);
   const [limit, setLimit] = useState(20);
   const today = new Date();
@@ -51,8 +53,9 @@ export function TravelDesk({ name, overdue, waiting, departing }: Props) {
         <div className="travel-desk-queues">
           {(Object.keys(queues) as Queue[]).map(key => {
             const { icon: Icon, label } = queues[key];
-            return <button key={key} type="button" aria-haspopup="dialog" onClick={() => { setLimit(20); setQueue(key); }}>
-              <span className="travel-desk-count"><Icon size={18}/><AnimatedNumber value={counts[key]}/><ArrowUpRight className="travel-desk-arrow" size={14}/></span>
+            const available = key === 'overdue' ? remindersReady : ready;
+            return <button key={key} type="button" aria-haspopup="dialog" disabled={!available} onClick={() => { setLimit(20); setQueue(key); }}>
+              <span className="travel-desk-count"><Icon size={18}/>{available ? <AnimatedNumber value={counts[key]}/> : <span aria-label="Awaiting records">—</span>}<ArrowUpRight className="travel-desk-arrow" size={14}/></span>
               <span className="travel-desk-label">{label}</span>
             </button>;
           })}

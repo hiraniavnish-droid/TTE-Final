@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Card } from './ui/Card';
 import { useTheme } from '../contexts/ThemeContext';
-import { useLeads } from '../contexts/LeadContext';
+import { useLeadHistory } from '../contexts/LeadContext';
 import { Lead } from '../types';
 import { cn } from '../utils/helpers';
 import toast from 'react-hot-toast';
@@ -31,7 +31,7 @@ const last10 = (raw: string) => String(raw || '').replace(/[^0-9]/g, '').slice(-
 
 export const WhatsAppChatWidget: React.FC<WhatsAppChatWidgetProps> = ({ lead, compact }) => {
   const { theme, getTextColor, getSecondaryTextColor, getInputClass } = useTheme();
-  const { interactions } = useLeads();
+  const { interactions, historyState, retryLoad } = useLeadHistory();
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [popupOpen, setPopupOpen] = useState(false);
@@ -183,7 +183,7 @@ export const WhatsAppChatWidget: React.FC<WhatsAppChatWidgetProps> = ({ lead, co
         theme === 'light' ? 'bg-[#e9f5ee]/40' : 'bg-black/10')}>
         {messages.length === 0 && (
           <div className={cn('text-center text-xs italic py-8', getSecondaryTextColor())}>
-            No WhatsApp messages yet. Send the first one below.
+            {historyState === 'ready' ? 'No WhatsApp messages yet.' : historyState === 'error' ? <button onClick={retryLoad}>Retry loading messages</button> : 'Loading message history…'}
           </div>
         )}
         {messages.map(renderBubble)}
@@ -248,7 +248,7 @@ export const WhatsAppChatWidget: React.FC<WhatsAppChatWidgetProps> = ({ lead, co
           >
             {messages.length === 0 && (
               <div className="text-center text-xs italic py-8 text-slate-500">
-                No WhatsApp messages yet. Send the first one below.
+                {historyState === 'ready' ? 'No WhatsApp messages yet.' : historyState === 'error' ? <button onClick={retryLoad}>Retry loading messages</button> : 'Loading message history…'}
               </div>
             )}
             {messages.map(renderBubble)}

@@ -20,9 +20,9 @@ export const Login = () => {
   };
   return <main className="entry-workspace">
     <section className="entry-atlas" aria-label="The Tourism Experts">
-      <img className="entry-landscape" src="/studio-assets/ambient-journey.webp" alt="" fetchPriority="high" />
+      <img className="entry-landscape" src="/studio-assets/travnivo-dark-journey.webp" alt="" fetchPriority="high" />
       <div className="entry-wordmark"><span className="entry-compass"><Compass size={21}/></span>The Tourism Experts</div>
-      <div className="entry-caption"><span>Team workspace</span><h2>Travel desk</h2></div>
+      <div className="entry-caption"><span>Team workspace</span><h2>Travel <em>desk.</em></h2></div>
     </section>
     <section className="entry-form" aria-labelledby="sign-in-title"><div>
       <h1 id="sign-in-title">Welcome back.</h1>

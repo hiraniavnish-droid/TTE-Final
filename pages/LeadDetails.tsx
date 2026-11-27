@@ -2,7 +2,7 @@ import { sessionStore } from '../lib/browserStorage';
 
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useLeads } from '../contexts/LeadContext';
+import { useLeadHistory, useLeads } from '../contexts/LeadContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { WorkspaceTabs, TabPanel, DateField, SearchSelect, SaveChangesBar } from '../components/ui/WorkspaceControls';
@@ -289,7 +289,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
   const { id: routeId } = useParams<{ id: string }>();
   const id=leadId || routeId;
   const navigate = useNavigate();
-  const { leads, updateLead, updateLeadStatus, deleteLead, getLeadInteractions, getLeadReminders, addInteraction, addReminder, isLoading, loadError, retryLoad } = useLeads();
+  const { leads, updateLead, updateLeadStatus, deleteLead, getLeadInteractions, getLeadReminders, addInteraction, addReminder, isLoading, loadError, retryLoad } = useLeadHistory();
   const { user, users } = useAuth();
   const { theme, getTextColor, getSecondaryTextColor, getInputClass } = useTheme();
 

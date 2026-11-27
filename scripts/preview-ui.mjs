@@ -20,6 +20,9 @@ const server=http.createServer(async(req,res)=>{
   let rows=tables[url.pathname.split('/').pop()]||[];
   const select=url.searchParams.get('select');
   for(const [key,value]of url.searchParams){if(value.startsWith('eq.'))rows=rows.filter(row=>String(row[key])===value.slice(3));}
+  const offset=Number(url.searchParams.get('offset')||0);
+  const limit=Number(url.searchParams.get('limit')||rows.length);
+  rows=rows.slice(offset,offset+limit);
   const single=req.headers.accept?.includes('vnd.pgrst.object');
   return json(res,single?(rows[0]||null):rows);
  }

@@ -17,7 +17,6 @@ import { Card } from '../components/ui/Card';
 import { Lead } from '../types';
 import { STATUS_COLUMNS } from '../constants';
 import { cn, formatDate } from '../utils/helpers';
-import { getAgentColor } from './Leads'; // Import helper
 import {
   Search,
   User,

@@ -154,30 +154,23 @@ const getAvatarGradient = (name: string): string => {
   return AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length];
 };
 
-const AGENT_COLORS = [
-  'bg-indigo-500 text-white border-indigo-300',
-  'bg-amber-500 text-white border-amber-300',
-  'bg-emerald-500 text-white border-emerald-300',
-  'bg-rose-500 text-white border-rose-300',
-  'bg-sky-500 text-white border-sky-300',
-  'bg-violet-500 text-white border-violet-300',
-  'bg-orange-500 text-white border-orange-300',
-  'bg-teal-500 text-white border-teal-300',
-];
-export const getAgentColor = (name: string | undefined | null): string => {
-  if (!name) return AGENT_COLORS[0];
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = ((hash << 5) - hash + name.charCodeAt(i)) >>> 0;
-  }
-  return AGENT_COLORS[hash % AGENT_COLORS.length];
-};
-
 const getInitials = (name: string): string => {
   const parts = name.trim().split(/\s+/);
   if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
   return name.slice(0, 2).toUpperCase();
 };
+
+// The same decorative illustration follows a record between the board, list and phone views.
+function TravellerAvatar({ lead, size = 36 }: { lead: Lead; size?: number }) {
+  let hash = 0;
+  for (const character of lead.id) hash = (31 * hash + character.charCodeAt(0)) >>> 0;
+  const number = String(hash % 10 + 1).padStart(2, '0');
+  return <span className="traveller-avatar" style={{ width: size, height: size }} aria-hidden="true">
+    {getInitials(lead.name)}
+    <img src={`/studio-assets/avatar-${number}.webp`} alt="" width={size} height={size}
+      loading="lazy" decoding="async" onError={event => { event.currentTarget.hidden = true; }}/>
+  </span>;
+}
 
 const getBandStyle = (urgencyColor: string): string => {
   if (urgencyColor === 'red') return 'linear-gradient(90deg, #ef4444, #f97316)';
@@ -236,8 +229,6 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
   const waLink = `https://wa.me/${lead.contact.phone.replace(/[^0-9]/g, '')}`;
   const budget = lead.tripDetails.budget > 0 ? formatCompactCurrency(lead.tripDetails.budget) : null;
   const profit = lead.commercials ? lead.commercials.sellingPrice - lead.commercials.netCost : null;
-  const initials = getInitials(lead.name);
-  const avatarGradient = getAvatarGradient(lead.name);
 
   // ── Payment flag — only meaningful once a deal is Won ──────────────────────
   const expectedAmount = lead.commercials?.sellingPrice || 0;
@@ -279,16 +270,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
       title={urgencyTooltip}
     >
       <div className="flex items-start gap-2.5">
-        {/* Monogram avatar — unique colour per lead for fast scanning */}
-        <div
-          className={cn(
-            'rounded-xl flex items-center justify-center font-black text-white shrink-0 shadow-sm ring-1 ring-black/5',
-            compact ? 'w-7 h-7 text-[9.5px]' : 'w-9 h-9 text-[12px]'
-          )}
-          style={{ background: avatarGradient }}
-        >
-          {initials}
-        </div>
+        <TravellerAvatar lead={lead} size={compact ? 30 : 38}/>
 
         <div className="flex-1 min-w-0">
           {/* Name — its own full-width line so it's never squeezed by the
@@ -437,8 +419,8 @@ const MobileLeadCard: React.FC<MobileLeadCardProps> = ({ lead, onStatusChange })
     <article className="mobile-enquiry" data-urgency={urgency}>
       <div className="mobile-enquiry-heading">
         <Link to={leadPath} className="mobile-enquiry-name">
-          {lead.leadCode && <small>{lead.leadCode}</small>}
-          <strong>{lead.name}</strong>
+          <TravellerAvatar lead={lead}/>
+          <span><strong>{lead.name}</strong>{lead.leadCode && <small>{lead.leadCode}</small>}</span>
         </Link>
         <label className="mobile-enquiry-stage" data-stage={lead.status}>
           <span>{lead.status}</span>
@@ -629,8 +611,6 @@ const OverviewLeadCard: React.FC<{
   const isRed = urgencyColor === 'red';
   const hasUrgency = !!urgencyColor;
   const bandStyle = getBandStyle(urgencyColor);
-  const initials = getInitials(lead.name);
-  const avatarGradient = getAvatarGradient(lead.name);
 
   const { adults, children } = lead.tripDetails.paxConfig;
   const paxStr = [adults > 0 ? `${adults}A` : '', children > 0 ? `${children}C` : ''].filter(Boolean).join(' · ') || null;
@@ -673,12 +653,7 @@ const OverviewLeadCard: React.FC<{
       <div className="p-4 pb-3">
         {/* Row 1: Avatar + Name + Time */}
         <div className="flex items-start gap-2.5 mb-3">
-          <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-[13px] font-black text-white shrink-0"
-            style={{ background: avatarGradient }}
-          >
-            {initials}
-          </div>
+          <TravellerAvatar lead={lead} size={40}/>
           <div className="flex-1 min-w-0">
             <div className={cn('text-[14px] font-bold tracking-tight truncate leading-tight', theme === 'light' ? 'text-slate-900' : 'text-white')}>
               {lead.name}
