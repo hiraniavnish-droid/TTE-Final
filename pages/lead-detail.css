@@ -1,0 +1,89 @@
+.lead-identity-card.travel-lead-header {
+  position: relative;
+  isolation: isolate;
+  gap: 8px;
+  padding: clamp(9px, 1.5vw, 16px);
+  margin-bottom: 6px;
+  background: radial-gradient(ellipse at 0 0, var(--crm-accent-soft), transparent 65%), var(--crm-surface);
+}
+.lead-identity { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.lead-identity > .crm-initials { flex: none; }
+.lead-identity .lead-back { flex: none; min-width: 44px; min-height: 44px; padding: 0; }
+.lead-identity-name { flex: 1; min-width: 0; }
+.lead-identity-name h1 {
+  color: var(--crm-text); font-size: clamp(20px, 3vw, 33px);
+  line-height: 1.09; letter-spacing: -.055em; font-weight: 735; overflow-wrap: anywhere;
+}
+.lead-identity-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px;
+  color: var(--crm-muted); font-size: 11px; margin-top: 2px;
+}
+.lead-identity-stage { padding: 2px 6px; border-radius: 6px; color: var(--crm-accent); background: var(--crm-accent-soft); font-weight: 680; }
+.lead-identity-stage[data-stage="Won"] { color: var(--crm-success); background: var(--crm-success-soft); }
+.lead-identity-stage[data-stage="Lost"] { color: var(--guide-danger); background: var(--crm-danger-soft); }
+.lead-fact-strip {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 2px 11px; min-width: 0;
+  color: var(--crm-muted); font-size: 11px;
+}
+.lead-fact-strip > span { display: flex; gap: 4px; align-items: center; min-width: 0; overflow-wrap: anywhere; }
+.lead-fact-strip svg { flex: none; }
+.lead-fact-strip .lead-budget { color: var(--crm-success); font-weight: 700; }
+
+.lead-quick-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.lead-quick-actions > :is(a,button), .lead-quick-more > summary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; min-width: 0;
+  padding-inline: 10px; border: 1px solid var(--crm-border); border-radius: 9px;
+  background: var(--crm-muted-surface); color: var(--crm-text); font-size: 12px; font-weight: 680; cursor: pointer;
+}
+.lead-quick-actions svg { flex: none; }
+.lead-quick-actions > .lead-call { background: var(--crm-primary); border-color: var(--crm-primary); color: var(--crm-on-primary); }
+.lead-quick-actions > .lead-message { background: var(--crm-accent-soft); color: var(--crm-accent); }
+.lead-quick-more > summary { list-style: none; }
+.lead-quick-more > summary::-webkit-details-marker { display: none; }
+.lead-identity-card:has(.lead-quick-more[open]) { z-index: 5; }
+.lead-menu-actions {
+  position: absolute; z-index: 2; inset: calc(100% - 5px) 8px auto auto; width: min(240px, calc(100% - 16px));
+  display: grid; gap: 4px; padding: 6px; border-radius: 12px; border: 1px solid var(--crm-border);
+  background: var(--crm-surface); box-shadow: var(--crm-shadow);
+}
+.lead-menu-actions > :is(a,button) { display: flex; justify-content: start; align-items: center; gap: 7px; min-height: 44px; padding: 6px 9px; border-radius: 8px; font-size: 12px; }
+.lead-menu-actions > a:hover { background: var(--crm-muted-surface); }
+.lead-identity-card :is(button, a, summary):focus-visible { outline: 2px solid var(--crm-accent); outline-offset: -2px; }
+
+.lead-overview-progress { margin-bottom: 8px; }
+.lead-overview-progress .crm-workflow { gap: 5px; }
+.lead-overview-progress .crm-workflow-step { min-height: 48px; padding: 5px 7px; gap: 5px; }
+.lead-overview-progress .crm-workflow-number { width: 22px; height: 22px; font-size: 10px; }
+.lead-overview-progress .crm-workflow-step small { display: none; }
+.lead-overview-progress .crm-workflow-step strong { margin: 0; text-wrap: balance; font-size: 11px; line-height: 1.12; }
+.lead-overview-grid, .lead-conversation-layout {
+  display: grid; align-items: start; gap: 9px; grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lead-overview-card {
+  min-width: 0; padding: 9px 12px; border: 1px solid var(--crm-border); border-radius: 13px;
+  background: var(--crm-surface); color: var(--crm-text);
+}
+.lead-overview-card > header { display: flex; align-items: center; gap: 6px; min-height: 36px; color: var(--crm-accent); }
+.lead-overview-card h2 { color: var(--crm-text); font-weight: 730; font-size: 13px; }
+.lead-overview-card > p, .lead-overview-meta { color: var(--crm-muted); font-size: 12px; }
+.lead-overview-count { margin-inline-start: auto; border-radius: 6px; background: var(--crm-accent-soft); font-size: 11px; padding: 1px 6px; }
+.lead-next-task { display: block; font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
+.lead-overview-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; }
+.lead-overview-meta > span { border-radius: 6px; padding: 2px 5px; font-size: 10px; font-weight: 680; }
+.lead-remaining-tasks summary, .lead-activity-link { min-height: 44px; cursor: pointer; font-size: 11px; color: var(--crm-accent); align-content: center; }
+.lead-remaining-tasks ul { display: grid; gap: 5px; font-size: 12px; color: var(--crm-muted); }
+.lead-activity-link { margin-inline-start: auto; padding-inline: 4px; }
+.lead-activity-kind { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; font-size: 12px; }
+.lead-activity-kind select { padding-inline: 7px; background: var(--crm-muted-surface); color: var(--crm-text); border: 1px solid var(--crm-border); border-radius: 8px; }
+
+@media (max-width: 767px) {
+  .lead-quick-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(42px, 1fr); }
+  .lead-quick-actions > :is(a,button), .lead-quick-more > summary {
+    flex-direction: column; justify-content: center; gap: 2px; padding: 0 1px;
+    width: 100%; font-size: 9px; min-height: 44px;
+  }
+  .lead-overview-grid, .lead-conversation-layout { grid-template-columns: minmax(0, 1fr); }
+  .lead-overview-progress .crm-workflow { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .lead-overview-progress .crm-workflow-step { text-align: center; flex-direction: column; justify-content: center; min-height: 64px; padding: 4px 2px; }
+  .lead-overview-progress .crm-workflow-step strong { font-size: 10px; }
+}

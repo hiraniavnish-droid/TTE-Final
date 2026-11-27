@@ -13,8 +13,7 @@
 .crm-app .crm-top-links a[aria-current=page] { background:var(--desk-ink);color:#fff }
 .crm-app .crm-dock-indicator { background:var(--desk-ink);border-radius:12px;box-shadow:inset 0 1px 0 #7a90ae45 }
 .crm-directory-heading { display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px;row-gap:2px }
-.crm-app .crm-directory-heading h1,
-.travel-lead-header .crm-lead-heading h1 {
+.crm-app .crm-directory-heading h1 {
   color:var(--crm-text);font-family:inherit;
   font-size:clamp(28px,3vw,39px);line-height:1.08;font-weight:660;letter-spacing:-.055em;
 }
@@ -36,21 +35,6 @@
   min-width:0;background:var(--crm-surface);border:1px solid var(--crm-border);border-radius:18px;
   box-shadow:0 4px 20px #0f1a2906;padding:clamp(12px,2vw,22px);display:grid;gap:14px;margin-bottom:14px;
 }
-.travel-lead-header .crm-lead-heading { flex-wrap:wrap;min-width:0 }
-.travel-lead-header .crm-lead-heading > button:first-child { display:grid;place-content:center;width:44px;min-height:44px;opacity:.85;background:var(--crm-muted-surface);color:var(--crm-text);border-radius:50% }
-.travel-lead-header .crm-lead-heading h1 { overflow-wrap:anywhere;flex:1 1 110px;max-width:fit-content }
-.travel-lead-facts { padding-top:4px;max-width:100% }
-.travel-lead-facts > div:empty { display:none }
-.travel-lead-tools { display:flex;align-items:start;flex-wrap:wrap;gap:7px;padding-top:12px;border-top:1px solid var(--crm-border) }
-.travel-lead-tools > a,.travel-lead-more > summary { min-height:44px;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;border-radius:9px;font-weight:650;font-size:13px;cursor:pointer }
-.travel-lead-tools > .travel-contact-message { color:var(--crm-accent);background:var(--crm-accent-soft) }
-.travel-lead-tools > .travel-contact-call { color:var(--crm-on-primary);background:var(--crm-primary) }
-.travel-lead-more summary { color:var(--crm-text);background:var(--crm-muted-surface);border:1px solid var(--crm-border);list-style:none }
-.travel-lead-more summary::-webkit-details-marker {display:none}
-.travel-lead-more summary::after { content:'+';font-size:16px }
-.travel-lead-more[open] { flex-basis:100% }
-.travel-lead-more[open] summary::after { content:'−' }
-.travel-lead-more > div { margin-top:8px;display:flex;flex-wrap:wrap;gap:8px }
 @media(min-width:1024px){
   .crm-app .crm-sidebar { background:#112440;border-color:#304767;color:#e7ecf3 }
   .crm-app .crm-sidebar .crm-nav-link,.crm-app .crm-sidebar .crm-icon-button { color:#bfc9d7 }
@@ -66,12 +50,6 @@
   #booking-directory-filters[data-open=false] {display:none}
   .travel-customers .booking-filters { padding:12px }
   .travel-customers .booking-filters > .flex > .flex { min-width:0;flex-wrap:wrap }
-  .travel-lead-tools { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .travel-lead-tools > * { width:100% }
-  .travel-lead-more summary { width:100% }
-  .travel-lead-more[open] { grid-column:1/-1 }
-  .travel-lead-header .crm-lead-heading h1 { font-size:26px }
-  .travel-lead-facts { column-gap:12px;font-size:12px }
   .crm-app .crm-lead-filters .ui-search { min-height:44px }
 }
 @media(max-width:359px){
@@ -79,8 +57,7 @@
   .travel-lead-header { border-radius:12px }
 }
 @media(prefers-reduced-motion:no-preference){
-  .travel-lead-tools a,.booking-filter-toggle svg { transition:transform .16s ease }
-  .travel-lead-tools a:active { transform:scale(.97) }
+  .booking-filter-toggle svg { transition:transform .16s ease }
 }
 .customer-record-name { display:flex;align-items:center;gap:8px;min-width:0 }
 .customer-record-name label { display:grid;place-items:center;min-height:36px;min-width:24px }
@@ -169,18 +146,14 @@
   flex:none;display:grid;place-items:center;width:43px;height:43px;border-radius:16px;
   background:var(--crm-accent-soft);box-shadow:inset 0 1px 2px var(--crm-edge-light),inset 0 -2px 3px var(--crm-elevation);
 }
-.travel-customers .booking-filter-toggle,.travel-lead-more > summary {
+.travel-customers .booking-filter-toggle {
   background:var(--crm-muted-surface);border-radius:12px;
   box-shadow:inset 0 1px 1px var(--crm-edge-light),0 2px 3px var(--crm-elevation);
 }
-.travel-customers .booking-filter-toggle[aria-expanded=true],.travel-lead-more[open] > summary {
+.travel-customers .booking-filter-toggle[aria-expanded=true] {
   background:var(--crm-recess);box-shadow:inset 0 2px 3px var(--crm-elevation),inset 0 -1px 0 var(--crm-edge-light);
 }
 .travel-lead-header { border-radius:15px;box-shadow:inset 0 1px 1px var(--crm-edge-light),0 6px 14px -9px var(--crm-elevation) }
-.travel-lead-tools > a {
-  border-radius:13px;box-shadow:inset 0 1px 1px #ffffff48,inset 0 -2px 2px #131c292e,0 2px 3px var(--crm-elevation);
-}
-.travel-lead-tools > a:active { box-shadow:inset 0 2px 4px #0f1a294d }
 @media(max-width:767px){
   .travel-customers .ui-table-mobile { background:var(--crm-muted-surface);padding:6px }
   .travel-customers .ui-table-mobile article {

@@ -1,3 +1,4 @@
+import './lead-detail.css';
 import { LeadAvatar } from '../components/ui/UserAvatar';
 import { LeadAvatarPicker } from '../components/leads/LeadAvatarPicker';
 import { sessionStore } from '../lib/browserStorage';
@@ -59,6 +60,7 @@ import {
   BarChart3,
   Trophy,
   ExternalLink,
+  Ellipsis,
   Send,
   XCircle,
   RefreshCw,
@@ -326,6 +328,9 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
 
   const interactions = getLeadInteractions(lead.id);
   const reminders = getLeadReminders(lead.id);
+  const upcoming = reminders.filter(reminder => !reminder.isCompleted)
+      .sort((first, second) => new Date(first.dueDate).getTime() - new Date(second.dueDate).getTime());
+  const [nextFollowUp] = upcoming;
 
   const handleStepClick = (status: LeadStatus, stepName: string, isRevert: boolean) => {
       if (isRevert) {
@@ -478,7 +483,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
   };
 
   const editInputClass = cn(
-      "bg-transparent border-b border-gray-500/30 focus:border-slate-900 outline-none w-full transition-colors pb-1 text-sm font-medium",
+      "bg-transparent border-b border-gray-500/30 focus:border-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--crm-accent)] w-full transition-colors pb-1 text-sm font-medium",
       getTextColor()
   );
 
@@ -527,7 +532,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                                           <span className="font-mono text-sm">{lead.contact.phone}</span>
                                           <div className="flex gap-2">
                                               <DialButton phoneNumber={lead.contact.phone} className="w-8 h-8" />
-                                              <a aria-label={`Message ${lead.name} on WhatsApp`} href={`https://wa.me/${lead.contact.phone.replace(/[^0-9]/g, '')}`} target="_blank" className={cn("w-8 h-8 flex items-center justify-center rounded-full bg-green-50 text-green-600 hover:bg-green-100 transition-all active:scale-90")}>
+                                              <a aria-label={`Message ${lead.name} on WhatsApp`} href={`https://wa.me/${lead.contact.phone.replace(/[^0-9]/g, '')}`} target="_blank" rel="noreferrer" className={cn("w-8 h-8 flex items-center justify-center rounded-full bg-green-50 text-green-600 hover:bg-green-100 transition-all active:scale-90")}>
                                                   <MessageCircle size={14} strokeWidth={2.5} />
                                               </a>
                                           </div>
@@ -671,113 +676,86 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
           onSave={handleVendorSave}
       />
 
-      {/* Header Section */}
-      <div className="travel-lead-header">
-          <div>
-              <div className="crm-lead-heading flex items-center gap-2.5 mb-2">
-                  <Button disabled={profileSaving} variant="ghost" onClick={() => { if(embedded){onClose?.();return;} const target=sessionStore.getItem(`tte-lead-workspace:${user?.id || 'anonymous'}:return`); navigate(target?.startsWith('/leads?') ? target : '/leads'); }} aria-label="Back to lead workspace" className="p-0 h-auto hover:bg-transparent opacity-40 hover:opacity-100 active:scale-90 transition">
-                      <ArrowLeft size={20} strokeWidth={2.5} />
-                  </Button>
-                  <LeadAvatar lead={isEditing ? formData : lead} size={40}/>
-                  <h1 className={cn("min-w-0 text-xl md:text-2xl font-bold tracking-tight break-words", getTextColor())}>{lead.name}</h1>
-                  <LeadCodeChip code={lead.leadCode} size="md" />
-
-              </div>
-
-              <div className={cn("travel-lead-facts flex flex-wrap items-center gap-x-4 gap-y-2 text-sm", getSecondaryTextColor())}>
-                  <div className="flex items-center gap-1.5">
-                      <MapPin size={15} strokeWidth={2} className="opacity-50" />
-                      <span className="font-medium">{lead.tripDetails.destination}</span>
-                  </div>
-                  <div className="h-3.5 w-px bg-current opacity-20"></div>
-                  <div className="flex items-center gap-1.5">
-                      <Calendar size={15} strokeWidth={2} className="opacity-50" />
-                      <span className="font-mono">{formatDate(lead.tripDetails.startDate)}</span>
-                  </div>
-                  <div className="h-3.5 w-px bg-current opacity-20"></div>
-                  <div className="flex items-center gap-1.5">
-                      <DollarSign size={15} strokeWidth={2.5} className="text-emerald-500" />
-                      <span className="font-mono font-bold tracking-tight crm-text-success">{formatCurrency(lead.tripDetails.budget)}</span>
-                  </div>
-                  <div className="h-3.5 w-px bg-current opacity-20"></div>
-                  <div className="flex items-center gap-1.5">
-                      <Users size={15} strokeWidth={2} className="opacity-50" />
-                      <span>{lead.tripDetails.paxConfig.adults}A {lead.tripDetails.paxConfig.children > 0 && `${lead.tripDetails.paxConfig.children}C`}</span>
-                  </div>
-              </div>
+      <header className="travel-lead-header lead-identity-card atlas-heading">
+        <div className="lead-identity">
+          {!embedded && <Button disabled={profileSaving} variant="ghost"
+            onClick={() => {
+              const target = sessionStore.getItem(`tte-lead-workspace:${user?.id || 'anonymous'}:return`);
+              navigate(target?.startsWith('/leads?') ? target : '/leads');
+            }} aria-label="Back to lead workspace" className="lead-back">
+            <ArrowLeft size={18} aria-hidden="true"/>
+          </Button>}
+          <LeadAvatar lead={isEditing ? formData : lead} size={40}/>
+          <div className="lead-identity-name">
+            <h1>{lead.name}</h1>
+            <div className="lead-identity-meta">
+              <LeadCodeChip code={lead.leadCode}/>
+              <span className="lead-identity-stage" data-stage={lead.status}>{lead.status}</span>
+              {lead.assignedTo && <span title="Lead owner">{lead.assignedTo}</span>}
+            </div>
           </div>
+        </div>
+        <div className="lead-fact-strip">
+          {lead.tripDetails.destination && <span><MapPin size={14} aria-hidden="true"/>{lead.tripDetails.destination}</span>}
+          {lead.tripDetails.startDate && <span><Calendar size={14} aria-hidden="true"/>{formatDate(lead.tripDetails.startDate)}</span>}
+          <span><Users size={14} aria-hidden="true"/>{lead.tripDetails.paxConfig.adults} adults{lead.tripDetails.paxConfig.children ? ` · ${lead.tripDetails.paxConfig.children} kids` : ''}</span>
+          {lead.tripDetails.budget > 0 && <span className="lead-budget" title="Budget">{formatCurrency(lead.tripDetails.budget)}</span>}
+        </div>
+        <div className="lead-quick-actions">
+          {lead.contact?.phone && /[0-9]/.test(lead.contact.phone) && <>
+            <a className="lead-call" href={`tel:${lead.contact.phone}`}><Phone size={16} aria-hidden="true"/>Call</a>
+            <a className="lead-message" href={`https://wa.me/${lead.contact.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden="true"/>WhatsApp</a>
+          </>}
+          <button type="button" onClick={() => setReminderModalOpen(true)}><Clock size={16} aria-hidden="true"/>Follow-up</button>
+          <button type="button" disabled={profileSaving} aria-label={isEditing ? 'Cancel Edit' : 'Edit Lead'}
+            onClick={() => { if (isEditing) discardProfile(); else { setIsEditing(true); setDetailTab('trip'); } }}>
+            {isEditing ? <X size={16} aria-hidden="true"/> : <Pencil size={16} aria-hidden="true"/>}
+            {isEditing ? 'Cancel' : 'Edit'}
+          </button>
+          <details className="lead-quick-more">
+            <summary aria-label="More actions" title="More actions"><Ellipsis size={19} aria-hidden="true"/><span>More</span></summary>
+            <div className="lead-menu-actions">
+              <Button variant="secondary" onClick={handleCopyBrief}><ClipboardList size={16}/>Copy brief</Button>
+              {lead.contact.email && <a href={`mailto:${lead.contact.email}`}><Mail size={16} aria-hidden="true"/>Email</a>}
+              {lead.status === 'Lost' ? <Button variant="secondary" onClick={() => handleStepClick('New', 'Reactivate', false)}><RefreshCw size={16}/>Reactivate</Button>
+                : <Button variant="secondary" onClick={() => handleStepClick('Lost', 'Lost', false)}><XCircle size={16}/>Mark as lost</Button>}
+              <Button aria-label="Delete lead" variant="danger" onClick={handleDeleteLead}><Trash2 size={16}/>Delete lead</Button>
+            </div>
+          </details>
+        </div>
+      </header>
 
-          <div className="travel-lead-tools">
-              {lead.contact?.phone && /[0-9]/.test(lead.contact.phone) && <>
-                <a className="travel-contact-call" href={`tel:${lead.contact.phone}`}><Phone size={16}/>Call</a>
-                <a className="travel-contact-message" href={`https://wa.me/${lead.contact.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><MessageCircle size={16}/>WhatsApp</a>
-              </>}
-              <Button variant="secondary" disabled={profileSaving} onClick={() => { if (isEditing) discardProfile(); else { setIsEditing(true); setDetailTab('trip'); } }}>
-                  {isEditing ? <X size={16} /> : <Pencil size={16} />}
-                  {isEditing ? 'Cancel Edit' : 'Edit Lead'}
-              </Button>
-              <details className="travel-lead-more"><summary>More actions</summary><div>
-              <Button variant="secondary" onClick={handleCopyBrief}>
-                  <ClipboardList size={16} /> Copy Brief
-              </Button>
-              {lead.status === 'Lost' ? (
-                  <Button
-                      onClick={() => handleStepClick('New', 'Reactivate', false)}
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white border-none"
-                  >
-                      <RefreshCw size={16} /> Reactivate
-                  </Button>
-              ) : (
-                  <Button
-                      onClick={() => handleStepClick('Lost', 'Lost', false)}
-                      className="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 hover:border-red-400"
-                  >
-                      <XCircle size={16} /> Mark as Lost
-                  </Button>
-              )}
-              <Button aria-label="Delete lead" variant="danger" onClick={handleDeleteLead} >
-                  <Trash2 size={16} /> Delete lead
-              </Button>
-              </div></details>
-          </div>
-      </div>
-
-      <WorkspaceTabs id="lead-detail" label="Lead sections" value={detailTab} onChange={setDetailTab} options={[{ value: 'overview', label: 'Overview' }, { value: 'trip', label: 'Trip details' }, { value: 'quotes', label: 'Quotations' }, { value: 'payments', label: 'Payments' }, { value: 'activity', label: 'Activity & chat' }, { value: 'documents', label: 'Documents' }]}/>
-      <TabPanel id="lead-detail" value="overview" active={detailTab}>{detailTab === 'overview' && <div className="grid grid-cols-1 xl:grid-cols-3 gap-4"><div className="xl:col-span-2 space-y-4"><Card>
-                  <WorkflowStepper currentStatus={lead.status} onStepClick={handleStepClick} />
-              </Card>{profileContent}</div><aside className="space-y-4"><div className="grid grid-cols-2 gap-3">
-                  <Button className="w-full justify-center" onClick={() => setReminderModalOpen(true)}>
-                      <Clock size={16} /> Set Reminder
-                  </Button>
-                  <Button variant="secondary" className="w-full justify-center" onClick={() => {
-                      const subject = `Trip Proposal: ${lead.tripDetails.destination}`;
-                      const body = `Hi ${lead.name},\n\nPlease find the attached proposal...`;
-                      window.open(`mailto:${lead.contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
-                  }}>
-                      <Mail size={16} /> Email
-                  </Button>
-              </div><Card noPadding className="max-h-[300px] flex flex-col">
-                  <div className={cn("p-4 border-b border-gray-500/10 flex justify-between items-center", theme === 'light' ? 'bg-slate-50/50' : 'bg-white/5')}>
-                      <span className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>Pending Tasks</span>
-                      <span className={cn("text-xs px-2 py-0.5 rounded-full font-bold", theme === 'light' ? 'bg-slate-200 text-slate-600' : 'bg-white/10 text-white')}>{reminders.filter(r => !r.isCompleted).length}</span>
-                  </div>
-                  <div className="overflow-y-auto p-2 space-y-1">
-                      {reminders.filter(r => !r.isCompleted).length === 0 && (
-                          <div className="p-4 text-center opacity-40 text-xs italic">No pending tasks. Good job!</div>
-                      )}
-                      {reminders.filter(r => !r.isCompleted).map(r => (
-                          <div key={r.id} className={cn("p-3 rounded-lg border flex gap-3 group transition-colors", theme === 'light' ? 'bg-white border-slate-100 hover:border-slate-300' : 'bg-white/5 border-white/10')}>
-                              <div className="mt-0.5">
-                                  <Clock size={14} className="text-orange-400" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                  <p className={cn("text-sm font-medium leading-tight", getTextColor())}>{r.task}</p>
-                                  <p className="text-[10px] text-[color:var(--crm-muted)] mt-1 font-mono">{formatDate(r.dueDate)}</p>
-                              </div>
-                          </div>
-                      ))}
-                  </div>
-              </Card><Card><h3 className="text-sm font-bold mb-4">Recent activity</h3><ActivityTimeline events={interactions.slice(0,3)}/><Button variant="ghost" onClick={() => setDetailTab('activity')}>View all activity</Button></Card></aside></div>}</TabPanel>
+      <WorkspaceTabs id="lead-detail" label="Lead sections" value={detailTab} onChange={setDetailTab} options={[
+        { value: 'overview', label: 'Overview' }, { value: 'activity', label: 'Activity & chat' },
+        { value: 'trip', label: 'Trip details' }, { value: 'quotes', label: 'Quotations' },
+        { value: 'payments', label: 'Payments' }, { value: 'documents', label: 'Documents' },
+      ]}/>
+      <TabPanel id="lead-detail" value="overview" active={detailTab}>{detailTab === 'overview' && <>
+        <section className="lead-overview-progress" aria-label="Pipeline">
+          <WorkflowStepper currentStatus={lead.status} onStepClick={handleStepClick}/>
+        </section>
+        <div className="lead-overview-grid">
+          <section className="lead-overview-card">
+            <header><Clock size={16} aria-hidden="true"/><h2>Next follow-up</h2>{upcoming.length > 0 && <span className="lead-overview-count" title="Open follow-ups">{upcoming.length}</span>}</header>
+            {nextFollowUp ? <>
+              <strong className="lead-next-task">{nextFollowUp.task}</strong>
+              <div className="lead-overview-meta">
+                {new Date(nextFollowUp.dueDate) < new Date() && <span className="crm-tint-danger">Overdue</span>}
+                <time dateTime={nextFollowUp.dueDate}>{new Date(nextFollowUp.dueDate).toLocaleString('en-IN', { day:'numeric', month:'short', hour:'numeric', minute:'2-digit', timeZone:'Asia/Kolkata' })}</time>
+              </div>
+              {upcoming.length > 1 && <details className="lead-remaining-tasks"><summary>{upcoming.length - 1} more follow-ups</summary>
+                <ul>{upcoming.slice(1).map(reminder => <li key={reminder.id}>{reminder.task} · {formatDate(reminder.dueDate)}</li>)}</ul>
+              </details>}
+            </> : <p>No follow-up scheduled.</p>}
+          </section>
+          <section className="lead-overview-card">
+            <header><History size={16} aria-hidden="true"/><h2>Recent activity</h2>
+              <button type="button" className="lead-activity-link" onClick={() => setDetailTab('activity')}>View all</button>
+            </header>
+            <ActivityTimeline events={interactions.slice(0, 2)}/>
+          </section>
+        </div>
+      </>}</TabPanel>
       <TabPanel id="lead-detail" value="trip" active={detailTab}>{detailTab === 'trip' && profileContent}</TabPanel>
       <TabPanel id="lead-detail" value="quotes" active={detailTab}>{detailTab === 'quotes' && <CommercialsView
                   lead={lead}
@@ -787,12 +765,13 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                   onLogNote={handleLogQuoteNote}
               />}</TabPanel>
       <TabPanel id="lead-detail" value="payments" active={detailTab}>{detailTab === 'payments' && <div className="max-w-3xl"><PaymentLinkWidget lead={lead}/></div>}</TabPanel>
-      <TabPanel id="lead-detail" value="activity" active={detailTab}>{detailTab === 'activity' && <div className="grid grid-cols-1 xl:grid-cols-2 gap-4"><div className="space-y-4"><Card noPadding className="p-3">
+      <TabPanel id="lead-detail" value="activity" active={detailTab}>{detailTab === 'activity' && <div className="lead-conversation-layout"><WhatsAppChatWidget lead={lead}/><div className="space-y-3"><Card noPadding className="p-3">
                       <form onSubmit={handleLogInteraction}>
+                          <label className="lead-activity-kind">Log activity <select value={interactionType} onChange={event => setInteractionType(event.target.value as InteractionType)}><option>Note</option><option>Call</option><option>Email</option></select></label>
                           <div className="relative">
                               <input
                                   aria-label="Log a call, note or update" placeholder="Log a call, note, or update..."
-                                  className={cn("w-full bg-transparent text-sm outline-none pr-10", getInputClass(), "border-none shadow-none focus:ring-0")}
+                                  className={cn("w-full bg-transparent text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--crm-accent)] pr-10", getInputClass(), "border-none shadow-none focus:ring-0")}
                                   value={interactionText}
                                   onChange={(e) => setInteractionText(e.target.value)}
                               />
@@ -814,6 +793,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                                       <button
                                           key={s}
                                           type="button"
+                                          aria-pressed={interactionSentiment === s}
                                           onClick={() => setInteractionSentiment(s)}
                                           className={cn(
                                               "text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all inline-flex items-center gap-1 active:scale-95",
@@ -831,7 +811,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                               </div>
                           )}
                       </form>
-                  </Card><Card><ActivityTimeline events={interactions.map(interaction => ({ ...interaction, content: interaction.content, type: interaction.sentiment && interaction.sentiment !== 'Neutral' ? `${interaction.type} · ${interaction.sentiment}` : interaction.type }))}/></Card></div><WhatsAppChatWidget lead={lead}/></div>}</TabPanel>
+                  </Card><Card><ActivityTimeline events={interactions.map(interaction => ({ ...interaction, content: interaction.content, type: interaction.sentiment && interaction.sentiment !== 'Neutral' ? `${interaction.type} · ${interaction.sentiment}` : interaction.type }))}/></Card></div></div>}</TabPanel>
       <TabPanel id="lead-detail" value="documents" active={detailTab}>{detailTab === 'documents' && <div className="max-w-3xl"><DocumentsPanel leadId={lead.id} uploadedBy={user?.name || 'Unknown'}/></div>}</TabPanel>
       <SaveChangesBar dirty={isEditing && JSON.stringify(formData) !== JSON.stringify(lead)} saving={profileSaving} error={profileError} onSave={handleSaveProfile} onDiscard={discardProfile}/>
 
@@ -840,11 +820,11 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
           <form onSubmit={handleAddReminder} className="space-y-4">
               <div className="space-y-1.5">
                   <label className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>Task</label>
-                  <input name="task" required placeholder="e.g. Call to discuss budget" className={cn("w-full p-3 rounded-lg border outline-none", getInputClass())} autoFocus />
+                  <input name="task" aria-label="Task" required placeholder="e.g. Call to discuss budget" className={cn("w-full p-3 rounded-lg border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--crm-accent)]", getInputClass())} data-autofocus />
               </div>
               <div className="space-y-1.5">
                   <label className={cn("text-xs font-bold uppercase tracking-wider", getTextColor())}>Due Date</label>
-                  <input name="dueDate" type="datetime-local" required className={cn("w-full p-3 rounded-lg border outline-none font-mono", getInputClass())} />
+                  <input name="dueDate" aria-label="Due date" type="datetime-local" required className={cn("w-full p-3 rounded-lg border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--crm-accent)] font-mono", getInputClass())} />
               </div>
               <div className="flex justify-end pt-2">
                   <Button type="submit">Save Task</Button>

@@ -54,6 +54,7 @@ import {
   Phone,
   MessageCircle,
   ChevronDown,
+  ExternalLink,
   ChevronLeft,
   ChevronRight,
   Calendar as CalendarIcon,
@@ -157,12 +158,6 @@ const getAvatarGradient = (name: string): string => {
   return AVATAR_GRADIENTS[hash % AVATAR_GRADIENTS.length];
 };
 
-const getBandStyle = (urgencyColor: string): string => {
-  if (urgencyColor === 'red') return 'linear-gradient(90deg, #ef4444, #f97316)';
-  if (urgencyColor === 'orange') return 'linear-gradient(90deg, #f97316, #fbbf24)';
-  return 'none';
-};
-
 // ─── Column Styles ────────────────────────────────────────────────────────────
 
 const COLUMN_STYLES: Record<string, {
@@ -244,7 +239,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
     <div
       className={cn(
         'relative rounded-[calc(1.25rem-1.5px)] border-l-[3px] group',
-        compact ? 'p-2' : 'p-2.5',
+        'px-2 py-1.5',
         bgTint,
         leftBorder,
         theme === 'light'
@@ -254,8 +249,8 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
       )}
       title={urgencyTooltip} data-urgency={hasUrgency ? (isRed ? 'red' : 'orange') : undefined}
     >
-      <div className="flex items-start gap-2.5">
-        <LeadAvatar className="traveller-avatar" lead={lead} size={compact ? 30 : 38}/>
+      <div className="flex items-start gap-2">
+        <LeadAvatar className="traveller-avatar" lead={lead} size={compact ? 27 : 34}/>
 
         <div className="flex-1 min-w-0">
           {/* Name — its own full-width line so it's never squeezed by the
@@ -278,7 +273,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
 
           {/* Meta row — owner and budget (hidden when compact) */}
           {!compact && (lead.legacy || lead.assignedTo || budget || profit !== null) && (
-            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+            <div className="flex flex-wrap items-center gap-1 mt-0.5">
 
               {lead.legacy && (
                 <span className={cn('text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md', theme === 'light' ? 'bg-slate-200 text-slate-500' : 'bg-white/10 text-white/40')}>
@@ -307,12 +302,12 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
             </div>
           )}
 
-          {!compact && <div className="flex flex-wrap gap-1 mt-1.5">
+          {!compact && <div className="lead-board-sources flex flex-wrap gap-1">
             {['rannutsav.in', 'rannutsavtickets.in'].filter(site => lead.tags.includes(site) || lead.source?.includes(site)).map(site => <span key={site} title={lead.source} className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md border border-sky-200 text-sky-700 bg-sky-50">{site}</span>)}
           </div>}
           {/* Payment flag — only rendered once a lead is Won. Realized (collected) is bold; unrealized (still owed) is small & faded. */}
           {!compact && payState && (
-            <div className="flex items-center gap-1 mt-1.5 flex-wrap">
+            <div className="flex items-center gap-1 mt-0.5 flex-wrap">
               <div className={cn('flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md w-fit',
                 payState === 'unpaid' ? 'bg-rose-100 text-rose-700 animate-pulse'
                 : payState === 'partial' ? 'bg-amber-100 text-amber-700'
@@ -409,14 +404,14 @@ const MobileLeadCard: React.FC<MobileLeadCardProps> = ({ lead, onStatusChange })
     <article className="mobile-enquiry" data-urgency={urgency}>
       <div className="mobile-enquiry-heading">
         <Link to={`/leads/${lead.id}`} className="mobile-enquiry-name">
-          <LeadAvatar className="traveller-avatar" lead={lead} size={42}/>
+          <LeadAvatar className="traveller-avatar" lead={lead} size={34}/>
           <span>
             <strong>{lead.name}</strong>
             <small>{[lead.leadCode, timeAgo(lead.createdAt)].filter(Boolean).join(' · ')}</small>
           </span>
         </Link>
         <label className="mobile-enquiry-stage" data-stage={lead.status} aria-busy={savingStage}>
-          <span key={lead.status}>{savingStage ? 'Saving…' : lead.status}</span>
+          <span key={lead.status}>{savingStage ? 'Saving…' : lead.status === 'Proposal Sent' ? 'Proposal' : lead.status}</span>
           {onStatusChange && <>
             <ChevronDown size={13} aria-hidden="true"/>
             <select aria-label={`Stage for ${lead.name}`} value={lead.status} disabled={savingStage}
@@ -426,15 +421,17 @@ const MobileLeadCard: React.FC<MobileLeadCardProps> = ({ lead, onStatusChange })
           </>}
         </label>
       </div>
-      <div className="mobile-enquiry-trip">
-        {destination && <span><MapPin size={13} aria-hidden="true"/>{destination}</span>}
-        {startDate && <span><Calendar size={13} aria-hidden="true"/>{formatDate(startDate)}</span>}
-      </div>
       <div className="mobile-enquiry-footer">
-        <div className="mobile-enquiry-meta">
-          <span className="mobile-enquiry-owner">{lead.assignedTo || 'Unassigned'}</span>
-          {urgency && <span className="mobile-enquiry-urgency" title={tooltip}>Follow up</span>}
-          {sources.length > 0 && <span className="mobile-enquiry-source">{sources.join(' · ')}</span>}
+        <div className="mobile-enquiry-info">
+          <div className="mobile-enquiry-trip">
+            {destination && <span title={destination}><MapPin size={12} aria-hidden="true"/><span>{destination}</span></span>}
+            {startDate && <time dateTime={startDate}>{formatDate(startDate)}</time>}
+          </div>
+          <div className="mobile-enquiry-meta">
+            <strong title={lead.assignedTo || 'Unassigned'}>{lead.assignedTo || 'Unassigned'}</strong>
+            {sources.length > 0 && <span className="mobile-enquiry-source" title={sources.join(' · ')}>{sources.join(' · ')}</span>}
+            {urgency && <span className="mobile-enquiry-urgency" aria-label="Follow up" title={tooltip}><AlertOctagon size={12} aria-hidden="true"/></span>}
+          </div>
         </div>
         {digits && <div className="mobile-enquiry-actions">
           <a href={`tel:${phone}`} aria-label={`Call ${lead.name}`} title="Call"><Phone size={17} aria-hidden="true"/></a>
@@ -456,7 +453,11 @@ const DraggableCard: React.FC<{ lead: Lead; compact?: boolean; payment?: LeadPay
       {...listeners}
       {...attributes}
       className="touch-none outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 rounded-2xl cursor-grab active:cursor-grabbing"
-      onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); openLead(lead.id); } }}
+      onKeyDown={event => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === 'Enter') { event.preventDefault(); openLead(lead.id); }
+        else listeners?.onKeyDown?.(event);
+      }}
       onClick={() => { if (!isDragging) openLead(lead.id); }}
     >
       <LeadCard lead={lead} isDragging={isDragging} compact={compact} payment={payment} paymentLoaded={paymentLoaded} />
@@ -600,152 +601,39 @@ const PipelineStatsBar: React.FC<{ leads: Lead[] }> = ({ leads }) => {
 
 // ─── Overview: Lead Card ──────────────────────────────────────────────────────
 
-const OverviewLeadCard: React.FC<{
-  lead: Lead;
-  isSelected: boolean;
-  onSelect: () => void;
-}> = ({ lead, isSelected, onSelect }) => {
-  const { theme } = useTheme();
-  const { colorClass: urgencyColor, tooltip: urgencyTooltip } = getLeadUrgency(lead);
-  const isRed = urgencyColor === 'red';
-  const hasUrgency = !!urgencyColor;
-  const bandStyle = getBandStyle(urgencyColor);
-
+function OverviewLeadCard({ lead, onSelect }: { lead: Lead; onSelect: () => void }) {
+  const { colorClass: urgency, tooltip } = getLeadUrgency(lead);
   const { adults, children } = lead.tripDetails.paxConfig;
-  const paxStr = [adults > 0 ? `${adults}A` : '', children > 0 ? `${children}C` : ''].filter(Boolean).join(' · ') || null;
-  const budget = lead.tripDetails.budget > 0 ? formatCompactCurrency(lead.tripDetails.budget) : null;
+  const phone = lead.contact.phone;
+  const digits = phone.replace(/\D/g, '');
+  const budget = formatCompactCurrency(lead.tripDetails.budget);
   const profit = lead.commercials ? lead.commercials.sellingPrice - lead.commercials.netCost : null;
-  const waLink = `https://wa.me/${lead.contact.phone.replace(/[^0-9]/g, '')}`;
+  const trip = [lead.tripDetails.destination, adults > 0 && `${adults}A`, children > 0 && `${children}C`].filter(Boolean).join(' · ');
+  const metadata = [lead.assignedTo || 'Unassigned', lead.source,
+    ...['rannutsav.in','rannutsavtickets.in'].filter(site => lead.tags.includes(site) && !lead.source?.includes(site)),
+    lead.legacy && 'Legacy', lead.interestedServices[0]].filter(Boolean).join(' · ');
 
-  return (
-    <div
-      onClick={onSelect}
-      role="button" tabIndex={0} aria-label={`Open lead ${lead.name}`}
-      onKeyDown={e=>{if(e.target===e.currentTarget && (e.key==='Enter' || e.key===' ')){e.preventDefault();onSelect();}}}
-      title={urgencyTooltip}
-      className={cn(
-        'lead-list-card p-[2px] rounded-[1.375rem] focus-visible:ring-2 focus-visible:ring-indigo-500 cursor-pointer motion-safe:transition-shadow motion-safe:duration-150',
-        theme === 'light'
-          ? isSelected
-            ? 'bg-gradient-to-br from-indigo-300/80 to-indigo-200/40 shadow-[0_0_0_3px_rgba(99,102,241,0.12),0_12px_32px_-6px_rgba(99,102,241,0.2)] -translate-y-0.5'
-            : cn(
-                'bg-gradient-to-br from-slate-200/70 to-slate-100/20',
-                'shadow-[0_2px_10px_-2px_rgba(15,23,42,0.06)] hover:shadow-[0_10px_28px_-4px_rgba(15,23,42,0.12)] hover:-translate-y-0.5',
-                isRed ? 'from-red-200/60 to-red-100/20' : ''
-              )
-          : isSelected
-            ? 'bg-indigo-400/30 shadow-lg -translate-y-0.5'
-            : 'bg-white/[0.07] hover:bg-white/[0.12] hover:-translate-y-0.5',
-      )}
-    >
-    {/* Inner core */}
-    <div className={cn(
-      'rounded-[calc(1.375rem-2px)] overflow-hidden',
-      theme === 'light'
-        ? isSelected ? 'bg-white shadow-[inset_0_1px_0_rgba(255,255,255,1)]' : 'bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]'
-        : isSelected ? 'bg-white/10' : 'bg-white/5'
-    )}>
-      {/* Color band */}
-      <div className="h-[3px] w-full" style={{ background: bandStyle }} />
-
-      {/* Card body */}
-      <div className="p-4 pb-3">
-        {/* Row 1: Avatar + Name + Time */}
-        <div className="flex items-start gap-2.5 mb-3">
-          <LeadAvatar className="traveller-avatar" lead={lead} size={40}/>
-          <div className="flex-1 min-w-0">
-            <div className={cn('text-[14px] font-bold tracking-tight truncate leading-tight', theme === 'light' ? 'text-slate-900' : 'text-white')}>
-              {lead.name}
-            </div>
-            <div className={cn('text-[10px] mt-0.5', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
-              {lead.leadCode && <span className="font-mono font-bold mr-1.5">{lead.leadCode}</span>}
-              {lead.contact.phone}
-            </div>
-          </div>
-          <div className={cn('text-[10px] shrink-0 pt-0.5', theme === 'light' ? 'text-slate-300' : 'text-white/30')}>
-            {timeAgo(lead.createdAt)}
-          </div>
-        </div>
-
-        {/* Row 2: Info chips */}
-        <div className="flex flex-wrap gap-1.5 mb-3">
-          {lead.tripDetails.destination && (
-            <span className={cn('flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold', theme === 'light' ? 'bg-slate-50 text-slate-600' : 'bg-white/10 text-white/60')}>
-              📍 {lead.tripDetails.destination}
-            </span>
-          )}
-          {budget && (
-            <span className={cn('flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono', theme === 'light' ? 'bg-emerald-50 text-emerald-700' : 'bg-emerald-500/10 text-emerald-400')}>
-              ₹ {budget}
-            </span>
-          )}
-          {paxStr && (
-            <span className={cn('flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold', theme === 'light' ? 'bg-slate-50 text-slate-600' : 'bg-white/10 text-white/60')}>
-              👥 {paxStr}
-            </span>
-          )}
-          {profit !== null && (
-            <span className={cn('flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold font-mono', profit >= 0 ? (theme === 'light' ? 'bg-indigo-50 text-indigo-700' : 'bg-indigo-500/10 text-indigo-400') : (theme === 'light' ? 'bg-rose-50 text-rose-700' : 'bg-rose-500/10 text-rose-400'))}>
-              📈 {formatCompactCurrency(Math.abs(profit)) || '₹0'} profit
-            </span>
-          )}
-          {hasUrgency && (
-            <span className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-red-50 text-red-600">
-              ⚠ {isRed ? 'Urgent' : 'Follow up'}
-            </span>
-          )}
-        </div>
-
-        {/* Row 3: Tags */}
-        <div className="flex items-center gap-1.5 flex-wrap">
-
-          {lead.legacy && (
-            <span className={cn('text-[9px] font-bold uppercase px-2 py-1 rounded-md', theme === 'light' ? 'bg-slate-200 text-slate-500' : 'bg-white/10 text-white/40')}>
-              Legacy
-            </span>
-          )}
-          {lead.source && (
-            <span className={cn('text-[9px] font-bold uppercase px-2 py-1 rounded-md border', theme === 'light' ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-white/10 text-white/40 border-white/10')}>
-              {lead.source}
-            </span>
-          )}
-          {['rannutsav.in', 'rannutsavtickets.in'].filter(site => lead.tags.includes(site) && !lead.source?.includes(site)).map(site => (
-            <span key={site} className="text-[9px] font-bold px-2 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200">{site}</span>
-          ))}
-          {lead.interestedServices[0] && (
-            <span className={cn('text-[9px] font-bold uppercase px-2 py-1 rounded-md', theme === 'light' ? 'bg-indigo-50 text-indigo-500' : 'bg-indigo-500/10 text-indigo-400')}>
-              {lead.interestedServices[0].replace(' Package', '').replace(' Booking', '').replace(' Service', '')}
-            </span>
-          )}
-          {lead.assignedTo && (
-            <span className={cn('text-[9px] font-bold px-2 py-1 rounded-full ml-auto', theme === 'light' ? 'bg-violet-50 text-violet-500' : 'bg-violet-500/10 text-violet-400')}>
-              {lead.assignedTo}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className={cn(
-        'flex gap-1.5 px-3 py-2.5 border-t',
-        isSelected
-          ? (theme === 'light' ? 'bg-indigo-50/50 border-indigo-100' : 'bg-indigo-500/10 border-indigo-500/20')
-          : (theme === 'light' ? 'bg-slate-50/60 border-slate-100' : 'bg-white/5 border-white/10')
-      )}>
-        <a href={`tel:${lead.contact.phone}`} onClick={e => e.stopPropagation()} className={cn('flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-bold border transition-colors', theme === 'light' ? 'bg-white text-green-700 border-green-200 hover:bg-green-50' : 'bg-green-500/10 text-green-400 border-green-500/20 hover:bg-green-500/20')}>
-          📞 Call
-        </a>
-        <a href={waLink} target="_blank" rel="noreferrer" onClick={e => e.stopPropagation()} className={cn('flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-bold border transition-colors', theme === 'light' ? 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20')}>
-          💬 WA
-        </a>
-        <button onClick={e => { e.stopPropagation(); jumpToBuilder(lead); }} className={cn('flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-bold border transition-colors', theme === 'light' ? 'bg-white text-indigo-700 border-indigo-200 hover:bg-indigo-50' : 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/20')}>
-          📋 Quote
-        </button>
-      </div>
+  return <article className="lead-list-card" data-urgency={urgency}>
+    <button type="button" className="lead-list-identity" onClick={onSelect} aria-label={`Open lead ${lead.name}`}>
+      <LeadAvatar className="traveller-avatar" lead={lead} size={34}/>
+      <span><strong>{lead.name}</strong><small>{[lead.leadCode, timeAgo(lead.createdAt), phone].filter(Boolean).join(' · ')}</small></span>
+      {urgency && <span className="lead-list-urgency" title={tooltip}><AlertOctagon size={14} aria-hidden="true"/><span className="sr-only">Follow up</span></span>}
+    </button>
+    <div className="lead-list-meta">
+      {trip && <span>{trip}</span>}
+      {budget && <span title="Budget">{budget}</span>}
+      {profit !== null && <span title="Estimated profit">{profit < 0 ? '−' : ''}{formatCompactCurrency(Math.abs(profit)) || '₹0'} profit</span>}
+      <span className="lead-list-source" title={metadata}>{metadata}</span>
     </div>
+    <div className="lead-list-actions">
+      {digits && <>
+        <a href={`tel:${phone}`} aria-label={`Call ${lead.name}`}><Phone size={14} aria-hidden="true"/>Call</a>
+        <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${lead.name}`}><MessageCircle size={14} aria-hidden="true"/>WhatsApp</a>
+      </>}
+      <button type="button" onClick={() => jumpToBuilder(lead)}><ClipboardList size={14} aria-hidden="true"/>Quote</button>
     </div>
-  );
-};
+  </article>;
+}
 
 // ─── Overview Grid ─────────────────────────────────────────────────────────────
 
@@ -913,9 +801,9 @@ const OverviewGrid: React.FC<{
               )}
 
               <div className={cn('grid gap-3', 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3')}>
-                <IncrementalList items={group.leads} batchSize={36} resetKey={`${stageFilter}:${sortBy}:${groupBy}`} renderItem={lead => (
+                <IncrementalList<Lead> items={group.leads} batchSize={36} resetKey={`${stageFilter}:${sortBy}:${groupBy}`} renderItem={lead => (
                   desktop
-                    ? <OverviewLeadCard key={lead.id} lead={lead} isSelected={false} onSelect={() => openLead(lead.id)} />
+                    ? <OverviewLeadCard lead={lead} onSelect={() => openLead(lead.id)} />
                     : <MobileLeadCard key={lead.id} lead={lead} onStatusChange={updateLeadStatus}/>
                 )} />
               </div>
@@ -1142,6 +1030,20 @@ export const Leads = () => {
   const movePanel=(id:string)=>{if(allowPanelChange()){panelDirty.current=false;setPanelId(id);}};
   const returnFocus = useRef<HTMLElement | null>(null);
   const [panelId, setPanelId] = useState<string | null>(null);
+  useEffect(() => {
+    const focusLeadSearch = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+      if ((event.target as HTMLElement)?.closest('input, textarea, select, [contenteditable]')) return;
+      if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+      const searchInput = rootRef.current?.querySelector<HTMLInputElement>('.crm-filter-search input');
+      if (!searchInput) return;
+      event.preventDefault();
+      searchInput.focus();
+    };
+    document.addEventListener('keydown', focusLeadSearch);
+    return () => document.removeEventListener('keydown', focusLeadSearch);
+  }, []);
+
   const [moreFilters, setMoreFilters] = useState(false);
   const [customDates, setCustomDates] = useState(false);
   const [savedViews, setSavedViews] = useState<{name:string; query:string}[]>(() => {
@@ -1223,7 +1125,7 @@ export const Leads = () => {
       const fixed=(e.target as HTMLElement)?.closest('.fixed'); if(fixed && fixed!==panel?.parentElement)return;
       if(e.key==='Escape'){e.preventDefault();closePanel();}
       if(e.key==='Tab' && panel){
-        const nodes: HTMLElement[]=Array.from(panel.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,select,textarea,[tabindex="0"]'));
+        const nodes = (Array.from(panel.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')) as HTMLElement[]).filter(node => node.tabIndex >= 0 && node.getClientRects().length && !node.closest('[hidden]'));
         const first=nodes[0],last=nodes[nodes.length-1];
         if(e.shiftKey && (document.activeElement===first || document.activeElement===panel)){e.preventDefault();last?.focus();}
         else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first?.focus();}
@@ -1296,7 +1198,8 @@ export const Leads = () => {
   const filterControlClass=cn('w-full h-10 min-w-0 rounded-xl border px-3 text-[13px] font-medium outline-none transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500 focus:border-indigo-400',theme==='light'?'bg-white border-slate-200 text-slate-700 hover:border-slate-300':'bg-slate-800 border-slate-700 text-slate-200 hover:border-slate-500');
   const advancedFilterCount=[stageFilter,filters.paymentStatus,destination].filter(Boolean).length;
   const panelLead=leads.find(l=>l.id===panelId);
-  const panelIndex=filteredLeads.findIndex(l=>l.id===panelId);
+  const panelLeads = !isDesktop && view === 'kanban' ? mobileLeads : filteredLeads;
+  const panelIndex = panelLeads.findIndex(l => l.id === panelId);
   const destinations=Array.from(new Set(leads.map(l=>l.tripDetails.destination).filter(Boolean))).sort();
   const saveView=()=>{ const name=viewName.trim(); if(!name)return; const next=[...savedViews.filter(v=>v.name!==name),{name,query:searchParams.toString()}]; setSavedViews(next);localStore.setItem(`${workspaceKey}:views`,JSON.stringify(next));setSavingView(false);setViewName(''); };
   const dateLabel = (createdFrom && createdTo)
@@ -1445,16 +1348,16 @@ export const Leads = () => {
 
       <section aria-label="Lead filters" className={cn('crm-lead-filters shrink-0 rounded-xl border shadow-sm',moreFilters && 'is-expanded', theme==='light'?'bg-white/95 border-slate-200/80':'bg-slate-900 border-slate-700')}>
         <div className="lead-filter-row flex flex-wrap items-end gap-3 p-3 md:p-4">
-          <div className="crm-filter-search flex-1 min-w-0 sm:min-w-[220px] space-y-1.5"><span className={filterLabelClass}>Find a lead</span><TableToolbar label="Leads" search={search} onSearch={value=>changeQuery({q:value,mobile:''})} placeholder="Name, phone or lead ID…"/></div>
+          <div className="crm-filter-search flex-1 min-w-0 sm:min-w-[220px] space-y-1.5"><span className={filterLabelClass} title="Press / to search leads">Find a lead</span><TableToolbar label="Leads" search={search} onSearch={value=>changeQuery({q:value,mobile:''})} placeholder={isDesktop ? "Name, phone or lead ID…" : "Search leads…"}/></div>
           {isAdmin && <div className="crm-filter-owner w-full sm:w-[168px] space-y-1.5"><span className={filterLabelClass}>Lead owner</span><SearchSelect label="Employee" value={filters.assignedTo} onChange={value=>changeQuery({agent:value})} placeholder="All employees" options={[{value:'Unassigned',label:'Unassigned'},...users.map(u=>({value:u.name,label:u.name}))]}/></div>}
           <div className="crm-filter-period space-y-1.5 max-w-full"><span className={filterLabelClass}>{financialReport ? 'Won date' : 'Created date'}</span><div className={cn('flex items-center gap-1 p-1 rounded-xl h-10 border',theme==='light'?'bg-slate-100/80 border-slate-200/60':'bg-slate-800 border-slate-700')} role="group" aria-label={financialReport ? 'Lead won period' : 'Lead creation period'}>
             {['This Month','Last Month','Custom','All Time'].map(label=>{const selected=label==='Custom'?customDates || activeTimePreset==='Custom':!customDates && activeTimePreset===label;return <button key={label} aria-pressed={selected} onClick={()=>label==='Custom'?setCustomDates(true):applyTimePreset(label)} className={cn('px-2.5 md:px-3 h-8 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',selected?(theme==='light'?'bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200/60':'bg-indigo-600 text-white shadow-sm'):(theme==='light'?'text-slate-500 hover:text-slate-800 hover:bg-white/50':'text-slate-400 hover:text-white'))}>{label}</button>})}
           </div></div>
-          <div className="crm-filter-more space-y-1.5"><span className={filterLabelClass}>Refine</span><Button variant="secondary" onClick={()=>setMoreFilters(v=>!v)} aria-expanded={moreFilters} aria-controls="advanced-lead-filters" className={cn('h-10 rounded-xl px-3 text-xs focus-visible:ring-2 focus-visible:ring-indigo-500',moreFilters?(theme==='light'?'bg-indigo-50 border-indigo-200 text-indigo-700':'bg-indigo-500/15 border-indigo-500/30 text-indigo-300'):(theme==='light'?'border-slate-200 text-slate-600 shadow-none':'border-slate-700 text-slate-200 shadow-none'))}><Filter size={15}/><span><span className="hidden sm:inline">More </span>Filters</span> {advancedFilterCount>0 && <span className="rounded-full bg-indigo-600 text-white px-1.5 py-0.5 text-[10px]">{advancedFilterCount}</span>}<ChevronDown size={13} className={moreFilters?'rotate-180':''}/></Button></div>
+          <div className="crm-filter-more space-y-1.5"><span className={filterLabelClass}>Refine</span><Button variant="secondary" onClick={()=>setMoreFilters(v=>!v)} aria-label="More filters" aria-expanded={moreFilters} aria-controls="advanced-lead-filters" className={cn('h-10 rounded-xl px-3 text-xs focus-visible:ring-2 focus-visible:ring-indigo-500',moreFilters?(theme==='light'?'bg-indigo-50 border-indigo-200 text-indigo-700':'bg-indigo-500/15 border-indigo-500/30 text-indigo-300'):(theme==='light'?'border-slate-200 text-slate-600 shadow-none':'border-slate-700 text-slate-200 shadow-none'))}><Filter size={15}/><span className="lead-filter-label"><span className="hidden sm:inline">More </span>Filters</span> {advancedFilterCount>0 && <span className="rounded-full bg-indigo-600 text-white px-1.5 py-0.5 text-[10px]">{advancedFilterCount}</span>}<ChevronDown size={13} className={moreFilters?'rotate-180':''}/></Button></div>
           <button type="button" className="lead-attention" aria-pressed={needsAttention}
             title="Leads flagged by their current stage and time since the last update"
             onClick={() => changeQuery({attention:needsAttention ? '' : '1',mobile:''})}>
-            <AlertOctagon size={15} aria-hidden="true"/> Needs attention <b>{attentionLeads.length.toLocaleString('en-IN')}</b>
+            <AlertOctagon size={15} aria-hidden="true"/><span className="lead-attention-label">Needs attention</span><b>{attentionLeads.length.toLocaleString('en-IN')}</b>
           </button>
           <Button variant="secondary" className="crm-lead-export" disabled={isLoading || !!loadError} onClick={() => setShowExport(true)}><Download size={15}/>Export</Button>
 
@@ -1657,9 +1560,14 @@ export const Leads = () => {
       {panelLead && createPortal(<div className="fixed inset-0 z-[100] flex justify-end">
         <div className="absolute inset-0 bg-slate-900/20" aria-label="Close lead panel backdrop" onClick={closePanel} role="button" tabIndex={-1}/>
         <div ref={panelRef} role="dialog" aria-modal="true" aria-label={`Lead details: ${panelLead.name}`} tabIndex={-1} className={cn('crm-lead-panel relative w-full sm:w-[min(1180px,calc(100vw-64px))] max-w-full h-full flex flex-col shadow-2xl focus-visible:ring-2 focus-visible:ring-indigo-500 outline-none',theme==='light'?'bg-white text-slate-900':'bg-slate-900 text-white')}>
-          <div className="flex items-center gap-2 px-4 py-3 border-b border-slate-200 shrink-0"><button aria-label="Previous lead" disabled={panelIndex<=0} onClick={()=>movePanel(filteredLeads[panelIndex-1].id)} className="p-2 disabled:opacity-30 focus-visible:ring-2"><ChevronLeft size={18}/></button><span className="text-xs flex-1">{panelIndex>=0?`${panelIndex+1} of ${filteredLeads.length} matching leads`:'Lead no longer matches this view'}</span><button aria-label="Next lead" disabled={panelIndex<0 || panelIndex>=filteredLeads.length-1} onClick={()=>movePanel(filteredLeads[panelIndex+1].id)} className="p-2 disabled:opacity-30 focus-visible:ring-2"><ChevronRight size={18}/></button><button aria-label="Close lead details" onClick={closePanel} className="p-2 focus-visible:ring-2"><X size={18}/></button></div>
-          <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-4 md:p-6" key={panelLead.id}><React.Suspense fallback={<div role="status" className="p-8 text-center text-sm">Loading complete lead details…</div>}><EmbeddedLeadDetails key={panelLead.id} leadId={panelLead.id} embedded onClose={closePanel} onDirtyChange={reportDirty}/></React.Suspense></div>
-          <div className="shrink-0 border-t border-slate-200 px-4 py-3 flex justify-end"><Link to={`/leads/${panelLead.id}`} onClick={e=>{if(!allowPanelChange())e.preventDefault();}} className="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-semibold focus-visible:ring-2">Open Full View →</Link></div>
+          <div className="lead-panel-bar">
+            <button aria-label="Previous lead" disabled={panelIndex <= 0} onClick={() => movePanel(panelLeads[panelIndex - 1].id)}><ChevronLeft size={18}/></button>
+            <span aria-live="polite">{panelIndex >= 0 ? `${panelIndex + 1} of ${panelLeads.length} leads` : 'Outside this view'}</span>
+            <button aria-label="Next lead" disabled={panelIndex < 0 || panelIndex >= panelLeads.length - 1} onClick={() => movePanel(panelLeads[panelIndex + 1].id)}><ChevronRight size={18}/></button>
+            <Link to={`/leads/${panelLead.id}`} data-full-page aria-label="Open full view" title="Open full view" onClick={e => { if (!allowPanelChange()) e.preventDefault(); }}><ExternalLink size={17}/></Link>
+            <button aria-label="Close lead details" onClick={closePanel}><X size={19}/></button>
+          </div>
+          <div className="lead-panel-scroll flex-1 min-h-0 overflow-y-auto custom-scrollbar" key={panelLead.id}><React.Suspense fallback={<div role="status" className="p-8 text-center text-sm">Loading lead details…</div>}><EmbeddedLeadDetails key={panelLead.id} leadId={panelLead.id} embedded onClose={closePanel} onDirtyChange={reportDirty}/></React.Suspense></div>
         </div>
       </div>,document.body)}
     </div></LeadWorkspaceOpen.Provider>
