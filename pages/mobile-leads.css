@@ -33,8 +33,6 @@
   position:relative;display:inline-grid;place-items:center;flex:none;overflow:hidden;
   border-radius:50%;background:var(--crm-accent-soft);color:var(--crm-accent);font-size:11px;font-weight:700;
 }
-.traveller-avatar img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover }
-.traveller-avatar img[hidden] { display:none }
 .mobile-enquiry { box-shadow:0 4px 14px #38254409;border-radius:18px }
 .mobile-enquiry-name { display:flex;align-items:center;gap:10px }
 .mobile-enquiry-name > span:last-child { min-width:0;display:grid;gap:2px }
@@ -46,3 +44,25 @@
 .crm-lead-actions .ui-segments { border-radius:99px }
 .crm-lead-actions .ui-segments button { border-radius:99px }
 .crm-lead-actions .ui-segments button[aria-pressed="true"] { background:var(--studio-ink);color:#fff }
+
+.traveller-avatar {
+  border-radius:37%;font-family:Georgia,serif;font-weight:650;letter-spacing:-.045em;
+  background:var(--crm-accent-soft);box-shadow:inset 0 1px 1px var(--clay-rim),inset 0 -2px 3px var(--clay-shade);
+}
+.mobile-enquiry {
+  border-radius:20px;box-shadow:inset 0 1px 1px var(--clay-rim),0 2px 3px var(--clay-shade),0 8px 15px -12px var(--clay-shade);
+}
+.mobile-enquiry-trip,.mobile-enquiry-stage::before {
+  box-shadow:inset 0 1px 3px var(--clay-shade),inset 0 -1px 0 var(--clay-rim);
+}
+.mobile-enquiry .mobile-enquiry-actions { gap:6px;padding-block:8px 2px }
+.mobile-enquiry .mobile-enquiry-actions a {
+  background:var(--crm-muted-surface);border:1px solid var(--crm-border);border-radius:12px;
+  box-shadow:inset 0 1px 1px var(--clay-rim),0 2px 3px -2px var(--clay-shade);
+}
+.mobile-enquiry .mobile-enquiry-actions a:last-child { background:var(--crm-accent-soft) }
+.mobile-enquiry .mobile-enquiry-actions a:active {box-shadow:inset 0 2px 3px var(--clay-shade)}
+@media(prefers-reduced-motion:no-preference){
+  .mobile-enquiry .mobile-enquiry-actions a {transition:transform .12s ease-out,box-shadow .12s ease-out}
+  .mobile-enquiry .mobile-enquiry-actions a:active {transform:translateY(1px)}
+}

@@ -1,3 +1,4 @@
+import { TravelObject } from '../components/ui/TravelObject';
 import '../styles/work-areas.css';
 import { DateField } from '../components/ui/WorkspaceControls';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
@@ -298,7 +299,7 @@ export const RajarshiBuilder: React.FC = () => {
     <div className="quote-desk animate-in fade-in duration-500 pb-16">
       <div className="work-heading quote-heading flex items-center gap-2.5 mb-3 flex-wrap">
         <button aria-label="Back to Rajarshi Travels" onClick={() => navigate('/rajarshi-builder')} title="Back to Rajarshi Travels" className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
-        <div className={cn('p-1.5 rounded-lg', theme === 'light' ? 'bg-orange-50 text-orange-600' : 'bg-orange-500/15 text-orange-300')}><Building2 size={16} /></div>
+        <span className="quote-heading-object" aria-hidden="true"><TravelObject kind="passport" size={38}/></span>
         <div className="quote-identity mr-1">
           <h1 className={cn('text-[17px] font-bold tracking-tight leading-none', getTextColor())}>{RAJARSHI_SUPPLIER.name}</h1>
           <p className={cn('text-[10px] mt-1 leading-none', getSecondaryTextColor())}>Season {RAJARSHI_SUPPLIER.season} · {RAJARSHI_SUPPLIER.location} · {RAJARSHI_HOTELS.length} hotels · GST included</p>

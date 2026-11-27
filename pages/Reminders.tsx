@@ -1,4 +1,5 @@
 import '../styles/work-areas.css';
+import { TravelObject } from '../components/ui/TravelObject';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
@@ -614,7 +615,10 @@ export const Reminders = () => {
 
       <div role="status" aria-live="polite" className="task-receipt-slot">
         {finishedTask && tasks.some(t => t.id === finishedTask.id && t.status === 'completed') &&
-          <span key={finishedTask.id} className="task-receipt"><CheckCircle2 size={19}/><span>Completed <strong>{finishedTask.title}</strong></span></span>}
+          <span key={finishedTask.id} className="task-receipt">
+            <span className="task-receipt-seal" aria-hidden="true"><TravelObject kind="check" size={44}/></span>
+            <span className="task-receipt-copy"><small>Task completed</small><strong>{finishedTask.title}</strong></span>
+          </span>}
       </div>
       {/* Create Modal */}
       {showCreate && (

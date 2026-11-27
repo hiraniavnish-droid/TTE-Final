@@ -1,3 +1,4 @@
+import { TravelObject } from '../components/ui/TravelObject';
 import { QuoteStepper } from '../components/ui/QuoteStepper';
 import '../styles/work-areas.css';
 import { DateField, SegmentedControl } from '../components/ui/WorkspaceControls';
@@ -413,7 +414,7 @@ export const RannUtsavBuilder: React.FC = () => {
       {/* Header */}
       <div className="work-heading quote-heading flex items-center gap-2.5 mb-3">
         <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
-        <div className={cn('p-1.5 rounded-lg', theme === 'light' ? 'bg-orange-50 text-orange-600' : 'bg-orange-500/15 text-orange-300')}><Tent size={17} /></div>
+        <span className="quote-heading-object" aria-hidden="true"><TravelObject kind="tent" size={38}/></span>
         <h1 className={cn('text-lg font-bold tracking-tight leading-none', getTextColor())}>Rann Utsav Quotation</h1>
         <span className={cn('text-[11.5px]', getSecondaryTextColor())}>Season 2026-27 · Tent City, Tent Resort &amp; Namak</span>
       </div>

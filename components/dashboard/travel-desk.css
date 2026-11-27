@@ -133,3 +133,31 @@
   .desk-secondary-metrics {grid-template-columns:minmax(0,1fr);}
   .desk-report-title {flex-wrap:wrap;}
 }
+
+/* A raised medallion sits in its own recess inside the revenue tile. */
+.field-reports .desk-bookings .crm-kpi {position:relative;isolation:isolate;overflow:hidden;
+  box-shadow:inset 0 1px 0 #8bae865c,inset 0 -3px 1px #10281865,0 5px 10px -8px #213d29;}
+.field-reports .desk-bookings .crm-kpi:before {position:absolute;content:'';z-index:-1;inset:0;pointer-events:none;
+  background:repeating-radial-gradient(ellipse at 109% -11%,transparent 0,transparent 32px,#bdd6a810 33px,transparent 34px);}
+.desk-bookings .crm-kpi-title {padding-right:55px;min-height:22px;}
+.report-object-bezel {
+  position:absolute;right:14px;top:10px;width:49px;height:49px;border-radius:50%;display:grid;place-items:center;
+  background:linear-gradient(140deg,#294731,#547456);border:1px solid #91a58070;
+  box-shadow:inset 0 2px 4px #1128186b,inset 0 -1px 0 #a1b19699,0 1px 0 #223720;
+}
+.report-object-bezel>* {transform:rotate(-10deg);}
+.desk-bookings .crm-kpi .crm-kpi-value {padding-right:32px;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference) {
+  .report-object-bezel>* {transition:transform .3s cubic-bezier(.17,.8,.3,1.15);}
+  .desk-bookings [role="button"]:is(:hover,:focus-visible) .report-object-bezel>* {transform:translateY(-3px) rotate(0);}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .desk-performance [role="button"] {transition:transform .14s,box-shadow .14s,border-color .14s;}
+  .desk-performance [role="button"]:active {transform:translateY(2px) scale(.995);}
+}
+@media(max-width:639px) {
+  .report-object-bezel {right:9px;top:7px;width:35px;height:35px;}
+  .report-object-bezel>* {width:32px!important;height:32px!important;}
+  .desk-bookings .crm-kpi-title {padding-right:34px;min-height:25px;}
+  .desk-bookings .crm-kpi .crm-kpi-value {padding-right:0;}
+}

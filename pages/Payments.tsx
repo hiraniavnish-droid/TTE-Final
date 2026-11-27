@@ -1,3 +1,4 @@
+import { TravelObject } from '../components/ui/TravelObject';
 import '../styles/work-areas.css';
 import { SegmentedControl, SearchSelect, TableToolbar } from '../components/ui/WorkspaceControls';
 import { EmptyState } from '../components/ui/WorkspaceVisuals';
@@ -203,9 +204,7 @@ export const Payments = () => {
       {/* Header toolbar */}
       <div className="work-heading payments-heading flex flex-col md:flex-row md:items-center gap-3 mb-6">
         <div className="shrink-0 flex items-center gap-2.5">
-          <div className={cn('p-2 rounded-xl', theme === 'light' ? 'bg-slate-900 text-white' : 'bg-white/10 text-white')}>
-            <CreditCard size={18} strokeWidth={2.5} />
-          </div>
+          <span className="ui-coin-well" aria-hidden="true"><TravelObject kind="coin" size={37}/></span>
           <div>
             <div className="flex items-center gap-2">
               <h1 className={cn('text-2xl font-bold tracking-tight leading-none', getTextColor())}>Payments</h1>
@@ -250,7 +249,7 @@ export const Payments = () => {
           ))}
         </div>
       ) : visible.length === 0 ? (
-        <EmptyState title={filter === 'all' ? 'Ready for your first payment' : 'No payments in this view'} description={filter === 'all' ? 'Create a payment link and share it when your customer is ready.' : 'Choose another status to see more payment records.'} icon={CreditCard} action={{label:filter==='all'?'New payment':'Show all payments',onClick:filter==='all'?openCreate:()=>setFilter('all')}}/>
+        <EmptyState art="coin" title={filter === 'all' ? 'Ready for your first payment' : 'No payments in this view'} description={filter === 'all' ? 'Create a payment link and share it when your customer is ready.' : 'Choose another status to see more payment records.'} icon={CreditCard} action={{label:filter==='all'?'New payment':'Show all payments',onClick:filter==='all'?openCreate:()=>setFilter('all')}}/>
       ) : (
         <div className="space-y-2.5">
           {visible.map(rec => {

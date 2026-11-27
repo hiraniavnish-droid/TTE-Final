@@ -14,6 +14,7 @@ import { bookingVendors, totalVendors, matchesPayment, groupVendorBalances, Paym
 import { TableToolbar, SearchSelect, DateField, SegmentedControl } from '../components/ui/WorkspaceControls';
 import { DataTable, TableColumn, MetricCard } from '../components/ui/WorkspaceVisuals';
 import { Card } from '../components/ui/Card';
+import { TravelObject } from '../components/ui/TravelObject';
 import { Lead } from '../types';
 import { STATUS_COLUMNS } from '../constants';
 import { cn, formatDate } from '../utils/helpers';
@@ -299,7 +300,7 @@ export const Customers = () => {
   ];
   return <div className={cn('travel-customers relative min-h-[calc(100vh-100px)] space-y-4', getTextColor())}>
     <div className="flex items-center justify-between gap-3 flex-wrap">
-      <div className="crm-directory-heading"><h1 className="text-2xl font-bold tracking-tight">Customers</h1><span className={cn('text-sm font-medium ml-2', muted)}>{filteredRows.length} of {rows.length} bookings</span></div>
+      <div className="crm-directory-heading customer-directory-heading"><span className="directory-passport"><TravelObject kind="passport" size={37}/></span><h1 className="text-2xl font-bold tracking-tight">Customers</h1><span className={cn('text-sm font-medium ml-2', muted)}>{filteredRows.length} of {rows.length} bookings</span></div>
 
     </div>
 

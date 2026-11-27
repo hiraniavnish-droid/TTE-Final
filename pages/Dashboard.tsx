@@ -60,6 +60,7 @@ import {
 import { useTheme } from '../contexts/ThemeContext';
 import { motion } from 'framer-motion';
 import '../components/dashboard/travel-desk.css';
+import { TravelObject } from '../components/ui/TravelObject';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Lead, ActivityLog } from '../types';
 import { getAgentColor } from '../lib/agentColor';
@@ -520,13 +521,13 @@ const AdminLeaderboard = ({ leads }: { leads: Lead[] }) => {
 
 // --- Standard Agent Dashboard Components ---
 
-const KPICard = ({ collectedLabel = 'Collected', pendingLabel = 'Pending', title, value, rawValue, formatFn, subtext, breakdown, icon: Icon, colorClass, onClick, delta, deltaLabel, emptyHint, extraFaded, collected, pending, loading, unavailable }: any) => {
+const KPICard = ({ collectedLabel = 'Collected', pendingLabel = 'Pending', title, value, rawValue, formatFn, subtext, breakdown, icon: Icon, objectKind, colorClass, onClick, delta, deltaLabel, emptyHint, extraFaded, collected, pending, loading, unavailable }: any) => {
 
     const empty = typeof rawValue === 'number' && rawValue === 0;
     const displayValue = empty && value === 'TBD' ? '₹0' : typeof rawValue === 'number' && formatFn ? <AnimatedNumber value={rawValue} format={formatFn}/> : value;
     return <div className="crm-kpi" role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick}
       onKeyDown={event => { if (onClick && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onClick(); } }}>
-      <div className="crm-kpi-title"><span>{title}</span><Icon size={17} aria-hidden="true"/></div>
+      <div className="crm-kpi-title"><span>{title}</span>{objectKind ? <span className="report-object-bezel" aria-hidden="true"><TravelObject kind={objectKind} size={44}/></span> : <Icon size={17} aria-hidden="true"/>}</div>
       {unavailable ? <p className="crm-kpi-caption" role="status">Payment totals unavailable</p> : loading ? <div className="h-8 w-24 bg-slate-100 rounded animate-pulse mt-3" role="status" aria-label={`Loading ${title}`}/> : <>
         <h3 className="crm-kpi-value">{displayValue}</h3>
         {delta && <p className="crm-kpi-caption"><span className={delta.isUp === true ? 'text-emerald-600' : delta.isUp === false ? 'text-rose-600' : ''}>{delta.text}</span>{deltaLabel && ` vs ${deltaLabel}`}</p>}
@@ -935,6 +936,7 @@ export const Dashboard = () => {
                 breakdown={revenueBreakdown}
                 collected={stats.revenueCollected}
                 pending={stats.revenuePending}
+                objectKind="coin"
                 icon={IndianRupee}
                 colorClass="bg-emerald-500"
                 delta={deltas?.revenue}

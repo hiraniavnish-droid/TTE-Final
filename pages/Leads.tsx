@@ -160,15 +160,9 @@ const getInitials = (name: string): string => {
   return name.slice(0, 2).toUpperCase();
 };
 
-// The same decorative illustration follows a record between the board, list and phone views.
 function TravellerAvatar({ lead, size = 36 }: { lead: Lead; size?: number }) {
-  let hash = 0;
-  for (const character of lead.id) hash = (31 * hash + character.charCodeAt(0)) >>> 0;
-  const number = String(hash % 10 + 1).padStart(2, '0');
   return <span className="traveller-avatar" style={{ width: size, height: size }} aria-hidden="true">
     {getInitials(lead.name)}
-    <img src={`/studio-assets/avatar-${number}.webp`} alt="" width={size} height={size}
-      loading="lazy" decoding="async" onError={event => { event.currentTarget.hidden = true; }}/>
   </span>;
 }
 
@@ -355,7 +349,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
       {!compact && (
         <div className={cn(
           'overflow-hidden transition-all duration-200 max-h-0 opacity-0 mt-0',
-          'group-hover:max-h-12 group-hover:opacity-100 group-hover:mt-2 group-hover:pt-2',
+          'group-hover:max-h-12 group-hover:opacity-100 group-hover:mt-2 group-hover:pt-2 group-focus-within:max-h-12 group-focus-within:opacity-100 group-focus-within:mt-2 group-focus-within:pt-2',
           theme === 'light' ? 'group-hover:border-t group-hover:border-slate-100' : 'group-hover:border-t group-hover:border-white/10'
         )}>
           <div className="flex gap-1.5">

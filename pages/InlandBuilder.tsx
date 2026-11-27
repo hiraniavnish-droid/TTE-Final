@@ -1,3 +1,4 @@
+import { TravelObject } from '../components/ui/TravelObject';
 import '../styles/work-areas.css';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -323,7 +324,7 @@ export const InlandBuilder: React.FC = () => {
     <div className="quote-desk animate-in fade-in duration-500 pb-16">
       <div className="work-heading quote-heading flex items-center gap-2.5 mb-3 flex-wrap">
         <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} title="Back to the builder list" className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
-        <div className={cn('p-1.5 rounded-lg', theme === 'light' ? 'bg-emerald-50 text-emerald-600' : 'bg-emerald-500/15 text-emerald-300')}><Building2 size={16} /></div>
+        <span className="quote-heading-object" aria-hidden="true"><TravelObject kind="map" size={38}/></span>
         <div className="quote-identity mr-1">
           <h1 className={cn('text-[17px] font-bold tracking-tight leading-none', getTextColor())}>{INLAND_SUPPLIER.name}</h1>
           <p className={cn('text-[10px] mt-1 leading-none', getSecondaryTextColor())}>Season {INLAND_SUPPLIER.season} · {INLAND_SUPPLIER.location} · {INLAND_HOTELS.length} hotels · GST included</p>

@@ -1,3 +1,4 @@
+import { TravelObject } from '../components/ui/TravelObject';
 import { QuoteStepper } from '../components/ui/QuoteStepper';
 import '../styles/work-areas.css';
 import { DateField, SegmentedControl } from '../components/ui/WorkspaceControls';
@@ -184,7 +185,7 @@ export const SouTentCityBuilder: React.FC = () => {
       {/* Header */}
       <div className="work-heading quote-heading flex items-center gap-3 mb-6">
         <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={20} /></button>
-        <div className={cn('p-2 rounded-lg', theme === 'light' ? 'bg-orange-50 text-orange-600' : 'bg-orange-500/15 text-orange-300')}><Home size={20} /></div>
+        <span className="quote-heading-object" aria-hidden="true"><TravelObject kind="tent" size={38}/></span>
         <div>
           <h1 className={cn('text-2xl font-bold tracking-tight leading-none', getTextColor())}>SOU Tent City-1 Quotation</h1>
           <p className={cn('text-[12px] mt-1', getSecondaryTextColor())}>1 Jul 2026 – 31 Mar 2027 · Cottage & Villa rate builder</p>

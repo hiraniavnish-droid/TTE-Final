@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowRight, Compass, Eye, EyeOff, KeyRound, MapPin } from 'lucide-react';
+import { ArrowRight, Compass, Eye, EyeOff, KeyRound } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/Button';
+import { TravelObject } from '../components/ui/TravelObject';
 import './login.css';
 
 export const Login = () => {
@@ -27,14 +28,16 @@ export const Login = () => {
   }
 
   return <main className="entry-workspace">
-    <div className="entry-spread">
-      <figure className="entry-atlas">
-        <picture>
-          <source media="(max-width: 719px)" srcSet="/field-guide/compass-wide.webp" />
-          <img className="entry-landscape" src="/field-guide/compass-guide.webp" alt="" fetchPriority="high" width="780" height="1040" />
-        </picture>
-        <figcaption className="entry-place"><MapPin size={14} aria-hidden="true" /> Rann of Kutch, Gujarat</figcaption>
-      </figure>
+    <div className="entry-spread" data-signing-in={loading || undefined}>
+      <div className="entry-atlas" aria-hidden="true">
+        <div className="entry-orbit entry-orbit-outer" />
+        <div className="entry-orbit entry-orbit-inner" />
+        <div className="entry-shelf" />
+        <div className="entry-object entry-sun"><TravelObject kind="sun" size={104}/></div>
+        <div className="entry-object entry-plane"><TravelObject kind="plane" size={140}/></div>
+        <div className="entry-object entry-case"><TravelObject kind="suitcase" size={132}/></div>
+        <div className="entry-object entry-guide"><TravelObject kind="guide" size={330}/></div>
+      </div>
       <section className="entry-form" aria-labelledby="sign-in-title">
         <div className="entry-wordmark"><span className="entry-compass"><Compass size={22} aria-hidden="true" /></span>The Tourism Experts</div>
         <div className="entry-fields">

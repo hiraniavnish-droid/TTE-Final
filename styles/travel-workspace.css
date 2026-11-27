@@ -140,3 +140,59 @@
   .crm-app .crm-sidebar.is-collapsed .crm-sidebar-footer { gap:0 }
   .crm-sidebar.is-collapsed .crm-sidebar-footer .crm-icon-button { min-height:32px;height:32px }
 }
+
+/* Raised controls sit above the quiet surface; the current destination sits inside it. */
+.crm-app .travel-brand-tile {
+  border:1px solid #94a389;background:linear-gradient(155deg,#e5e9d4,#bbcdb4);
+  box-shadow:inset 0 2px 2px #ffffffa3,inset 0 -2px 3px #5f785c38,0 2px 4px #12281d34;
+  border-radius:35%;
+}
+.crm-app .travel-brand-tile .travel-object { max-width:100%;max-height:100% }
+.crm-app .travel-rail-create {
+  background:linear-gradient(165deg,#e9f0db,#c8dcba);
+  box-shadow:inset 0 1px 1px #ffffffa6,inset 0 -2px 2px #78936b46,0 3px 7px #061b1140;
+  border-radius:12px;
+}
+.crm-app .travel-rail-search { box-shadow:inset 0 2px 4px #0c20164d,inset 0 -1px 0 #d6ddca1c }
+.crm-app .crm-sidebar .crm-nav-link.is-active {
+  background:linear-gradient(160deg,#e5edd9,#cbdcc1);
+  box-shadow:0 1px 4px #0a1c1138,inset 0 1px 1px #fffc,inset 0 -2px 2px #5f805a40;
+  border-radius:11px;
+}
+.crm-app .crm-dock-indicator {
+  background:linear-gradient(155deg,#35523e,#193a29 80%);
+  box-shadow:inset 0 1px 1px #c3dbc165,inset 0 -2px 2px #11281a7a,0 2px 6px #12311830;
+}
+.crm-app .travel-rail-create:active,
+.crm-app .crm-sidebar .crm-nav-link.is-active:active { box-shadow:inset 0 2px 4px #57725166,inset 0 -1px 0 #ffffff80 }
+.customer-directory-heading { align-items:center }
+.customer-directory-heading .directory-passport {
+  flex:none;display:grid;place-items:center;width:43px;height:43px;border-radius:16px;
+  background:var(--crm-accent-soft);box-shadow:inset 0 1px 2px var(--clay-rim),inset 0 -2px 3px var(--clay-shade);
+}
+.travel-customers .booking-filter-toggle,.travel-lead-more > summary {
+  background:var(--crm-muted-surface);border-radius:12px;
+  box-shadow:inset 0 1px 1px var(--clay-rim),0 2px 3px var(--clay-shade);
+}
+.travel-customers .booking-filter-toggle[aria-expanded=true],.travel-lead-more[open] > summary {
+  background:var(--clay-well);box-shadow:inset 0 2px 3px var(--clay-shade),inset 0 -1px 0 var(--clay-rim);
+}
+.travel-lead-header { border-radius:21px;box-shadow:inset 0 1px 1px var(--clay-rim),0 6px 14px -9px var(--clay-shade) }
+.travel-lead-tools > a {
+  border-radius:13px;box-shadow:inset 0 1px 1px #ffffff48,inset 0 -2px 2px #1428202e,0 2px 3px var(--clay-shade);
+}
+.travel-lead-tools > a:active { box-shadow:inset 0 2px 4px #10281b4d }
+@media(max-width:767px){
+  .travel-customers .ui-table-mobile { background:var(--crm-muted-surface);padding:6px }
+  .travel-customers .ui-table-mobile article {
+    background:var(--crm-surface);border:1px solid var(--crm-border);border-radius:17px;
+    box-shadow:inset 0 1px 0 var(--clay-rim),0 3px 5px -4px var(--clay-shade);
+  }
+  .travel-customers .ui-table-mobile article + article {margin-top:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .travel-brand-tile .travel-object { transition:transform .25s ease-out }
+  .travel-rail-brand:hover .travel-object,.crm-mobile-brand:focus-visible .travel-object { transform:rotate(-7deg) }
+  .crm-sidebar .crm-nav-link,.travel-rail-create,.booking-filter-toggle { transition:box-shadow .16s, background-color .16s, transform .16s }
+  .crm-sidebar .crm-nav-link:active,.travel-rail-create:active,.booking-filter-toggle:active { transform:translateY(1px) }
+}

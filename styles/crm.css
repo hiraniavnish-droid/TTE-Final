@@ -12,7 +12,7 @@
   --crm-muted: #526457;
   --crm-accent: #285a43;
   --crm-accent-soft: #e2eedc;
-  --crm-radius: 16px;
+  --crm-radius: 21px;
   --guide-danger: #9b3c31;
   --studio-ink: #203e30;
   --studio-violet: #685a8e;
@@ -434,4 +434,45 @@ button, a { touch-action:manipulation; }
   .guide-route-progress::after { animation: guide-traverse 1.4s ease-in-out infinite; }
   @keyframes guide-orient { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
   @keyframes guide-traverse { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+}
+
+/* The cutouts have their own alpha silhouettes and stay separate from control surfaces. */
+.travel-object { display:block; object-fit:contain; pointer-events:none; user-select:none; flex:none; }
+:root {
+  --clay-rim: rgb(255 255 255 / .82);
+  --clay-shade: rgb(46 65 47 / .12);
+  --clay-well: color-mix(in srgb, var(--crm-surface), var(--crm-border) 35%);
+}
+:root:is([data-theme="dark"], [data-theme="ocean"]) {
+  --clay-rim: rgb(213 235 224 / .12);
+  --clay-shade: rgb(0 0 0 / .26);
+}
+.crm-card {
+  box-shadow: inset 0 1px 0 var(--clay-rim), 0 1px 2px var(--clay-shade), 0 9px 21px -18px var(--clay-shade);
+}
+.crm-button.crm-button-textured {
+  border-radius: 999px;
+  background: linear-gradient(170deg,#426c50,#234633 77%);
+  box-shadow: inset 0 1px 1px #ffffff52, inset 0 -2px 2px #182f203b, 0 4px 8px -6px #0d2d1b8c;
+}
+.crm-button.crm-button-textured:active:not(:disabled) { box-shadow: inset 0 2px 4px #142d2380; }
+.ui-segments { padding: 3px; border-radius: 16px; background: var(--clay-well); box-shadow: inset 0 1px 2px var(--clay-shade); }
+.ui-segments button { border-radius: 13px; }
+.ui-segments button[aria-pressed="true"] { box-shadow: inset 0 1px 1px #ffffff38, 0 2px 5px var(--clay-shade); }
+.crm-dialog { border-radius: 24px; box-shadow: inset 0 1px 0 var(--clay-rim), 0 22px 85px #14281f38; }
+.crm-dialog-header .crm-icon-button { border-radius:50%; background:var(--clay-well); }
+.ui-object-nest, .ui-coin-well {
+  display:inline-grid; place-items:center; flex:none;
+  background: radial-gradient(ellipse at 35% 20%, var(--crm-surface), var(--crm-accent-soft));
+  box-shadow: inset 0 1px 1px var(--clay-rim), inset 0 -2px 3px var(--clay-shade);
+}
+.ui-object-nest { width:76px; height:76px; border-radius:28px; margin-bottom:4px; }
+.ui-coin-well { width:46px; height:46px; border-radius:17px; }
+.ui-empty-state.is-compact .ui-object-nest { display:none; }
+@media(max-width:767px) {
+  .crm-dialog { border-radius:24px 24px 0 0; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .ui-segments button { transition: color .16s, background .16s, box-shadow .18s, transform .14s; }
+  .ui-segments button:active { transform:scale(.97); }
 }

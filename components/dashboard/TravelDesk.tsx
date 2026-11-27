@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3, ListChecks, MessagesSquare, PlaneTakeoff } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ChevronRight, Clock3, ListChecks, PlaneTakeoff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLeads } from '../../contexts/LeadContext';
 import { useTasks } from '../../contexts/TaskContext';
 import { businessDate } from '../../lib/dashboardPeriods';
 import type { Lead } from '../../types';
+import { DeskBrief } from './DeskBrief';
+import { TravelObject } from '../ui/TravelObject';
 
 const day = 86_400_000;
 const dateLabel = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
@@ -43,7 +45,12 @@ export function TravelDesk() {
     const next = tasks.filter(task => !task.isCompleted && leadById.has(task.leadId)).sort((a, b) => Date.parse(a.dueDate) - Date.parse(b.dueDate))[0];
     const nextLead = next && leadById.get(next.leadId);
     const fallback = waiting[0] || open[0];
-    return { waiting, departures, next, nextLead, fallback };
+    const startOfToday = Date.parse(today + 'T00:00:00+05:30');
+    const enquiriesToday = leads.reduce((count, lead) => {
+      const created = Date.parse(lead.createdAt);
+      return count + Number(created >= startOfToday && created < startOfToday + day);
+    }, 0);
+    return { waiting, departures, next, nextLead, fallback, enquiriesToday };
   }, [now, today, leads, reminders]);
   const { waiting, departures, next, nextLead, fallback } = queues;
   const dueToday = teamTasks.filter(task => {
@@ -62,17 +69,12 @@ export function TravelDesk() {
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return <div className="field-day">
-    <section className="field-hero">
-      <img src="/field-guide/desk-landscape.webp" alt="" fetchPriority="high"/>
-      <div className="field-hero-copy">
-        <time dateTime={today}><CalendarDays size={14}/>{fullDate.format(date)}</time>
-        <h1>{greeting},<br/><em>{firstName}.</em></h1>
-      </div>
-    </section>
+    <DeskBrief date={today} dateLabel={fullDate.format(date)} greeting={greeting} name={firstName}
+      enquiries={leadsReady ? queues.enquiriesToday : null} departures={leadsReady ? departures.length : null} unavailable={!!loadError}/>
 
     <div className="field-action-row">
       <section className="field-next" aria-busy={!nextReady && !queueIncomplete} aria-label="Next action">
-        <div className="field-next-status"><span className="field-symbol"><MessagesSquare size={18}/></span><h2>{next || !nextReady ? 'Next follow-up' : fallback ? 'Next enquiry' : 'Follow-ups'}</h2>
+        <div className="field-next-status"><span className="field-message-object" aria-hidden="true"><TravelObject kind="chat" size={44}/></span><h2>{next || !nextReady ? 'Next follow-up' : fallback ? 'Next enquiry' : 'Follow-ups'}</h2>
           {nextReady && next && <span className={'field-due'+(overdue?' is-due':'')}>{overdue ? 'Overdue' : businessDate(new Date(next.dueDate)) === today ? 'Today' : 'Scheduled'}</span>}
         </div>
         {!nextReady ? <p className="field-pending">{queueIncomplete ? 'Follow-up data is incomplete.' : 'Loading your work queue…'}</p> : <>
@@ -88,7 +90,7 @@ export function TravelDesk() {
           <div className="field-progress-value"><strong>{done}</strong><span>of {dueToday.length} complete</span></div>
           <progress value={done} max={dueToday.length} aria-label="Tasks due today completed"/>
           {allTasksDone ? <div className="field-completion" role="status">
-            <span className="field-completion-stamp" aria-hidden="true"><Check size={19} strokeWidth={2.5}/></span>
+            <span className="field-completion-object" aria-hidden="true"><TravelObject kind="check" size={38}/></span>
             <span>All tasks due today are complete.</span>
           </div> : <p>{dueToday.length - done} remaining today</p>}
         </> : <p className="field-clear-tasks"><Check size={16}/>No tasks due today.</p>}
@@ -105,10 +107,10 @@ export function TravelDesk() {
         </Link></li>)}</ul>}
         {leadsReady && waiting.length > 3 && <div className="field-queue-more"><button onClick={()=>setMoreAttention(value => !value)} aria-expanded={moreAttention}>{moreAttention ? 'Show fewer' : 'Show more'}</button>{moreAttention && waiting.length>12 && <Link to="/leads">All leads <ArrowRight size={14}/></Link>}</div>}
       </section>
-      <section aria-busy={isLoading}>
+      <section id="field-departures" tabIndex={-1} aria-label="Upcoming departures" aria-busy={isLoading}>
         <header className="field-section-head"><div><span className="field-symbol field-blue"><PlaneTakeoff size={18}/></span><h2>Upcoming departures</h2></div>{leadsReady && <span className="field-count">{departures.length}</span>}</header>
         <p className="field-explainer">Confirmed trips departing in the next 7 days.</p>
-        {!leadsReady ? <p className="field-pending">{loadError ? 'Departure details are unavailable.' : 'Loading departures…'}</p> : !departures.length ? <div className="field-empty field-empty-trip"><img src="/field-guide/compass-portrait.webp" alt="" width="66" height="66" loading="lazy"/><span>No confirmed departures this week.</span></div> : <ul>{departures.slice(0,moreDepartures ? undefined : 3).map(lead => {
+        {!leadsReady ? <p className="field-pending">{loadError ? 'Departure details are unavailable.' : 'Loading departures…'}</p> : !departures.length ? <div className="field-empty field-empty-trip"><span className="field-empty-object" aria-hidden="true"><TravelObject kind="tent" size={56}/></span><span>No confirmed departures this week.</span></div> : <ul>{departures.slice(0,moreDepartures ? undefined : 3).map(lead => {
           const start = new Date(tripDay(lead) + 'T12:00:00+05:30');
           return <li key={lead.id}><Link to={leadLink(lead)}>
             <span className="field-date"><b>{start.getUTCDate()}</b><small>{start.toLocaleDateString('en-IN',{month:'short',timeZone:'Asia/Kolkata'})}</small></span>

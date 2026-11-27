@@ -1,7 +1,7 @@
 import '../styles/travel-workspace.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, CalendarCheck, CalendarRange, Moon, Sun, Droplets, BookUser, Handshake, CreditCard, LogOut, ShieldCheck, Compass, Map, Building2, Search, ChevronLeft, ChevronRight, GraduationCap, Plus, Menu, Bell, ArrowUpRight } from 'lucide-react';
+import { LayoutDashboard, Users, CalendarCheck, CalendarRange, Moon, Sun, Droplets, BookUser, Handshake, CreditCard, LogOut, ShieldCheck, Map, Building2, Search, ChevronLeft, ChevronRight, GraduationCap, Plus, Menu, Bell, ArrowUpRight } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useLeads } from '../contexts/LeadContext';
@@ -15,6 +15,7 @@ import { GlobalSearch } from './GlobalSearch';
 import { UserAvatar } from './ui/UserAvatar';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
+import { TravelObject } from './ui/TravelObject';
 import { useReminderNotifications } from '../hooks/useReminderNotifications';
 
 const navigation = [
@@ -95,7 +96,7 @@ export const Layout = () => {
       <aside className={cn('crm-sidebar', collapsed && 'is-collapsed')} aria-label="Main navigation">
         <div className="travel-rail-head">
           <Link to="/" className="travel-rail-brand" aria-label="The Tourism Experts home" title="The Tourism Experts">
-            <span className="crm-brand-mark"><Compass size={22}/></span>
+            <span className="crm-brand-mark travel-brand-tile"><TravelObject kind="compass" size={32}/></span>
             {!collapsed && <span>The Tourism <strong>Experts</strong></span>}
           </Link>
           <button type="button" onClick={() => setAddLeadModalOpen(true)} className="travel-rail-create" aria-label="New lead" title="New lead"><Plus size={17}/>{!collapsed && 'New lead'}</button>
@@ -121,7 +122,7 @@ export const Layout = () => {
       <div className="crm-workspace">
         <header className="crm-topbar">
           <Link to="/" className="crm-mobile-brand" aria-label="The Tourism Experts home">
-            <span className="crm-brand-mark"><Compass size={21} strokeWidth={1.7}/></span>
+            <span className="crm-brand-mark travel-brand-tile"><TravelObject kind="compass" size={28}/></span>
             <span>The Tourism <strong>Experts</strong></span>
           </Link>
           <div className="crm-topbar-actions">

@@ -6,7 +6,7 @@ The employee’s first job when opening the CRM is to find the next traveller wh
 
 | Work area | Design decision | What to try |
 | --- | --- | --- |
-| Sign-in | Pair an original compass character with one access-code field. Use different art crops for phone and desktop. Offer a show-code control and keep errors beside the field. | Enter an incorrect code, correct it and open the desk. |
+| Sign-in | Arrange a guide, plane, sun and suitcase on a responsive stage beside one access-code field. Offer a show-code control and keep errors beside the field. | Enter an incorrect code, correct it and open the desk. |
 | Today | Open on the earliest outstanding lead reminder. When there is none, surface an idle open enquiry first. Keep daily task progress, leads with no stage change for 24 hours, and confirmed trips departing in seven days together. | Open the top follow-up and verify the traveller. Use the task card to open the task list. |
 | Performance | Put period-based reports behind their own view. Load the charts and payment data when the employee opens it. | Change the period, review an amount and follow a drilldown. |
 | Navigation | Give desktop a collapsible, labelled sidebar with New lead and global search. Keep four common destinations in the phone dock and put the other sections in More. | Collapse the sidebar, reload, open it again, then try the same destinations on a phone. |
@@ -21,4 +21,6 @@ Today uses the existing CRM lead and reminder permissions. Its completion meter 
 
 Browser verification uses fictional customers on the local fixture. Coverage includes portrait and landscape WebKit, narrow and unfolded layouts in Chromium, a desktop with a short viewport, light/dark/ocean themes, an intentionally missing release file, and an existing lead list of 2,407 synthetic records. Integration and payment actions are exercised using fixtures. Live record edits in the Vercel preview use the project’s configured CRM services.
 
-The three new scene compositions are compressed WebP assets in `public/field-guide`. Small appearances of the compass use a separate thumbnail. The original venue photography remains in `public/quotation-assets`.
+The interactive daily brief switches between today’s enquiries and the seven-day departure queue. The count is linked to its underlying records. Independent scene objects, layers and shadows change with the selection.
+
+Nine travel objects and three desk characters are stored in `public/travel-objects` as transparent WebP files. The shared `TravelObject` renders them at the appropriate resolution. The original venue photography remains in `public/quotation-assets`.
