@@ -362,6 +362,10 @@ export function SearchSelect({
         aria-label={`${label}: ${selected?.label || placeholder}`}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={open ? `${id}-list` : undefined}
+        onMouseDown={(event) => {
+          if (open) event.preventDefault();
+        }}
         disabled={disabled}
         onClick={() => {
           setOpen(!open);
@@ -419,7 +423,7 @@ export function SearchSelect({
           {error && (
             <div className="ui-select-state" role="alert">
               {error}
-              <button type="button" onClick={() => setAttempt((n) => n + 1)}>
+              <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => setAttempt((n) => n + 1)}>
                 Retry
               </button>
             </div>
@@ -463,6 +467,7 @@ export function SearchSelect({
             <button
               type="button"
               className="ui-select-clear"
+              onMouseDown={(event) => event.preventDefault()}
               onClick={() => {
                 onChange("");
                 setOpen(false);
