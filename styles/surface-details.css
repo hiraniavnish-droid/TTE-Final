@@ -114,3 +114,73 @@
     display: none;
   }
 }
+
+/* Day and Night borrow the daily brief's palette on selected workspace surfaces. */
+:root {
+  --atlas-feature-background: radial-gradient(ellipse at 94% 0%, #2b4b79, transparent 70%), #142947;
+  --atlas-feature-ink: #edf4ff;
+  --atlas-feature-muted: #bed1ea;
+  --atlas-feature-line: #52739e;
+  --atlas-feature-action: #b6d1f6;
+  --atlas-feature-wash: radial-gradient(ellipse at 4% 0%, #e1edff, transparent 76%), var(--crm-surface);
+  --atlas-feature-wash-edge: #c3d5ed;
+  --atlas-task-surface: #edf4ff;
+}
+:root[data-theme="dark"] {
+  --atlas-feature-background: radial-gradient(ellipse at 95% 0%, #2a466d, transparent 72%), #142844;
+  --atlas-feature-wash: radial-gradient(ellipse at 4% 0%, #223e66, transparent 75%), var(--crm-surface);
+  --atlas-feature-wash-edge: #3d577b;
+  --atlas-task-surface: #1b3152;
+}
+
+:root:not([data-appearance="luxe"]) :is(.field-workspace .field-next, .field-reports .desk-bookings .crm-kpi) {
+  --crm-text: var(--atlas-feature-ink);
+  --crm-muted: var(--atlas-feature-muted);
+  --crm-border: var(--atlas-feature-line);
+  --crm-accent: var(--atlas-feature-action);
+  position: relative;
+  isolation: isolate;
+  color: var(--crm-text);
+  border-color: var(--atlas-feature-line);
+  background: var(--atlas-feature-background);
+}
+:root:not([data-appearance="luxe"]) .field-workspace .field-next {
+  --crm-primary: var(--atlas-feature-action);
+  --crm-primary-hover: #d0e2ff;
+  --crm-on-primary: #172e50;
+  --crm-accent-soft: #28476e;
+  border-inline-start-width: 1px;
+}
+:root:not([data-appearance="luxe"]) .field-workspace .field-next .is-due {
+  color: #ffe0b2;
+  background: #51391f;
+  border-color: #886744;
+}
+:root:not([data-appearance="luxe"]) :is(.field-next, .desk-bookings .crm-kpi)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(55%, 310px);
+  height: auto;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: repeating-radial-gradient(ellipse at 90% -35%, transparent 0 16px, #b8d4ff26 17px, transparent 18px 22px);
+  mask-image: radial-gradient(ellipse at 100% 5%, #000 8%, transparent 73%);
+}
+:root:not([data-appearance="luxe"]) .field-reports .desk-bookings .crm-kpi-title > svg { color: var(--atlas-feature-action); }
+:root:not([data-appearance="luxe"]) .field-reports .desk-bookings .crm-kpi-caption .text-emerald-600 { color: #b4e3cc; }
+:root:not([data-appearance="luxe"]) .field-reports .desk-bookings .crm-kpi-caption .text-rose-600 { color: #ffd1d5; }
+
+:root:not([data-appearance="luxe"]) :is(.lead-workspace .crm-lead-toolbar, .lead-record .lead-identity-card) {
+  background: var(--atlas-feature-wash);
+  border-color: var(--atlas-feature-wash-edge);
+}
+:root:not([data-appearance="luxe"]) .field-workspace .field-progress {
+  background: var(--atlas-task-surface);
+  border-color: var(--atlas-feature-wash-edge);
+}
+:root:not([data-appearance="luxe"]) .field-workspace .field-progress::before { display: none; }
+@media (forced-colors: active) {
+  :root:not([data-appearance="luxe"]) :is(.field-next, .desk-bookings .crm-kpi)::before { display: none; }
+}

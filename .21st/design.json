@@ -94,6 +94,7 @@
     "avoid": []
   },
   "decisions": [
+    "Carry the daily brief’s navy, ice-blue and silver palette into selected Day and Night components. Use navy on the next follow-up and revenue cards, and lighter blue accents around progress and lead headers.",
     "Luxe uses matte charcoal, soft ivory text, and champagne reserved for actions and selection. Keep travel artwork separate from operational text and use brief, reduced-motion-aware transitions.",
     "On desktop, Lead Details keeps the guest record and quotes on the left and follow-ups, payments and compact activity shortcuts on the right. WhatsApp and notes open in accessible dialogs. On phones, sections stack in the same record.",
     "Lead Details uses a continuous record with contact and trip facts near the top. Sticky shortcuts scroll to activity, quotations, payments and documents without replacing content.",
