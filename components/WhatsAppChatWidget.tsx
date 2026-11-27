@@ -6,7 +6,8 @@ import { useLeadHistory } from '../contexts/LeadContext';
 import { Lead } from '../types';
 import { cn } from '../utils/helpers';
 import toast from 'react-hot-toast';
-import { MessageCircle, Send, Loader2, Check, CheckCheck, AlertTriangle, ShieldAlert, ChevronRight } from 'lucide-react';
+import { WhatsappLogoIcon } from '@phosphor-icons/react/dist/csr/WhatsappLogo';
+import { Send, Loader2, Check, CheckCheck, AlertTriangle, ShieldAlert, ChevronRight } from 'lucide-react';
 
 const API_BASE = (import.meta as any).env?.DEV ? 'https://ttecrm.vercel.app' : '';
 
@@ -120,7 +121,7 @@ export const WhatsAppChatWidget: React.FC<{lead: Lead}> = ({ lead }) => {
       event.currentTarget.focus({preventScroll: true});
       setPopupOpen(true);
     }}>
-      <span className="lead-record-icon"><MessageCircle size={16} aria-hidden="true"/></span>
+      <span className="lead-record-icon lead-whatsapp-icon"><WhatsappLogoIcon size={19} weight="fill" aria-hidden="true"/></span>
       <span><strong>WhatsApp chat</strong><small>{draft ? 'Draft message' : 'Open conversation'}</small></span>
       <ChevronRight size={16} aria-hidden="true"/>
     </button>

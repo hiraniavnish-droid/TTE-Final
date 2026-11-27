@@ -182,6 +182,7 @@
   border: 1px solid var(--crm-border); border-radius: 11px; color: var(--crm-text); background: var(--crm-surface);
   box-shadow: inset 0 1px var(--crm-edge-light);
 }
+.lead-activity-launcher .lead-whatsapp-icon { color: var(--crm-success); background: var(--crm-success-soft); }
 .lead-activity-launcher:hover { background: var(--crm-muted-surface); }
 .lead-activity-launcher:focus-visible { outline-offset: -2px; }
 .lead-activity-launcher strong, .lead-chat-heading strong { display: block; color: var(--crm-text); font-size: 13px; }

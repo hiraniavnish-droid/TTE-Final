@@ -28,22 +28,28 @@ import { InteractionType, Interaction, Reminder, LeadStatus, Commercials, Lead, 
 import { formatCurrency, formatCompactCurrency, formatDate, generateId, cn } from '../utils/helpers';
 import { triggerConfetti } from '../utils/celebration';
 import toast from 'react-hot-toast';
+import type { Icon } from '@phosphor-icons/react';
+import { CalculatorIcon } from '@phosphor-icons/react/dist/csr/Calculator';
+import { ChatCircleDotsIcon } from '@phosphor-icons/react/dist/csr/ChatCircleDots';
+import { ClipboardTextIcon } from '@phosphor-icons/react/dist/csr/ClipboardText';
+import { ClockIcon } from '@phosphor-icons/react/dist/csr/Clock';
+import { CreditCardIcon } from '@phosphor-icons/react/dist/csr/CreditCard';
+import { FolderOpenIcon } from '@phosphor-icons/react/dist/csr/FolderOpen';
+import { LayoutIcon } from '@phosphor-icons/react/dist/csr/Layout';
+import { MapPinIcon } from '@phosphor-icons/react/dist/csr/MapPin';
+import { WhatsappLogoIcon } from '@phosphor-icons/react/dist/csr/WhatsappLogo';
 import {
   Phone,
   Mail,
-  MapPin,
   Calendar,
   Users,
   Tag,
   ArrowLeft,
-  Clock,
-  MessageCircle,
   PhoneCall,
   AlertCircle,
   Pencil,
   Save,
   X,
-  ClipboardList,
   CheckCircle2,
   User,
   CheckSquare,
@@ -51,7 +57,6 @@ import {
   AlertTriangle,
   Briefcase,
   Copy,
-  Calculator,
   TrendingUp,
   TrendingDown,
   DollarSign,
@@ -65,11 +70,8 @@ import {
   ThumbsUp,
   ThumbsDown,
   Minus,
-  CreditCard,
   ChevronRight,
-  ChevronDown,
-  FileText,
-  LayoutList
+  ChevronDown
 } from 'lucide-react';
 
 const WORKFLOW_ORDER: LeadStatus[] = ['New', 'Contacted', 'Proposal Sent', 'Discussion', 'Won'];
@@ -161,7 +163,7 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
                 <div className="flex items-center justify-between mb-3 border-b border-gray-500/10 pb-3">
                     <div className="flex items-center gap-2.5">
                         <div className={cn("p-2 rounded-lg", theme === 'light' ? 'bg-slate-100 text-slate-700' : 'bg-white/10 text-white')}>
-                            <Calculator size={18} strokeWidth={2.5} />
+                            <CalculatorIcon size={18} weight="duotone" aria-hidden="true"/>
                         </div>
                         <h3 className={cn("text-base font-bold font-serif", getTextColor())}>Costing Sheet</h3>
                     </div>
@@ -293,18 +295,18 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
 };
 
 const LEAD_SECTIONS = [
-  { key: 'overview', label: 'Overview', icon: LayoutList },
-  { key: 'trip', label: 'Trip details', icon: MapPin },
-  { key: 'activity', label: 'Activity & chat', icon: MessageCircle },
-  { key: 'payments', label: 'Payments', icon: CreditCard },
-  { key: 'documents', label: 'Documents', icon: FileText },
-  { key: 'quotes', label: 'Quotations', icon: Calculator },
+  { key: 'overview', label: 'Overview', icon: LayoutIcon },
+  { key: 'trip', label: 'Trip details', icon: MapPinIcon },
+  { key: 'activity', label: 'Activity & chat', icon: ChatCircleDotsIcon },
+  { key: 'payments', label: 'Payments', icon: CreditCardIcon },
+  { key: 'documents', label: 'Documents', icon: FolderOpenIcon },
+  { key: 'quotes', label: 'Quotations', icon: CalculatorIcon },
 ] as const;
 
 type LeadSectionKey = typeof LEAD_SECTIONS[number]['key'];
 
 function LeadRecordSection({ id, title, icon: Icon, action, defer = false, children }: {
-  id: string; title: string; icon: typeof MapPin; action?: React.ReactNode; defer?: boolean; children: React.ReactNode;
+  id: string; title: string; icon: Icon; action?: React.ReactNode; defer?: boolean; children: React.ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
   const [ready, setReady] = useState(!defer);
@@ -323,7 +325,7 @@ function LeadRecordSection({ id, title, icon: Icon, action, defer = false, child
 
   return <section ref={ref} id={id} className="lead-record-section" aria-labelledby={id + '-title'}>
     <header className="lead-record-section-head">
-      <span className="lead-record-icon"><Icon size={17} aria-hidden="true"/></span>
+      <span className="lead-record-icon"><Icon size={19} weight="duotone" aria-hidden="true"/></span>
       <h2 id={id + '-title'} tabIndex={-1}>{title}</h2>
       {action}
     </header>
@@ -633,7 +635,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
                           </dl>
                       </div>
                       <div>
-                          <h3 className="lead-profile-subhead"><MapPin size={15} aria-hidden="true"/> Trip profile</h3>
+                          <h3 className="lead-profile-subhead"><MapPinIcon weight="duotone" size={15} aria-hidden="true"/> Trip profile</h3>
                           <dl className="lead-profile-facts">
                               <div><dt>Destination</dt><dd>{lead.tripDetails.destination || '—'}</dd></div>
                               <div><dt>Start date</dt><dd>{lead.tripDetails.startDate ? formatDate(lead.tripDetails.startDate) : '—'}</dd></div>
@@ -658,7 +660,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
           {enquiryMessages.map(([label, value]) => (
             <details key={lead.id + ':' + label} className="lead-website-message">
               <summary>
-                <MessageCircle size={16} aria-hidden="true"/>
+                <ChatCircleDotsIcon size={17} weight="duotone" aria-hidden="true"/>
                 <span className="lead-website-message-show">Show {label.toLowerCase()}</span>
                 <span className="lead-website-message-hide">Hide {label.toLowerCase()}</span>
                 <ChevronDown size={16} aria-hidden="true"/>
@@ -703,7 +705,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
           </div>
         </div>
         <div className="lead-fact-strip">
-          {lead.tripDetails.destination && <span><MapPin size={14} aria-hidden="true"/>{lead.tripDetails.destination}</span>}
+          {lead.tripDetails.destination && <span><MapPinIcon weight="duotone" size={14} aria-hidden="true"/>{lead.tripDetails.destination}</span>}
           {lead.tripDetails.startDate && <span><Calendar size={14} aria-hidden="true"/>{formatDate(lead.tripDetails.startDate)}</span>}
           <span><Users size={14} aria-hidden="true"/>{lead.tripDetails.paxConfig.adults} adults{lead.tripDetails.paxConfig.children ? ` · ${lead.tripDetails.paxConfig.children} kids` : ''}</span>
           {lead.tripDetails.budget > 0 && <span className="lead-budget" title="Budget">{formatCurrency(lead.tripDetails.budget)}</span>}
@@ -711,9 +713,9 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
         <div className="lead-quick-actions">
           {lead.contact?.phone && /[0-9]/.test(lead.contact.phone) && <>
             <a className="lead-call" href={`tel:${lead.contact.phone}`}><Phone size={16} aria-hidden="true"/>Call</a>
-            <a className="lead-message" href={`https://wa.me/${lead.contact.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><MessageCircle size={16} aria-hidden="true"/>WhatsApp</a>
+            <a className="lead-message" href={`https://wa.me/${lead.contact.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer"><WhatsappLogoIcon size={18} weight="fill" aria-hidden="true"/>WhatsApp</a>
           </>}
-          <button type="button" onClick={openFollowUp}><Clock size={16} aria-hidden="true"/>Follow-up</button>
+          <button type="button" onClick={openFollowUp}><ClockIcon size={17} weight="duotone" aria-hidden="true"/>Follow-up</button>
           <button type="button" disabled={profileSaving} aria-label={isEditing ? 'Cancel Edit' : 'Edit Lead'}
             onClick={isEditing ? discardProfile : editProfile}>
             {isEditing ? <X size={16} aria-hidden="true"/> : <Pencil size={16} aria-hidden="true"/>}
@@ -722,7 +724,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
           <details className="lead-quick-more">
             <summary aria-label="More actions" title="More actions"><Ellipsis size={19} aria-hidden="true"/><span>More</span></summary>
             <div className="lead-menu-actions">
-              <Button variant="secondary" onClick={handleCopyBrief}><ClipboardList size={16}/>Copy brief</Button>
+              <Button variant="secondary" onClick={handleCopyBrief}><ClipboardTextIcon size={17} weight="duotone" aria-hidden="true"/>Copy brief</Button>
               {lead.contact.email && <a href={`mailto:${lead.contact.email}`}><Mail size={16} aria-hidden="true"/>Email</a>}
               {lead.status === 'Lost' ? <Button variant="secondary" onClick={() => handleStepClick('New', 'Reactivate', false)}><RefreshCw size={16}/>Reactivate</Button>
                 : <Button variant="secondary" onClick={() => handleStepClick('Lost', 'Lost', false)}><XCircle size={16}/>Mark as lost</Button>}
@@ -735,7 +737,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
       <nav className="lead-section-nav" aria-label="Lead sections">
         {LEAD_SECTIONS.map(({key, label, icon: Icon}) => (
           <button type="button" key={key} aria-controls={sectionId(key)} onClick={() => jumpToSection(key)}>
-            <Icon size={15} aria-hidden="true"/>{label}
+            <Icon size={16} weight="duotone" aria-hidden="true"/>{label}
           </button>
         ))}
       </nav>
@@ -744,13 +746,13 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
         <WorkflowStepper currentStatus={lead.status} onStepClick={handleStepClick}/>
       </section>
       <div className="lead-record-columns">
-        <LeadRecordSection id={sectionId('trip')} title="Trip details" icon={MapPin}
+        <LeadRecordSection id={sectionId('trip')} title="Trip details" icon={MapPinIcon}
           action={!isEditing && <Button variant="secondary" size="sm" className="lead-section-action" onClick={editProfile}><Pencil size={14} aria-hidden="true"/>Edit trip details</Button>}>
           {profileContent}
         </LeadRecordSection>
         <aside className="lead-record-sidebar" aria-label="Lead actions">
           <section className="lead-follow-up" aria-labelledby={recordId + '-follow-up'}>
-            <span className="lead-record-icon"><Clock size={17} aria-hidden="true"/></span>
+            <span className="lead-record-icon"><ClockIcon size={19} weight="duotone" aria-hidden="true"/></span>
             <div className="lead-follow-up-body">
               <h2 id={recordId + '-follow-up'}>Next follow-up</h2>
               {nextFollowUp ? <>
@@ -765,28 +767,28 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
               <ul>{upcoming.slice(1).map(reminder => <li key={reminder.id}>{reminder.task} · {formatDate(reminder.dueDate)}</li>)}</ul>
             </details>}
           </section>
-          <LeadRecordSection id={sectionId('activity')} title="Activity & chat" icon={MessageCircle}>
+          <LeadRecordSection id={sectionId('activity')} title="Activity & chat" icon={ChatCircleDotsIcon}>
             <div className="lead-activity-launchers">
               <WhatsAppChatWidget key={lead.id} lead={lead}/>
               <button type="button" className="lead-activity-launcher" aria-haspopup="dialog" onClick={event => {
                 event.currentTarget.focus({preventScroll: true});
                 setNotesOpen(true);
               }}>
-                <span className="lead-record-icon"><ClipboardList size={16} aria-hidden="true"/></span>
+                <span className="lead-record-icon"><ClipboardTextIcon size={19} weight="duotone" aria-hidden="true"/></span>
                 <span><strong>Notes & activity</strong><small>{interactionText.trim() ? 'Draft note' : activity.length === 1 ? '1 recorded entry' : activity.length ? `${activity.length} recorded entries` : 'Log a note or call'}</small></span>
                 <ChevronRight size={16} aria-hidden="true"/>
               </button>
             </div>
           </LeadRecordSection>
-          <LeadRecordSection id={sectionId('payments')} title="Payments" icon={CreditCard} defer>
+          <LeadRecordSection id={sectionId('payments')} title="Payments" icon={CreditCardIcon} defer>
             <PaymentLinkWidget key={lead.id} lead={lead}/>
           </LeadRecordSection>
-          <LeadRecordSection id={sectionId('documents')} title="Documents" icon={FileText} defer>
+          <LeadRecordSection id={sectionId('documents')} title="Documents" icon={FolderOpenIcon} defer>
             <DocumentsPanel key={lead.id} leadId={lead.id} uploadedBy={user?.name || 'Unknown'}/>
           </LeadRecordSection>
         </aside>
         <div className="lead-record-continuation">
-          <LeadRecordSection id={sectionId('quotes')} title="Quotations" icon={Calculator}>
+          <LeadRecordSection id={sectionId('quotes')} title="Quotations" icon={CalculatorIcon}>
             <CommercialsView key={lead.id} lead={lead}
               commercials={formData.commercials || { sellingPrice: 0, netCost: 0, vendorId: '' }}
               onEdit={() => setIsVendorModalOpen(true)} onSaveVendor={handleSaveGeneratedVendor} onLogNote={handleLogQuoteNote}/>
