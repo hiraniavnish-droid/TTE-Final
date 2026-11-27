@@ -1,0 +1,116 @@
+:root {
+  --crm-detail-dot: #29589b42;
+  --crm-detail-line: #29589b33;
+  --crm-detail-wash: #3171bc10;
+}
+
+[data-theme="dark"] {
+  --crm-detail-dot: #a8caff54;
+  --crm-detail-line: #a8caff40;
+  --crm-detail-wash: #9fc3ff11;
+}
+
+/* Local texture leaves the centre of data and action cards clear. */
+:is(.atlas-page-mark, .atlas-heading, .crm-lead-toolbar, .field-progress, .field-next) {
+  position: relative;
+  isolation: isolate;
+}
+
+:is(.atlas-page-mark, .atlas-heading, .crm-lead-toolbar, .field-progress, .field-next)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.atlas-page-mark::before {
+  inset: 0;
+  background: radial-gradient(circle, var(--crm-detail-dot) 1px, transparent 1.3px) 1px 1px / 6px 6px;
+  mask-image: radial-gradient(ellipse at 96% 4%, #000, transparent 67%);
+}
+
+:is(.atlas-heading, .crm-lead-toolbar, .field-progress)::before {
+  inset: 0 0 0 auto;
+  width: min(43%, 260px);
+  background:
+    radial-gradient(circle, var(--crm-detail-dot) 1px, transparent 1.45px) right 10px top 10px / 10px 10px,
+    linear-gradient(120deg, transparent, var(--crm-detail-wash));
+  mask-image: radial-gradient(ellipse at 100% 0%, #000 17%, transparent 72%);
+}
+
+.field-next::before {
+  inset: auto 12px 12px auto;
+  width: min(30%, 160px);
+  height: 43px;
+  background: repeating-linear-gradient(135deg, var(--crm-detail-line) 0 1px, transparent 1px 6px);
+  mask-image: radial-gradient(ellipse at 100% 100%, #000, transparent 72%);
+}
+
+/* The line and waypoint mark destination artwork on travel surfaces. */
+.itinerary-feature-copy::before, .kutch-feature::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(49%, 260px);
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 75% 22%, var(--crm-detail-dot) 0 2px, transparent 2.5px 5px, var(--crm-detail-line) 5.5px 6.5px, transparent 7px),
+    repeating-radial-gradient(ellipse at 110% 103%, transparent 0 13px, var(--crm-detail-line) 14px 15px, transparent 16px 23px);
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+
+.kutch-feature::after {
+  --crm-detail-line: #a8caff45;
+  --crm-detail-dot: #c2daff9c;
+  width: min(48%, 400px);
+}
+
+.desk-brief::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(56%, 620px);
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, transparent 23px, #c2dcff28 24px),
+    linear-gradient(90deg, transparent 23px, #c2dcff28 24px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at 100% 24%, #000 0%, transparent 65%);
+}
+
+.brief-atlas-ring::after {
+  content: '';
+  position: absolute;
+  right: 5%;
+  top: 18%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c3dcff;
+  box-shadow: 0 0 0 4px #b9d6ff36, 0 0 12px #95c5ff84;
+}
+
+.entry-atlas::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 auto auto;
+  width: 42%;
+  height: 37%;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle, #f5faff8c 1px, transparent 1.35px) 4px 4px / 12px 12px;
+  mask-image: radial-gradient(ellipse at 95% 9%, #000, transparent 73%);
+}
+
+@media (forced-colors: active) {
+  .atlas-page-mark::before, .atlas-heading::before, .crm-lead-toolbar::before,
+  .field-progress::before, .field-next::before, .itinerary-feature-copy::before,
+  .kutch-feature::after, .desk-brief::after, .brief-atlas-ring::after, .entry-atlas::before {
+    display: none;
+  }
+}
