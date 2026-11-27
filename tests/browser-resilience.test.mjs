@@ -30,9 +30,9 @@ test('disabled browser storage is non-fatal and valid records survive reads', ()
   assert.deepEqual(readStoredArray(cache,'tasks',isTask),[{id:'keep'}]);
   assert.equal(writes,0);
 });
-function recovery({storageBlocked=false,offline=false,last=0}={}) {
+function recovery({storageBlocked=false,offline=false,last=0,href='https://crm.example/?view=team#/leads?status=Won'}={}) {
   const listeners={}; const replacements=[]; const values=new Map(last?[['tte:asset-recovery',String(last)]]:[]);
-  const window={location:{href:'https://crm.example/?view=team#/leads?status=Won',origin:'https://crm.example',replace:url=>replacements.push(url)},addEventListener:(type,listener)=>listeners[type]=listener};
+  const window={location:{href,origin:'https://crm.example',replace:url=>replacements.push(url)},addEventListener:(type,listener)=>listeners[type]=listener};
   const sessionStorage={getItem:key=>{if(storageBlocked)throw new Error('blocked');return values.get(key)||null;},setItem:(key,value)=>values.set(key,value)};
   vm.runInNewContext(fs.readFileSync(new URL('../public/app-recovery.js',import.meta.url),'utf8'), {window,navigator:{onLine:!offline},sessionStorage,URL,Date,Error,document:{getElementById:()=>null}});
   return {api:window.TTERecovery,listeners,replacements,values};
@@ -44,11 +44,26 @@ test('a stale lazy chunk reloads fresh HTML once and preserves route and query',
   const url=new URL(r.replacements[0]);
   assert.equal(url.hash,'#/leads?status=Won');assert.equal(url.searchParams.get('view'),'team');assert.ok(url.searchParams.get('_tte_refresh'));
 });
-test('a second bad release, disabled storage, offline state and ordinary errors never loop',()=>{
-  for(const options of [{last:Date.now()},{storageBlocked:true},{offline:true}]) {
+test('a second bad release, offline state and ordinary errors never loop',()=>{
+  for(const options of [{last:Date.now()},{offline:true}]) {
     const r=recovery(options);assert.equal(r.api.recover(new Error('ChunkLoadError')),false);assert.equal(r.replacements.length,0);
   }
   const r=recovery();assert.equal(r.api.recover(new TypeError('tasks.filter is not a function')),false);
+});
+test('private-mode recovery uses a route-preserving URL guard if session storage is blocked',()=>{
+  const r=recovery({storageBlocked:true});
+  assert.equal(r.api.recover(new Error('ChunkLoadError')),true);
+  const next=recovery({storageBlocked:true,href:r.replacements[0]});
+  assert.equal(next.api.recover(new Error('ChunkLoadError')),false);
+  assert.equal(new URL(r.replacements[0]).hash,'#/leads?status=Won');
+});
+test('a short Safari module error retries only from the module preloader',()=>{
+  const r=recovery();
+  assert.equal(r.api.recover(new Error('Load failed')),false);
+  let prevented=false;
+  r.listeners['vite:preloadError']({payload:new TypeError('Load failed'),preventDefault(){prevented=true;}});
+  assert.equal(prevented,true);
+  assert.equal(r.replacements.length,1);
 });
 test('manual fresh reload works even when browser storage is blocked',()=>{
   const r=recovery({storageBlocked:true});r.api.reloadLatest();assert.equal(r.replacements.length,1);

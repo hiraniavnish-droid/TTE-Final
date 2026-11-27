@@ -1,0 +1,73 @@
+.entry-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: 100svh;
+  color: var(--crm-text);
+  background: var(--crm-surface);
+}
+.entry-atlas {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(24px, 5vw, 72px);
+  background: #15382f;
+  color: white;
+}
+.entry-landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 48% 58%;
+}
+.entry-atlas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(168deg, rgb(16 46 38 / 68%), transparent 60%), linear-gradient(0deg, rgb(7 33 30 / 85%), transparent 46%);
+}
+.entry-wordmark { display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;letter-spacing:-.035em }
+.entry-compass { display:grid;place-items:center;width:34px;height:34px;border:1px solid #ffffff70;border-radius:11px;color:#fff;background:#183b3352 }
+.entry-caption span { display:block;font-size:12px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:#e3f1d9 }
+.entry-caption h2 { margin:8px 0 0;font-weight:550;font-size:clamp(42px,6.3vw,90px);line-height:1.05;letter-spacing:-.065em }
+.entry-form { display:grid;place-items:center;padding:clamp(24px,5vw,72px);min-width:0 }
+.entry-form > div { width:min(100%,370px) }
+.entry-form h1 { font-size:clamp(30px,3.5vw,48px);line-height:1.13;letter-spacing:-.06em;font-weight:650 }
+.entry-form p { color:var(--crm-muted);font-size:14px;line-height:1.55;margin-top:9px }
+.entry-form form { margin-top:32px }
+.entry-form label { display:block;margin-bottom:8px;font-size:13px;font-weight:650 }
+.entry-field { display:flex;align-items:center;gap:11px;padding:0 14px;border:1px solid var(--crm-border);background:var(--crm-muted-surface);border-radius:12px;color:var(--crm-muted) }
+.entry-field:focus-within { outline:2px solid var(--crm-accent);outline-offset:2px }
+.entry-field input { min-width:0;width:100%;min-height:50px;background:transparent;font-size:16px;color:var(--crm-text);outline:none }
+.entry-field:has(input[aria-invalid="true"]) { border-color:#c34949 }
+.entry-form #login-error { color:#b43c3c }
+.entry-form .entry-submit { justify-content:space-between;width:100%;min-height:50px;margin-top:15px;border-color:#1c5744;background:#174735;color:#fff;border-radius:12px;padding-inline:17px }
+.entry-form .entry-submit:disabled { opacity:.62 }
+.entry-help { padding-top:20px;border-top:1px solid var(--crm-border);margin-top:27px!important;font-size:12px!important }
+@media(max-width:720px) {
+  .entry-workspace { grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr }
+  .entry-atlas { min-height:clamp(170px,31svh,270px);padding: max(20px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 22px max(22px,env(safe-area-inset-left));gap:22px }
+  .entry-wordmark { font-size:14px }
+  .entry-caption span { font-size:10px }
+  .entry-caption h2 { margin-top:3px;font-size:38px }
+  .entry-form { align-items:start;padding:clamp(24px,5vh,48px) max(22px,env(safe-area-inset-right)) max(25px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left)) }
+}
+@media(max-height:520px) and (orientation:landscape) and (min-width:520px) {
+  .entry-workspace { grid-template-columns:.8fr 1fr;grid-template-rows:1fr }
+  .entry-form { padding:18px 22px }
+  .entry-form form { margin-top:15px }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .entry-landscape { animation:entry-landscape-reveal .8s cubic-bezier(.16,.84,.25,1) both }
+  .entry-caption { animation:entry-caption-rise .52s cubic-bezier(.2,.75,.2,1) both }
+  .entry-submit svg { transition:transform .18s ease }
+  .entry-submit:enabled:is(:hover,:focus-visible) svg { transform:translateX(3px) }
+  @keyframes entry-landscape-reveal { from { transform:scale(1.035) } to { transform:scale(1) } }
+  @keyframes entry-caption-rise { from { opacity:.25;transform:translateY(8px) } to { opacity:1;transform:translateY(0) } }
+}

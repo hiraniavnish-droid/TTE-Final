@@ -13,18 +13,27 @@
   }
   function recover(error) {
     if (!isAssetError(error) || attempted || navigator.onLine === false) return false;
+    // The URL also guards the new document when private mode denies session storage.
+    var refreshed = Number(new URL(window.location.href).searchParams.get('_tte_refresh'));
+    if (refreshed > 0 && Date.now() - refreshed < 60000) return false;
     try {
       var last = Number(sessionStorage.getItem(key) || 0);
       if (last && Date.now() - last < 60000) return false;
       sessionStorage.setItem(key, String(Date.now()));
-    } catch { return false; } // No persistent guard: show the recovery UI instead of a reload loop.
+    } catch { /* The navigation marker remains available. */ }
     attempted = true;
     reloadLatest();
     return true;
   }
   window.TTERecovery = { reloadLatest: reloadLatest, recover: recover, isAssetError: isAssetError };
   window.addEventListener('vite:preloadError', function (event) {
-    if (recover(event.payload)) event.preventDefault();
+    // WebKit sometimes reports only "Load failed" for a missing module.
+    // Interpret that ambiguous message only for Vite's module loader.
+    var error = event.payload;
+    if (/^(load failed|failed to fetch|networkerror when attempting to fetch resource)\.?$/i.test(String(error && error.message))) {
+      error = new Error('ChunkLoadError');
+    }
+    if (recover(error)) event.preventDefault();
   });
   window.addEventListener('unhandledrejection', function (event) {
     if (recover(event.reason)) event.preventDefault();

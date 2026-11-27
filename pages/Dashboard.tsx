@@ -58,7 +58,8 @@ import {
   Radio
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { TravelDesk } from '../components/dashboard/TravelDesk';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Lead, ActivityLog } from '../types';
 import { getAgentColor } from './Leads';
@@ -98,13 +99,6 @@ const formatDelta = (curr: number, prev: number): { text: string; isUp: boolean 
     if (Math.abs(pct) < 0.5) return { text: '0%', isUp: null };
     const sign = pct > 0 ? '↑' : '↓';
     return { text: `${sign} ${Math.abs(pct).toFixed(0)}%`, isUp: pct > 0 };
-};
-
-const getGreeting = (name: string) => {
-    const hour = new Date().getHours();
-    if (hour < 12) return `Good Morning, ${name}`;
-    if (hour < 17) return `Good Afternoon, ${name}`;
-    return `Good Evening, ${name}`;
 };
 
 // --- Activity Monitor Component (Admin Only) ---
@@ -748,6 +742,7 @@ export const Dashboard = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const reducedMotion = useReducedMotion();
   const requestedPeriod = searchParams.get('period');
   const initialTf: TimeFilter = requestedPeriod === 'Last Month' || requestedPeriod === 'All Time' ? requestedPeriod : 'This Month';
   const initialAgent = searchParams.get('as') || 'all';
@@ -855,10 +850,9 @@ export const Dashboard = () => {
       );
       return {
           overdueReminders, staleLeads, departingLeads,
-          hasFocusItems: overdueReminders.length > 0 || staleLeads.length > 0 || departingLeads.length > 0,
       };
   }, [reminders, dashboardLeads]);
-  const { overdueReminders, staleLeads, departingLeads, hasFocusItems } = focusData;
+  const { overdueReminders, staleLeads, departingLeads } = focusData;
 
   const revenueBreakdown = useMemo(() => {
       if (user?.role !== 'admin' || viewAsAgent !== 'all') return null;
@@ -908,44 +902,6 @@ export const Dashboard = () => {
   const isAdminGlobalView = user?.role === 'admin' && viewAsAgent === 'all';
 
   // ---- Section JSX variables (reused in role-specific layouts) ----
-
-  const todaysFocusSection = hasFocusItems ? (
-    <div className={cn(
-        "rounded-2xl border px-5 py-4",
-        theme === 'light' ? 'bg-amber-50 border-amber-200' : theme === 'ocean' ? 'bg-blue-950/60 border-blue-800/40' : 'bg-slate-800/60 border-slate-700/50'
-    )}>
-        <div className="flex items-center gap-2 mb-3">
-            <Zap size={14} className="text-amber-500" />
-            <span className={cn("text-xs font-bold uppercase tracking-wider", theme === 'light' ? 'text-amber-700' : 'text-amber-400')}>Today's Focus</span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button onClick={() => handleNav('/reminders')} className={cn("flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all hover:scale-[1.02]", overdueReminders.length > 0 ? (theme === 'light' ? 'bg-rose-50 border-rose-200 hover:border-rose-300' : 'bg-rose-500/10 border-rose-500/20 hover:border-rose-500/40') : (theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10'))}>
-                <Bell size={18} className={overdueReminders.length > 0 ? 'text-rose-500' : 'text-slate-400'} />
-                <div>
-                    <div className={cn("text-xl font-extrabold leading-none", overdueReminders.length > 0 ? 'text-rose-500' : getTextColor())}>{overdueReminders.length}</div>
-                    <div className="text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-400 mt-1">Overdue Tasks</div>
-                </div>
-                <ArrowRight size={14} className="ml-auto opacity-30" />
-            </button>
-            <button onClick={() => handleNav('/leads')} className={cn("flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all hover:scale-[1.02]", staleLeads.length > 0 ? (theme === 'light' ? 'bg-amber-50 border-amber-200 hover:border-amber-300' : 'bg-amber-500/10 border-amber-500/20 hover:border-amber-500/40') : (theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10'))}>
-                <Radio size={18} className={staleLeads.length > 0 ? 'text-amber-500' : 'text-slate-400'} />
-                <div>
-                    <div className={cn("text-xl font-extrabold leading-none", staleLeads.length > 0 ? 'text-amber-500' : getTextColor())}>{staleLeads.length}</div>
-                    <div className="text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-400 mt-1">Stale Leads (24h+)</div>
-                </div>
-                <ArrowRight size={14} className="ml-auto opacity-30" />
-            </button>
-            <button onClick={() => handleNav('/leads')} className={cn("flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all hover:scale-[1.02]", departingLeads.length > 0 ? (theme === 'light' ? 'bg-sky-50 border-sky-200 hover:border-sky-300' : 'bg-sky-500/10 border-sky-500/20 hover:border-sky-500/40') : (theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10'))}>
-                <Plane size={18} className={departingLeads.length > 0 ? 'text-sky-500' : 'text-slate-400'} />
-                <div>
-                    <div className={cn("text-xl font-extrabold leading-none", departingLeads.length > 0 ? 'text-sky-500' : getTextColor())}>{departingLeads.length}</div>
-                    <div className="text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-400 mt-1">Departing This Week</div>
-                </div>
-                <ArrowRight size={14} className="ml-auto opacity-30" />
-            </button>
-        </div>
-    </div>
-  ) : null;
 
   const operationsSection = (
     <div className="space-y-4">
@@ -1355,19 +1311,15 @@ export const Dashboard = () => {
   return (
     <div className="crm-dashboard space-y-6 relative pb-4 min-w-0">
 
-      {/* Header — compact toolbar row */}
-      <div className="crm-dashboard-header relative flex flex-col gap-4">
-          <div className="min-w-0">
-            <h1 className={cn("text-2xl font-bold tracking-tight", getTextColor())}>
-              {getGreeting(user?.name || 'Expert')}
-            </h1>
-            <span className={cn("block text-sm mt-2", theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
-              Your enquiries, bookings and team activity in one place.
-            </span>
-          </div>
+      <TravelDesk name={user?.name || 'Expert'} overdue={overdueReminders} waiting={staleLeads} departing={departingLeads} />
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button onClick={() => navigate('/attendance')} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold shadow-sm">Attendance & leave</button>
+      <section className="desk-report-controls" aria-label="Report controls">
+        <div className="desk-report-title">
+          <div><h2>Performance</h2>{viewAsAgent !== 'all' && <small>{viewAsAgent}</small>}</div>
+          <details className="desk-tools">
+            <summary>Workspace tools</summary>
+            <div className="desk-tool-list">
+              <button onClick={() => navigate('/attendance')}>Attendance &amp; leave</button>
             {/* CEO Mode Switcher */}
             {user?.role === 'admin' && (
               <div className={cn(
@@ -1379,6 +1331,7 @@ export const Dashboard = () => {
                 <Eye size={13} className={viewAsAgent !== 'all' ? "text-amber-600" : "opacity-50"} />
                 <span className={cn("text-[10px] font-semibold uppercase tracking-wider opacity-60 hidden md:inline", viewAsAgent !== 'all' && "text-amber-700")}>Viewing</span>
                 <select
+                  aria-label="Report owner"
                   value={viewAsAgent}
                   onChange={(e) => setViewAsAgent(e.target.value)}
                   className={cn(
@@ -1405,6 +1358,7 @@ export const Dashboard = () => {
                             ? "bg-indigo-600 border-indigo-600 text-white shadow-sm"
                             : (theme === 'light' ? "bg-white border-slate-200 text-slate-500 shadow-sm hover:text-slate-800" : "bg-slate-800/60 border-slate-700/50 text-white/60 hover:text-white/90")
                     )}
+                    aria-pressed={compareMode}
                     title="Compare agents side-by-side"
                 >
                     Compare
@@ -1435,14 +1389,16 @@ export const Dashboard = () => {
                     )}
                     title="WhatsApp today's summary to admin now"
                 >
-                    {summarySending ? 'Sending…' : '📊 Summary'}
+                    {summarySending ? 'Sending…' : 'Send WhatsApp summary'}
                 </button>
             )}
 
-            {/* Time Filter */}
-            <div className="flex flex-col items-end gap-1.5">
+            </div>
+          </details>
+        </div>
+        <div className="desk-period-control">
               <div className={cn(
-                "relative p-1 rounded-lg flex gap-0.5",
+                "desk-periods relative p-1 rounded-lg flex gap-0.5",
                 theme === 'light' ? "bg-slate-100 border border-slate-200/60" : theme === 'ocean' ? "bg-blue-950/50 border border-blue-800/40" : "bg-slate-800/60 border border-slate-700/50"
               )}>
                 {(['This Month', 'Last Month', 'All Time'] as TimeFilter[]).map((tf) => (
@@ -1513,11 +1469,10 @@ export const Dashboard = () => {
                   )}
                 </div>
               )}
-            </div>
-          </div>
-      </div>
+        </div>
+      </section>
 
-      {/* --- ROLE-DIFFERENTIATED LAYOUT --- */}
+      {/* Period filters apply to financial metrics and enquiry trends. */}
       {isAdminGlobalView ? (
         <>
           {[
@@ -1531,13 +1486,12 @@ export const Dashboard = () => {
             pipelineSection ? <div className={showOnMobile('pipeline')}>{pipelineSection}</div> : null,
             <div className={showOnMobile('funnel')}>{analyticsSection}</div>,
             sourcesSection ? <div className={showOnMobile('sources')}>{sourcesSection}</div> : null,
-            todaysFocusSection,
             operationsSection,
             priorityGridSection,
           ].filter(Boolean).map((section, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 18 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, delay: Math.min(i, 4) * 0.04, ease: [0.25, 0.46, 0.45, 0.94] }}
             >
@@ -1548,10 +1502,9 @@ export const Dashboard = () => {
       ) : (
         <>
           {[
-            todaysFocusSection,
+            kpiSection,
             operationsSection,
             priorityGridSection,
-            kpiSection,
             <Card><TrendChart title="Enquiry trend" description="Enquiries created in the selected period, grouped by day" data={enquiryTrend}/></Card>,
             mobileAnalyticsBar,
             pipelineSection ? <div className={showOnMobile('pipeline')}>{pipelineSection}</div> : null,
@@ -1560,7 +1513,7 @@ export const Dashboard = () => {
           ].filter(Boolean).map((section, i) => (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 18 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28, delay: Math.min(i, 4) * 0.04, ease: [0.25, 0.46, 0.45, 0.94] }}
             >

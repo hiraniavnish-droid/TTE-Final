@@ -1,0 +1,30 @@
+.mobile-enquiry { position:relative;min-width:0;color:var(--crm-text);background:var(--crm-surface);border:1px solid var(--crm-border);border-radius:16px;padding:14px 15px 8px;box-shadow:0 2px 5px #132b2008 }
+.mobile-enquiry[data-urgency="red"] { border-inline-start:3px solid #c95252 }
+.mobile-enquiry[data-urgency="orange"] { border-inline-start:3px solid #cd8c37 }
+.mobile-enquiry-heading { display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap }
+.mobile-enquiry-name { display:grid;align-content:center;min-width:0;min-height:44px;flex:1 1 110px;color:inherit }
+.mobile-enquiry-name small { font-size:10px;letter-spacing:.07em;font-weight:650;color:var(--crm-muted);font-variant-numeric:tabular-nums }
+.mobile-enquiry-name strong { font-size:16px;line-height:1.35;overflow-wrap:anywhere;letter-spacing:-.025em }
+.mobile-enquiry-stage { position:relative;display:flex;align-items:center;gap:4px;min-height:44px;max-width:100%;padding:0 7px;font-size:11px;font-weight:650;color:var(--crm-text);isolation:isolate }
+.mobile-enquiry-stage::before { content:'';position:absolute;inset:9px 0;z-index:-1;border-radius:6px;background:var(--crm-muted-surface) }
+.mobile-enquiry-stage[data-stage="Won"]::before { background:#42a16d38 }
+.mobile-enquiry-stage[data-stage="New"]::before { background:#4b86df26 }
+.mobile-enquiry-stage[data-stage="Proposal Sent"]::before { background:#8d6cca2c }
+.mobile-enquiry-stage select { position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer }
+.mobile-enquiry-stage:focus-within { outline:2px solid var(--crm-accent);border-radius:7px }
+.mobile-enquiry-trip { display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:9px;color:var(--crm-text);font-size:12px }
+.mobile-enquiry-trip span { display:flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere }
+.mobile-enquiry-trip svg { color:var(--crm-muted);flex:none }
+.mobile-enquiry-source { margin-top:7px;color:var(--crm-muted);font-size:11px;overflow-wrap:anywhere }
+.mobile-enquiry-actions { display:flex;gap:8px;margin-top:12px;border-top:1px solid var(--crm-border);padding-top:4px }
+.mobile-enquiry-actions a { border-radius:8px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px;flex:1;color:var(--crm-text);font-size:12px;font-weight:650 }
+.mobile-enquiry-actions a:last-child { color:var(--crm-accent) }
+.mobile-enquiry-actions a:active { background:var(--crm-accent-soft) }
+.crm-mobile-pipeline [aria-label="Pipeline stage"] [aria-pressed="true"] { background:#184734;border-color:#184734;color:#fff;box-shadow:0 2px 5px #1534231c }
+.crm-filter-search .ui-toolbar-actions:empty { display:none }
+@media(max-width:767px) {
+  .crm-lead-filters .crm-filter-search { flex-basis:100%;width:100% }
+  .crm-filter-search .ui-search input { padding-inline:0 }
+  .crm-lead-filters .crm-filter-more { order:0 }
+  .crm-lead-filters .crm-filter-more button,.crm-lead-filters .crm-lead-export { min-height:44px }
+}

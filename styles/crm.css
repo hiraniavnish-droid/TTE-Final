@@ -306,3 +306,28 @@ button, a { touch-action:manipulation; }
 .ui-calendar{min-height:330px;align-items:center}
 .ui-calendar .rdp-root{--rdp-accent-color:var(--crm-accent);--rdp-accent-background-color:var(--crm-accent-soft);--rdp-day_button-height:40px;--rdp-day_button-width:40px;--rdp-day-height:40px;--rdp-day-width:40px}
 @media(max-width:767px){.ui-calendar .rdp-root{--rdp-day_button-width:36px;--rdp-day-width:36px}}
+
+/* Travnivo workspace surfaces and a single active destination in the phone dock. */
+:root:not([data-theme="dark"]):not([data-theme="ocean"]) {
+  --crm-bg:#f4f7f4; --crm-muted-surface:#f6f8f5; --crm-border:#dce5dd;
+  --crm-text:#1d3329; --crm-muted:#536a5f; --crm-accent:#216046; --crm-accent-soft:#e5f1e8;
+}
+.crm-brand-mark { color:var(--crm-accent);background:var(--crm-accent-soft);border-color:var(--crm-border) }
+.crm-app .crm-sidebar-new-lead,.crm-app .crm-new-lead { background:#1a4a37;color:#fff;border-color:#1a4a37 }
+.crm-dock-indicator { display:none }
+@media(max-width:1023px) {
+  .crm-bottom-nav { position:relative;isolation:isolate;column-gap:0;padding-inline: max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right)) }
+  .crm-dock-indicator { position:absolute;z-index:-1;display:block;pointer-events:none;top:7px;left:max(6px,env(safe-area-inset-left));height:52px;width:calc((100% - max(6px,env(safe-area-inset-left)) - max(6px,env(safe-area-inset-right))) / 5);border-radius:11px;background:var(--crm-accent-soft);transform:translateX(calc(var(--dock-index) * 100%)) }
+  .crm-bottom-nav .crm-bottom-link.is-active { background:transparent }
+  .crm-menu-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:4px }
+  .crm-menu-grid .crm-nav-link { white-space:normal;min-height:44px }
+}
+@media(max-width:359px) {
+  .crm-app .crm-new-lead { padding-inline:10px }
+  .crm-dashboard-date-range input { max-width:100% }
+  .crm-filter-period [role=group] { height:auto;flex-wrap:wrap }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .crm-dock-indicator { transition:transform .28s cubic-bezier(.22,.8,.22,1) }
+  .crm-bottom-link:active svg { transform:scale(.92) }
+}

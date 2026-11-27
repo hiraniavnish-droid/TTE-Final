@@ -45,7 +45,7 @@ export const Layout = () => {
   const navItems = navigation.filter(item => !item.admin || user?.role === 'admin');
   const active = (path: string) => path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
   const current = navItems.find(item => active(item.path));
-  const pageTitle = current?.label || (location.pathname.startsWith('/leads/') ? 'Lead details' : 'Quotation workspace');
+  const pageTitle = location.pathname.startsWith('/leads/') ? 'Lead details' : current?.label || 'Quotation workspace';
   const isBoard = location.pathname === '/leads';
   const isWide = isBoard || location.pathname.startsWith('/leads/') || /builder|quote-trainer/.test(location.pathname);
   const taskCount = useMemo(() => reminders.filter(r => !r.isCompleted && new Date(r.dueDate) < new Date()).length, [reminders]) + getPendingCount(user?.name || '');
@@ -67,6 +67,9 @@ export const Layout = () => {
     localStore.setItem('tte:sidebar-collapsed', String(!previous));
     return !previous;
   });
+  const primaryNavigation = navigation.slice(0, 4);
+  const activeIndex = primaryNavigation.findIndex(item => active(item.path));
+  const dockIndex = menuOpen || activeIndex < 0 ? primaryNavigation.length : activeIndex;
   const navLink = (item: typeof navigation[number], mobile = false) => (
     <Link key={item.path} to={item.path} aria-current={active(item.path) ? 'page' : undefined}
       className={cn('crm-nav-link', active(item.path) && 'is-active', collapsed && !mobile && 'is-collapsed')}
@@ -86,7 +89,7 @@ export const Layout = () => {
         <div className="crm-brand-row">
           <Link to="/" className="crm-brand" aria-label="The Tourism Experts home">
             <span className="crm-brand-mark"><Compass size={23} strokeWidth={1.8} /></span>
-            {!collapsed && <span>The Tourism<br /><strong>Experts</strong><small>TRAVEL WORKSPACE</small></span>}
+            {!collapsed && <span>The Tourism<br /><strong>Experts</strong></span>}
           </Link>
           <button className="crm-icon-button crm-collapse" onClick={toggleSidebar} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed}>
             {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
@@ -95,7 +98,7 @@ export const Layout = () => {
         <Button onClick={() => setAddLeadModalOpen(true)} className="crm-sidebar-new-lead" aria-label="New lead" title="New lead">
           <Plus size={18}/>{!collapsed && <span>New lead</span>}
         </Button>
-        <button className="crm-sidebar-search" onClick={search} aria-label="Search leads"><Search size={17} />{!collapsed && <><span>Search anything</span><kbd>⌘ K</kbd></>}</button>
+        <button className="crm-sidebar-search" onClick={search} aria-label="Search workspace"><Search size={17} />{!collapsed && <><span>Search anything</span><kbd>⌘ K</kbd></>}</button>
         <nav className="crm-sidebar-nav">
           {['Workspace', 'Sales tools', 'Operations'].map(group => <div className="crm-nav-group" key={group}>
             {!collapsed && <p className="crm-nav-label">{group}</p>}
@@ -115,10 +118,10 @@ export const Layout = () => {
 
       <div className="crm-workspace">
         <header className="crm-topbar">
-          <Link to="/" className="crm-mobile-brand" aria-label="The Tourism Experts home"><span className="crm-brand-mark"><Compass size={20}/></span><span>The Tourism<strong>Experts</strong></span></Link>
+          <Link to="/" className="crm-mobile-brand" aria-label="The Tourism Experts home"><span className="crm-brand-mark"><Compass size={20}/></span><span>The Tourism <strong>Experts</strong></span></Link>
           <div className="crm-topbar-actions">
-            <button className="crm-icon-button" onClick={search} aria-label="Search leads" title="Search leads"><Search size={20}/></button>
-            <Button onClick={() => setAddLeadModalOpen(true)} className="crm-new-lead"><Plus size={18}/><span>New lead</span></Button>
+            <button className="crm-icon-button" onClick={search} aria-label="Search workspace" title="Search workspace"><Search size={20}/></button>
+            <Button onClick={() => setAddLeadModalOpen(true)} className="crm-new-lead" aria-label="New lead"><Plus size={18}/><span>New lead</span></Button>
           </div>
         </header>
         <main id="crm-main" ref={mainRef} tabIndex={-1} className={cn('crm-main', isBoard && 'crm-main-board')}>
@@ -129,17 +132,23 @@ export const Layout = () => {
             <Outlet />
           </div>
         </main>
-        <nav className="crm-bottom-nav" aria-label="Mobile navigation">
-          {navigation.slice(0,4).map(item => <NavLink key={item.path} to={item.path} end={item.path === '/'} className={({isActive}) => cn('crm-bottom-link', isActive && 'is-active')}>
+        <nav className="crm-bottom-nav" aria-label="Mobile navigation" style={{ '--dock-index': dockIndex } as React.CSSProperties}>
+          <span className="crm-dock-indicator" aria-hidden="true" />
+          {primaryNavigation.map(item => <NavLink key={item.path} to={item.path} end={item.path === '/'} className={({isActive}) => cn('crm-bottom-link', isActive && !menuOpen && 'is-active')}>
             <span className="relative"><item.icon size={21}/>{item.path === '/reminders' && taskCount > 0 && <i className="crm-notification-dot"/>}</span>
             <span>{item.path === '/' ? 'Overview' : item.path === '/reminders' ? 'Tasks' : item.label}</span>
           </NavLink>)}
-          <button className={cn('crm-bottom-link', menuOpen && 'is-active')} onClick={() => setMenuOpen(true)} aria-haspopup="dialog" aria-expanded={menuOpen}><Menu size={21}/><span>More</span></button>
+          <button className={cn('crm-bottom-link', dockIndex === primaryNavigation.length && 'is-active')} onClick={() => setMenuOpen(true)} aria-haspopup="dialog" aria-expanded={menuOpen}><Menu size={21}/><span>More</span></button>
         </nav>
       </div>
       <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title="Your workspace">
         <div className="crm-menu-account"><UserAvatar name={user?.name || 'Expert'} size={40}/><div><strong>{user?.name}</strong><p>{user?.role === 'admin' ? 'Administrator' : 'Travel consultant'}</p></div></div>
-        <nav className="crm-menu-grid" aria-label="All workspace sections">{navItems.map(item => navLink(item,true))}</nav>
+        <nav className="crm-menu-sections" aria-label="All workspace sections">
+          {['Workspace', 'Sales tools', 'Operations'].map(group => <section key={group}>
+            <h3>{group}</h3>
+            <div className="crm-menu-grid">{navItems.filter(item => item.group === group).map(item => navLink(item,true))}</div>
+          </section>)}
+        </nav>
         <div className="crm-menu-settings">
           <button onClick={toggleTheme}><ThemeIcon size={18}/><span>Appearance: {theme}</span><ChevronRight size={16}/></button>
           {'Notification' in window && Notification.permission !== 'granted' && <button onClick={async () => {

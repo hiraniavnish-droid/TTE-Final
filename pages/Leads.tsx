@@ -1,3 +1,4 @@
+import './mobile-leads.css';
 import { TableToolbar, SegmentedControl, DateField, SearchSelect } from '../components/ui/WorkspaceControls';
 import { EmptyState } from '../components/ui/WorkspaceVisuals';
 import { cleanLeadWorkspaceQuery } from '../lib/leadWorkspaceQuery';
@@ -423,68 +424,43 @@ interface MobileLeadCardProps {
 }
 
 const MobileLeadCard: React.FC<MobileLeadCardProps> = ({ lead, onStatusChange }) => {
-  const { theme, getTextColor, getSecondaryTextColor } = useTheme();
-  const { colorClass: urgencyColor } = getLeadUrgency(lead);
-
-  const statusColors: Record<string, string> = {
-    'New': 'bg-blue-500/10 text-blue-500 border-blue-500/20',
-    'Contacted': 'bg-amber-500/10 text-amber-500 border-amber-500/20',
-    'Proposal Sent': 'bg-purple-500/10 text-purple-500 border-purple-500/20',
-    'Discussion': 'bg-indigo-500/10 text-indigo-500 border-indigo-500/20',
-    'Won': 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
-    'Lost': 'bg-rose-500/10 text-rose-500 border-rose-500/20',
-  };
-
-  const urgencyBorder = urgencyColor === 'red' ? 'border-l-4 border-l-red-500 bg-red-50/50'
-    : urgencyColor === 'orange' ? 'border-l-4 border-l-orange-500 bg-orange-50/50' : '';
-
-  const waLink = `https://wa.me/${lead.contact.phone.replace(/[^0-9]/g, '')}`;
+  const { colorClass: urgency } = getLeadUrgency(lead);
+  const phone = lead.contact?.phone?.trim() || '';
+  const digits = phone.replace(/\D/g, '');
+  const destination = lead.tripDetails?.destination;
+  const startDate = lead.tripDetails?.startDate;
+  const leadPath = `/leads/${lead.id}`;
+  const sources = [lead.source, ...['rannutsav.in', 'rannutsavtickets.in'].filter(site =>
+    lead.tags?.includes(site) && !lead.source?.includes(site))].filter(Boolean);
 
   return (
-    <div className={cn(
-      'p-4 rounded-xl border transition-all shadow-sm',
-      theme === 'light' ? 'bg-white border-slate-100' : 'bg-white/5 border-white/10',
-      urgencyBorder
-    )}>
-      <div className="flex justify-between items-start mb-3">
-        <Link to={`/leads/${lead.id}`} className={cn('font-bold text-lg truncate flex-1 mr-2', getTextColor())}>
-          {lead.name}
+    <article className="mobile-enquiry" data-urgency={urgency}>
+      <div className="mobile-enquiry-heading">
+        <Link to={leadPath} className="mobile-enquiry-name">
+          {lead.leadCode && <small>{lead.leadCode}</small>}
+          <strong>{lead.name}</strong>
         </Link>
-        <div className="relative shrink-0">
-          <span className={cn('px-2 py-0.5 rounded text-[10px] font-bold uppercase border flex items-center gap-1', statusColors[lead.status] || 'bg-slate-500/10 text-slate-500 border-slate-500/20')}>
-            {lead.status}
-            {onStatusChange && <ChevronDown size={12} strokeWidth={3} />}
-          </span>
-          {onStatusChange && (
-            <select value={lead.status} onChange={e => onStatusChange(lead.id, e.target.value as LeadStatus)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-              {STATUS_COLUMNS.map(s => <option key={s} value={s}>{s}</option>)}
+        <label className="mobile-enquiry-stage" data-stage={lead.status}>
+          <span>{lead.status}</span>
+          {onStatusChange && <>
+            <ChevronDown size={13} aria-hidden="true" />
+            <select aria-label={`Stage for ${lead.name}`} value={lead.status}
+              onChange={event => onStatusChange(lead.id, event.target.value as LeadStatus)}>
+              {STATUS_COLUMNS.map(status => <option key={status} value={status}>{status}</option>)}
             </select>
-          )}
-        </div>
+          </>}
+        </label>
       </div>
-      <Link to={`/leads/${lead.id}`} className="block space-y-2 mb-4">
-        <div className={cn('flex items-center gap-2 text-sm', getSecondaryTextColor())}>
-          <MapPin size={16} className="opacity-70 text-blue-400" />
-          <span>{lead.tripDetails.destination}</span>
-        </div>
-        <div className={cn('flex items-center gap-2 text-sm', getSecondaryTextColor())}>
-          <Calendar size={16} className="opacity-70 text-purple-400" />
-          <span>{formatDate(lead.tripDetails.startDate)}</span>
-        </div>
-      </Link>
-      <div className="flex flex-wrap gap-1.5 mb-3 text-[10px]">
-        {lead.source && <span className="rounded-md border border-slate-200 px-2 py-1">{lead.source}</span>}
-        {['rannutsav.in', 'rannutsavtickets.in'].filter(site => lead.tags.includes(site) && !lead.source?.includes(site)).map(site => <span key={site} className="rounded-md border border-sky-200 px-2 py-1 text-sky-700">{site}</span>)}
+      <div className="mobile-enquiry-trip">
+        {destination && <span><MapPin size={14}/>{destination}</span>}
+        {startDate && <span><Calendar size={14}/>{formatDate(startDate)}</span>}
       </div>
-      <div className="grid grid-cols-2 gap-3 mt-2">
-        <a href={`tel:${lead.contact.phone}`} className={cn('flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-colors border', theme === 'light' ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100' : 'bg-green-500/10 text-green-400 border-green-500/20')}>
-          <Phone size={16} /> Call
-        </a>
-        <a href={waLink} target="_blank" rel="noreferrer" className={cn('flex items-center justify-center gap-2 py-2.5 rounded-lg text-sm font-semibold transition-colors border', theme === 'light' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20')}>
-          <MessageCircle size={16} /> WhatsApp
-        </a>
-      </div>
-    </div>
+      {sources.length > 0 && <p className="mobile-enquiry-source">{sources.join(' · ')}</p>}
+      {digits && <div className="mobile-enquiry-actions">
+        <a href={`tel:${phone}`} aria-label={`Call ${lead.name}`}><Phone size={15}/>Call</a>
+        <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${lead.name}`}><MessageCircle size={16}/>WhatsApp</a>
+      </div>}
+    </article>
   );
 };
 
@@ -1487,12 +1463,13 @@ export const Leads = () => {
 
       <section aria-label="Lead filters" className={cn('crm-lead-filters shrink-0 rounded-xl border shadow-sm',moreFilters && 'is-expanded', theme==='light'?'bg-white/95 border-slate-200/80':'bg-slate-900 border-slate-700')}>
         <div className="flex flex-wrap items-end gap-3 p-3 md:p-4">
-          <div className="crm-filter-search flex-1 min-w-0 sm:min-w-[220px] space-y-1.5"><span className={filterLabelClass}>Find a lead</span><TableToolbar label="Leads" search={search} onSearch={value=>changeQuery({q:value})} placeholder="Name, phone or lead ID…" onExport={()=>setShowExport(true)} exportDisabled={isLoading || !!loadError}/></div>
+          <div className="crm-filter-search flex-1 min-w-0 sm:min-w-[220px] space-y-1.5"><span className={filterLabelClass}>Find a lead</span><TableToolbar label="Leads" search={search} onSearch={value=>changeQuery({q:value})} placeholder="Name, phone or lead ID…"/></div>
           {isAdmin && <div className="crm-filter-owner w-full sm:w-[168px] space-y-1.5"><span className={filterLabelClass}>Lead owner</span><SearchSelect label="Employee" value={filters.assignedTo} onChange={value=>changeQuery({agent:value})} placeholder="All employees" options={[{value:'Unassigned',label:'Unassigned'},...users.map(u=>({value:u.name,label:u.name}))]}/></div>}
           <div className="crm-filter-period space-y-1.5 max-w-full"><span className={filterLabelClass}>{financialReport ? 'Won date' : 'Created date'}</span><div className={cn('flex items-center gap-1 p-1 rounded-xl h-10 border',theme==='light'?'bg-slate-100/80 border-slate-200/60':'bg-slate-800 border-slate-700')} role="group" aria-label={financialReport ? 'Lead won period' : 'Lead creation period'}>
             {['This Month','Last Month','Custom','All Time'].map(label=>{const selected=label==='Custom'?customDates || activeTimePreset==='Custom':!customDates && activeTimePreset===label;return <button key={label} aria-pressed={selected} onClick={()=>label==='Custom'?setCustomDates(true):applyTimePreset(label)} className={cn('px-2.5 md:px-3 h-8 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',selected?(theme==='light'?'bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200/60':'bg-indigo-600 text-white shadow-sm'):(theme==='light'?'text-slate-500 hover:text-slate-800 hover:bg-white/50':'text-slate-400 hover:text-white'))}>{label}</button>})}
           </div></div>
           <div className="crm-filter-more space-y-1.5"><span className={filterLabelClass}>Refine</span><Button variant="secondary" onClick={()=>setMoreFilters(v=>!v)} aria-expanded={moreFilters} aria-controls="advanced-lead-filters" className={cn('h-10 rounded-xl px-3 text-xs focus-visible:ring-2 focus-visible:ring-indigo-500',moreFilters?(theme==='light'?'bg-indigo-50 border-indigo-200 text-indigo-700':'bg-indigo-500/15 border-indigo-500/30 text-indigo-300'):(theme==='light'?'border-slate-200 text-slate-600 shadow-none':'border-slate-700 text-slate-200 shadow-none'))}><Filter size={15}/><span className="hidden sm:inline">More</span> filters {advancedFilterCount>0 && <span className="rounded-full bg-indigo-600 text-white px-1.5 py-0.5 text-[10px]">{advancedFilterCount}</span>}<ChevronDown size={13} className={moreFilters?'rotate-180':''}/></Button></div>
+          <Button variant="secondary" className="crm-lead-export" disabled={isLoading || !!loadError} onClick={() => setShowExport(true)}><Download size={15}/>Export</Button>
 
         </div>
         {(customDates || activeTimePreset==='Custom') && <div className={cn('mx-3 md:mx-4 mb-3 rounded-xl px-3 py-2.5 flex flex-wrap items-center gap-3 text-xs',theme==='light'?'bg-indigo-50/60 text-slate-600':'bg-slate-800 text-slate-300')}><Calendar size={16} className="text-indigo-500"/><span className="font-semibold">{financialReport ? 'Custom won dates' : 'Custom creation dates'}</span><label className="flex items-center gap-2">From<DateField label="Lead start date" value={createdFrom} onValueChange={value=>changeQuery({from:value,to:createdTo && value>createdTo?value:createdTo})} max={createdTo || undefined}/></label><label className="flex items-center gap-2">To<DateField label="Lead end date" value={createdTo} onValueChange={value=>changeQuery({to:value,from:createdFrom && value<createdFrom?value:createdFrom})} min={createdFrom || undefined}/></label></div>}
