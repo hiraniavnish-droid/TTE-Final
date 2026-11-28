@@ -1,3 +1,5 @@
+import { PageArt } from '../components/ui/AtlasArt';
+import '../styles/work-areas.css';
 // ============================================================
 // Quotation Trainer — internal practice tool, linked in the sidebar
 // (components/Layout.tsx) as 'Quote Trainer' for the whole team.
@@ -307,8 +309,8 @@ export const QuoteTrainerPractice: React.FC = () => {
   if (phase === 'setup') {
     return (
       <div className={cn(pageCls, 'max-w-3xl mx-auto space-y-5')}>
-        <div>
-          <h1 className={cn('text-xl font-bold', getTextColor())}>Quotation Trainer — Statue of Unity</h1>
+        <div className="work-heading atlas-heading">
+          <div className="atlas-title-line"><PageArt object="quotation"/><h1 className={cn('text-xl font-bold', getTextColor())}>Quotation Trainer — Statue of Unity</h1></div>
           <p className={cn('text-sm mt-1', getSecondaryTextColor())}>
             Practice tool. Each round gives you a bare customer enquiry — dates, party size, budget,
             sightseeing wishlist — and 3-4 named hotels to price, all at MAP (breakfast + dinner). Find
@@ -338,7 +340,7 @@ export const QuoteTrainerPractice: React.FC = () => {
             ))}
           </div>
           <button type="button" onClick={start}
-            className="mt-4 w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 transition">
+            className="mt-4 w-full flex items-center justify-center gap-2 rounded-xl bg-[var(--crm-primary)] hover:bg-[var(--crm-primary-hover)] text-[color:var(--crm-on-primary)] font-bold py-3 transition">
             <Play size={16} /> Start
           </button>
         </div>
@@ -351,12 +353,12 @@ export const QuoteTrainerPractice: React.FC = () => {
     return (
       <div className={cn(pageCls, 'max-w-3xl mx-auto space-y-5')}>
         <div className={cn(cardCls, 'text-center')}>
-          <Trophy size={28} className="mx-auto mb-2 text-amber-500" />
+          <PageArt object="trophy"/>
           <h1 className={cn('text-xl font-bold', getTextColor())}>Session complete</h1>
           <p className={cn('text-xs mt-1', getSecondaryTextColor())}>
             {attempted > 0 ? 'Saved to your training history.' : 'Nothing submitted — nothing to save.'}
           </p>
-          <div className="grid grid-cols-4 gap-3 mt-4">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
             <Stat label="Quotations sent" value={String(attempted)} light={light} />
             <Stat label="Qualified" value={String(correct)} light={light} />
             <Stat label="Accuracy" value={`${accuracy}%`} light={light} />
@@ -477,7 +479,7 @@ export const QuoteTrainerPractice: React.FC = () => {
                   </button>
                 ) : (
                   <button type="button" onClick={nextQuestion}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 transition">
+                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-[var(--crm-primary)] hover:bg-[var(--crm-primary-hover)] text-[color:var(--crm-on-primary)] font-bold py-2.5 transition">
                     Next question <ChevronRight size={16} />
                   </button>
                 )}

@@ -48,7 +48,7 @@ export const TravelPreferences: React.FC<TravelPreferencesProps> = ({
 
   return (
     <div className={cn("space-y-4", readOnly && "opacity-90")}>
-      <h3 className={cn("text-xs font-bold uppercase tracking-wider opacity-60 mb-2", getTextColor())}>Trip Preferences</h3>
+      <h3 className={cn("text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)] mb-2", getTextColor())}>Trip Preferences</h3>
       
       <div className="grid grid-cols-1 gap-4">
         {CATEGORIES.map((cat) => {
@@ -61,7 +61,7 @@ export const TravelPreferences: React.FC<TravelPreferencesProps> = ({
           return (
             <div key={cat.key} className={cn("rounded-xl border p-3", getBorderClass(), theme === 'light' ? 'bg-slate-50/50' : 'bg-white/5')}>
               <div className="flex items-center gap-2 mb-2">
-                <Icon size={14} className={cn("opacity-60", getTextColor())} />
+                <Icon size={14} className={cn("text-[color:var(--crm-muted)]")} />
                 <span className={cn("text-xs font-bold opacity-70 uppercase", getTextColor())}>{cat.label}</span>
               </div>
               
@@ -98,7 +98,7 @@ export const TravelPreferences: React.FC<TravelPreferencesProps> = ({
           );
         })}
         {readOnly && Object.keys(value).length === 0 && (
-            <p className={cn("text-xs italic opacity-50", getTextColor())}>No specific preferences logged.</p>
+            <p className={cn("text-xs italic text-[color:var(--crm-muted)]")}>No specific preferences logged.</p>
         )}
       </div>
     </div>

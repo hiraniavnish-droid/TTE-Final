@@ -1,0 +1,136 @@
+.desk-brief {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(290px, .8fr);
+  align-items: end;
+  gap: 20px;
+  min-width: 0;
+  min-height: 228px;
+  padding: clamp(23px, 3vw, 44px);
+  border: 1px solid var(--crm-feature-border);
+  border-radius: 22px;
+  color: #f4f8ff;
+  background: radial-gradient(ellipse at 95% 0, #254f85 0%, transparent 66%), #132a4c;
+}
+.desk-brief::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: repeating-radial-gradient(ellipse at 85% -85%, transparent 0 24px, #c9ddff22 25px, transparent 26px 32px);
+  mask-image: linear-gradient(110deg, transparent 22%, #000 85%);
+  pointer-events: none;
+}
+.brief-copy { align-self: center; min-width: 0; }
+.brief-copy time { display: flex; align-items: center; gap: 9px; color: #c4d5ef; font-size: .77rem; font-weight: 620; }
+.field-workspace .brief-copy h1 {
+  margin: 14px 0 0; color: inherit;
+  font-size: clamp(2rem, 3.75vw, 4.15rem); line-height: 1.08; letter-spacing: -.064em;
+  font-weight: 640; overflow-wrap: anywhere; text-wrap: balance;
+}
+.brief-metrics {
+  align-self: center;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  position: relative;
+}
+.brief-metric {
+  position: relative; display: grid; min-width: 0; align-content: start;
+  color: #e0edff; background: #0a214a80; border: 1px solid #a5c5fd45; border-radius: 13px;
+}
+.brief-metric > svg { position: absolute; pointer-events: none; color: #aecdff; top: 14px; left: 13px; }
+.brief-metric > :is(a, button, div) {
+  position: relative; display: grid; gap: 7px; width: 100%; min-height: 118px; align-content: end;
+  color: inherit; text-align: left; padding: 39px 12px 12px; border-radius: inherit;
+}
+.brief-metric > :is(a, button):hover { background: #91bbff24; }
+.brief-metric span, .brief-metric small { font-size: .73rem; line-height: 1.35; font-weight: 600; overflow-wrap: anywhere; }
+.brief-metric strong { font-size: clamp(1.55rem, 2.5vw, 2.15rem); line-height: 1; font-weight: 650; font-variant-numeric: tabular-nums; }
+.brief-metric :is(a, button) > svg { position: absolute; color: #c1d8ff; right: 10px; top: 13px; }
+.desk-brief .brief-metric :focus-visible { outline-color: #c3ddff; }
+[data-theme="dark"] .desk-brief { background: radial-gradient(ellipse at 95% 0, #23406d 0%, transparent 70%), #14243b; }
+@media (max-width: 690px) {
+  .desk-brief { grid-template-columns: minmax(0, 1fr); padding: 19px 15px 15px; gap: 18px; min-height: 0; border-radius: 17px; }
+  .brief-copy h1 { margin-top: 8px; }
+  .brief-metric > :is(a, button, div) { min-height: 96px; padding: 34px 9px 10px; gap: 5px; }
+  .brief-metric > svg { left: 9px; top: 9px; }
+  .brief-metric :is(a, button) > svg { top: 9px; right: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brief-metric > :is(a, button) { transition: background-color 160ms ease; }
+}
+
+/* Keep the glasswork and shadows on a separate layer from the live metrics. */
+.desk-brief {
+  grid-template-columns: minmax(310px, 1.12fr) minmax(0, 1fr);
+  grid-template-areas: "greeting artwork" "metrics artwork";
+  align-items: center;
+  min-height: 298px;
+  gap: 22px 24px;
+  background: radial-gradient(ellipse at 74% 18%, #365a91 0%, transparent 70%), #102747;
+}
+[data-theme="dark"] .desk-brief { background: radial-gradient(ellipse at 80% 30%, #264a7d 0%, transparent 75%), #132238; }
+.brief-copy { grid-area:greeting; align-self:end; }
+.field-workspace .brief-copy h1 { text-wrap:initial; font-size:clamp(1.85rem,3.12vw,3.5rem); }
+.brief-atlas {
+  grid-area:artwork; position:relative; height:100%; min-height:225px;
+  display:grid; align-items:center; justify-items:center;
+  isolation:isolate; pointer-events:none;
+}
+.brief-atlas-ring {
+  position:absolute; width:74%; height:63%; left:13%; top:18%;
+  border:1px solid #b1d1ff57; border-radius:50%; transform:rotate(-18deg);
+  box-shadow:0 0 0 12px #8ebcff10, 0 0 0 25px #91bfff0b;
+}
+.brief-atlas-terrain {
+  position:absolute; width:min(88%,365px); height:auto; left:5%; top:50%; transform:translateY(-53%);
+  filter:drop-shadow(0 18px 15px #060e2a7a);
+}
+.brief-atlas-compass {
+  position:absolute; width:min(29%,120px); height:auto; right:2%; bottom:0;
+  transform:rotate(7deg); filter:drop-shadow(0 9px 10px #07143177);
+}
+.brief-metrics {grid-area:metrics; max-width:470px; width:100%; align-self:start;}
+.brief-metric {overflow:hidden; background:#122b51c4;}
+.brief-metric > .brief-metric-art {
+  position:absolute; width:70px; height:70px; right:6px; bottom:-4px;
+  object-fit:contain; opacity:.9; pointer-events:none;
+}
+.brief-metric > :is(a,button,div) {min-height:84px; gap:8px; padding:13px 49px 12px 12px;}
+.brief-metric :is(a,button) > svg {width:14px; height:14px; right:9px; top:9px;}
+.desk-brief .brief-metric :focus-visible {outline-offset:-3px;}
+@media(max-width:690px) {
+  .desk-brief {
+    grid-template-columns:minmax(0, 1.42fr) minmax(0,1fr);
+    grid-template-areas:"greeting artwork" "metrics metrics";
+    min-height:0; padding:17px 13px 13px; gap:11px 5px;
+  }
+  .brief-copy {align-self:center;}
+  .field-workspace .brief-copy h1 {margin-top:9px;font-size:clamp(1.36rem,5.9vw,2.34rem);}
+  .brief-copy time {font-size:.68rem;}
+  .brief-copy time svg {width:13px; flex:none;}
+  .brief-atlas {min-height:108px;}
+  .brief-atlas-terrain {width:111%; left:-6%; transform:translateY(-57%);}
+  .brief-atlas-compass {width:41%; right:-2%; bottom:1%;}
+  .brief-atlas-ring {width:78%; height:45%; top:25%; left:10%;}
+  .brief-metric > :is(a,button,div) {min-height:75px;padding:11px 35px 9px 9px;}
+  .brief-metric > .brief-metric-art {width:46px;height:46px;right:3px;bottom:-1px;}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .brief-atlas-terrain {animation:atlas-arrive .48s ease-out both;}
+  .brief-metric-art,.brief-atlas-compass {transition:translate .25s ease, rotate .25s ease;}
+  .brief-metric:is(:hover,:focus-within) .brief-metric-art {translate:-2px -4px;rotate:-5deg;}
+  .desk-brief:focus-within .brief-atlas-compass {translate:0 -4px;rotate:-4deg;}
+  @keyframes atlas-arrive {from{opacity:.35;translate:0 8px;}}
+}
+
+.brief-brand-motif {
+  position: absolute; width: min(52%, 225px); height: auto;
+  inset: -11% -5% auto auto; opacity: .15; pointer-events: none;
+  filter: drop-shadow(0 0 12px #b2d1ff70);
+}
+@media (max-width: 359px) {
+  .brief-metric > :is(a, button, div) { padding-inline-end: 12px; }
+  .brief-metric > :is(a, button, div) > span { padding-inline-end: 12px; }
+}

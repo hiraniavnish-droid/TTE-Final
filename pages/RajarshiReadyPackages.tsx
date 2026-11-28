@@ -1,3 +1,5 @@
+import { PageArt } from '../components/ui/AtlasArt';
+import '../styles/work-areas.css';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, MapPin, MessageCircle, Users } from 'lucide-react';
@@ -19,9 +21,10 @@ export const RajarshiReadyPackages: React.FC = () => {
   };
 
   return (
-    <div className="animate-in fade-in duration-300 pb-12 max-w-6xl mx-auto">
-      <div className="flex items-center gap-2 mb-5">
-        <button onClick={() => navigate('/rajarshi-builder')} className={cn('p-2 rounded-xl transition', isLight ? 'hover:bg-slate-100 text-slate-500' : 'hover:bg-white/10 text-white/60')} title="Rajarshi Travels"><ArrowLeft size={17} /></button>
+    <div className="quote-desk animate-in fade-in duration-300 pb-12 max-w-6xl mx-auto">
+      <div className="work-heading atlas-heading quote-heading flex items-center gap-2 mb-5">
+        <button aria-label="Back to Rajarshi Travels" onClick={() => navigate('/rajarshi-builder')} className={cn('p-2 rounded-xl transition', isLight ? 'hover:bg-slate-100 text-slate-500' : 'hover:bg-white/10 text-white/60')} title="Rajarshi Travels"><ArrowLeft size={17} /></button>
+        <PageArt object="luggage"/>
         <div className="min-w-0">
           <p className={cn('text-[10px] uppercase tracking-[0.15em] font-bold', getSecondaryTextColor())}>Rajarshi Tours and Travels</p>
           <h1 className={cn('text-xl font-bold tracking-tight', getTextColor())}>Ready Packages</h1>
@@ -59,7 +62,7 @@ export const RajarshiReadyPackages: React.FC = () => {
                 <p className={cn('font-bold text-lg mt-0.5', getTextColor())}>{inr(starter)} <span className={cn('text-[10px] font-medium', getSecondaryTextColor())}>per person</span></p>
               </div>
 
-              <button onClick={() => sharePackage(pkg)} className="relative mt-auto pt-4 w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.985] text-white py-3 text-[13px] font-bold flex justify-center items-center gap-2 transition">
+              <button onClick={() => sharePackage(pkg)} className="relative mt-auto pt-4 w-full rounded-xl bg-[var(--crm-primary)] hover:bg-[var(--crm-primary-hover)] active:scale-[0.985] text-[color:var(--crm-on-primary)] py-3 text-[13px] font-bold flex justify-center items-center gap-2 transition">
                 <MessageCircle size={16} /> Share on WhatsApp
               </button>
             </article>

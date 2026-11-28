@@ -18,6 +18,7 @@ export interface User {
 export interface LeadContact {
   phone: string;
   email: string;
+  portraitId?: number;
 }
 
 export interface PaxConfig {
