@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "project": {
+    "name": "The Tourism Experts CRM",
+    "productType": "Travel agency CRM",
+    "stack": [
+      "react",
+      "vite"
+    ]
+  },
+  "sources": {
+    "tokens": [
+      "styles/crm.css",
+      "styles/luxe.css",
+      "contexts/ThemeContext.tsx"
+    ],
+    "components": [
+      "components/ui"
+    ],
+    "assets": [
+      "public/quotation-assets"
+    ],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "Day, Night, Luxe, and System",
+    "colors": {
+      "background": "#f2f5fa",
+      "surface": "#ffffff",
+      "text": "#132743",
+      "muted": "#4f637e",
+      "accent": "#1d58ba",
+      "border": "#d9e3f0"
+    },
+    "typography": {
+      "body": "Plus Jakarta Sans, system-ui",
+      "headings": "Plus Jakarta Sans. Georgia on destination captions only."
+    },
+    "spacing": {},
+    "radius": {
+      "cards": "13–18px",
+      "controls": "8–12px"
+    },
+    "shadows": {},
+    "motion": {},
+    "density": "Compact operational workspace; touch layouts below 1024px",
+    "nightColors": {
+      "background": "#0b1423",
+      "surface": "#132139",
+      "text": "#edf4ff",
+      "muted": "#b2c3db",
+      "accent": "#9fc3ff",
+      "border": "#304462"
+    }
+  },
+  "components": {
+    "installed": [
+      "AuroraBackground",
+      "Button",
+      "Card",
+      "DialButton",
+      "GridBackground",
+      "IncrementalList",
+      "LeadCodeChip",
+      "Modal",
+      "PageLoader",
+      "RadialGauge",
+      "Skeleton",
+      "Sparkline",
+      "UserAvatar",
+      "WorkspaceTabs",
+      "SegmentedControl",
+      "DateField",
+      "SearchSelect",
+      "TableToolbar",
+      "SaveChangesBar",
+      "AnimatedNumber",
+      "EmptyState",
+      "MetricCard",
+      "TrendChart",
+      "ActivityTimeline",
+      "FileDropZone",
+      "DataTable"
+    ],
+    "preferredPrimitives": [],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [
+      "Preserve TTE identity, existing roles, workflows and financial calculations.",
+      "Keep every section accessible on mobile. Use 44px touch controls, scrollable forms and visible focus.",
+      "Recover failed release assets without deleting local tasks or saved records."
+    ],
+    "avoid": []
+  },
+  "decisions": [
+    "Use the Itinerary Hub’s illustrated tiles, inset list rows, compact badges, and round navigation affordances on the home dashboard’s work queues and performance summaries.",
+    "Sign-in uses a team portrait picker and asks for the selected account’s existing password. Team members can also sign in with their access code while portraits are being added.",
+    "Carry the daily brief’s navy, ice-blue and silver palette into selected Day and Night components. Use navy on the next follow-up and revenue cards, and lighter blue accents around progress and lead headers.",
+    "Luxe uses matte charcoal, soft ivory text, and champagne reserved for actions and selection. Keep travel artwork separate from operational text and use brief, reduced-motion-aware transitions.",
+    "On desktop, Lead Details keeps the guest record and quotes on the left and follow-ups, payments and compact activity shortcuts on the right. WhatsApp and notes open in accessible dialogs. On phones, sections stack in the same record.",
+    "Lead Details uses a continuous record with contact and trip facts near the top. Sticky shortcuts scroll to activity, quotations, payments and documents without replacing content.",
+    "4 November 2026: User requested a cohesive professional refresh and fixes for phone layout failures and returning-browser load errors. Use a restrained blue and slate system, grouped desktop navigation, four mobile destinations plus a complete More menu, consistent shared controls and clean metric cards.",
+    "Replace runtime Tailwind CDN generation with bundled, versioned CSS. Preserve all existing server integrations and quotation engines.",
+    "4 November 2026: Remove Hot/Warm/Cold classification from visible CRM cards, forms, filters, grouping and export choices. Retire legacy saved-view temperature filters so they cannot silently hide enquiries. Keep the existing API/database field compatible with integrations.",
+    "4 November 2026: Remove the desktop top bar to reclaim its full 72px. Keep search, New lead and theme controls in the sidebar; retain the compact mobile header where the sidebar is hidden.",
+    "4 November 2026: User approved implementing all 16 shortlisted refinements. Adapt the researched interaction patterns into shared React components, retain compact desktop space, use mobile drawers and card tables, tactile primary actions, explicit save/error/upload feedback and reduced-motion-aware metric transitions. Provide a protected interactive tour with fictional examples; preserve existing roles, quotation calculations and storage integrations.",
+    "27 November 2026 preview: adapt the existing Travnivo forest and sage palette, travel illustrations and tactile motion for the TTE sign-in, mobile navigation and operations dashboard. Keep animations brief and honor reduced motion.",
+    "27 November 2026 preview: use the new travel art direction and Today / Performance split. Lead with actionable follow-ups, show actual daily task progress, keep long reports on demand, and offer direct contact actions in the traveller record. The preview uses bespoke Kutch and compass artwork.",
+    "Compose the sign-in and daily brief from original transparent characters and travel objects. Use rounded, tactile controls and tie motion to focus, selection, quantity changes and task completion. Keep the directions and results clear in reduced-motion mode.",
+    "27 November 2026 preview: use a mature navy-and-blue appearance with explicit Day, Night, and System controls. Use live measures, destination photography, monograms, and line icons throughout CRM work."
+  ],
+  "evidence": [
+    {
+      "fact": "components.installed",
+      "source": "components/ui"
+    },
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:vite",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-11-04T09:54:10.804Z"
+}

@@ -1,7 +1,6 @@
 
 import React from 'react';
 import { Palmtree, Plane, BedDouble, FileCheck, Car, Shield } from 'lucide-react';
-import { useTheme } from '../contexts/ThemeContext';
 import { cn } from '../utils/helpers';
 
 export const SERVICE_OPTIONS = [
@@ -24,7 +23,6 @@ export const ServiceSelector: React.FC<ServiceSelectorProps> = ({
   onChange,
   readOnly = false 
 }) => {
-  const { theme } = useTheme();
 
   const handleToggle = (id: string) => {
     if (readOnly || !onChange) return;
@@ -64,7 +62,7 @@ export const ServiceSelector: React.FC<ServiceSelectorProps> = ({
   // Read Only Mode (Badge Style)
   if (readOnly) {
       if (selectedServices.length === 0) {
-          return <p className="text-xs opacity-50 italic">No services selected.</p>;
+          return <p className="text-xs text-[color:var(--crm-muted)] italic">No services selected.</p>;
       }
       return (
           <div className="flex flex-wrap gap-2">
@@ -75,9 +73,7 @@ export const ServiceSelector: React.FC<ServiceSelectorProps> = ({
                   return (
                       <div key={service} className={cn(
                           "flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium",
-                          theme === 'light' 
-                            ? "bg-blue-50 border-blue-100 text-blue-700" 
-                            : "bg-blue-500/10 border-blue-500/20 text-blue-200"
+                          "bg-[var(--crm-accent-soft)] border-[var(--crm-border)] text-[color:var(--crm-accent)]"
                       )}>
                           <Icon size={14} />
                           {service}
@@ -103,17 +99,14 @@ export const ServiceSelector: React.FC<ServiceSelectorProps> = ({
             key={option.id}
             type="button"
             onClick={() => handleToggle(option.id)}
+            aria-pressed={isSelected}
             disabled={isDisabled}
             className={cn(
               "flex flex-col items-center justify-center p-3 min-h-[56px] rounded-xl border transition-all duration-200 gap-2", 
               isDisabled && "opacity-30 cursor-not-allowed grayscale",
-              isSelected 
-                ? (theme === 'light' 
-                    ? "bg-blue-50 border-blue-500 text-blue-700 shadow-sm scale-[1.02]" 
-                    : "bg-blue-500/20 border-blue-500 text-blue-100 shadow-lg shadow-blue-500/10 scale-[1.02]")
-                : (theme === 'light'
-                    ? "bg-slate-50 border-slate-200 text-slate-500 hover:bg-white hover:border-slate-300"
-                    : "bg-white/5 border-white/5 text-white/40 hover:bg-white/10 hover:text-white/70 hover:border-white/20")
+              isSelected
+                ? "bg-[var(--crm-accent-soft)] border-[var(--crm-accent)] text-[color:var(--crm-accent)]"
+                : "bg-[var(--crm-muted-surface)] border-[var(--crm-border)] text-[color:var(--crm-muted)]"
             )}
           >
             <Icon size={20} className={cn(isSelected ? "opacity-100" : "opacity-60")} />

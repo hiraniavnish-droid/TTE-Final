@@ -1,3 +1,7 @@
+import { PageArt } from '../components/ui/AtlasArt';
+import { QuoteStepper } from '../components/ui/QuoteStepper';
+import '../styles/work-areas.css';
+import { DateField, SegmentedControl } from '../components/ui/WorkspaceControls';
 import { RannPdfOptions } from '../components/leads/RannPdfOptions';
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -404,34 +408,19 @@ export const RannUtsavBuilder: React.FC = () => {
   const inputCls = cn('w-full px-2.5 py-2 rounded-lg border outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-1 text-[13px]', getInputClass());
   const labelCls = cn('text-[10px] font-bold uppercase tracking-wider mb-1 block', theme === 'light' ? 'text-slate-500' : 'text-white/50');
 
-  const Stepper: React.FC<{ value: number; set: (n: number) => void; min?: number; max?: number }> = ({ value, set, min = 0, max = 20 }) => (
-    <div className={cn('flex items-center rounded-lg border', theme === 'light' ? 'border-slate-200 bg-white' : 'border-white/10 bg-white/5')}>
-      <button onClick={() => set(Math.max(min, value - 1))} className="px-2.5 py-1.5 opacity-60 hover:opacity-100 active:scale-90 transition"><Minus size={13} /></button>
-      <span className={cn('flex-1 text-center text-[13px] font-bold tabular-nums', getTextColor())}>{value}</span>
-      <button onClick={() => set(Math.min(max, value + 1))} className="px-2.5 py-1.5 opacity-60 hover:opacity-100 active:scale-90 transition"><Plus size={13} /></button>
-    </div>
-  );
 
   return (
-    <div className="max-w-5xl mx-auto animate-in fade-in duration-500 pb-10">
+    <div className="quote-desk max-w-5xl mx-auto animate-in fade-in duration-500 pb-10">
       {/* Header */}
-      <div className="flex items-center gap-2.5 mb-3">
-        <button onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
-        <div className={cn('p-1.5 rounded-lg', theme === 'light' ? 'bg-orange-50 text-orange-600' : 'bg-orange-500/15 text-orange-300')}><Tent size={17} /></div>
+      <div className="work-heading atlas-heading quote-heading flex items-center gap-2.5 mb-3">
+        <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
+        <PageArt object="camp"/>
         <h1 className={cn('text-lg font-bold tracking-tight leading-none', getTextColor())}>Rann Utsav Quotation</h1>
         <span className={cn('text-[11.5px]', getSecondaryTextColor())}>Season 2026-27 · Tent City, Tent Resort &amp; Namak</span>
       </div>
 
       {/* Product tabs */}
-      <div className={cn('inline-flex flex-wrap p-1 rounded-xl border mb-3', theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10')}>
-        {([['tentcity', 'Rann Utsav Tent City'], ['resort', 'Rann Tent Resort'], ['compare', 'Compare Options'], ['namak', 'Namak Resort']] as [Product, string][]).map(([p, label]) => (
-          <button key={p} aria-pressed={product === p} onClick={() => { setProduct(p); setNights(2); if (p === 'resort') setOccupancy('double'); }}
-            className={cn('px-3 py-1.5 rounded-lg text-[12.5px] font-bold transition-all active:scale-[0.98]',
-              product === p ? 'bg-slate-900 text-white' : cn(theme === 'light' ? 'text-slate-500 hover:text-slate-800' : 'text-white/50 hover:text-white/80'))}>
-            {label}
-          </button>
-        ))}
-      </div>
+      <div className="mb-4"><SegmentedControl label="Quotation product" value={product} onChange={value=>{setProduct(value as Product);setNights(2);if(value==='resort')setOccupancy('double');}} options={[{value:'tentcity',label:'Rann Utsav Tent City'},{value:'resort',label:'Rann Tent Resort'},{value:'compare',label:'Compare options'},{value:'namak',label:'Namak Resort'}]}/></div>
 
       {product === 'namak' && <React.Suspense fallback={<p className="text-sm p-4">Opening Namak calculator…</p>}><NamakCalculator /></React.Suspense>}
 
@@ -462,7 +451,7 @@ export const RannUtsavBuilder: React.FC = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Check-in date</label>
-                <input type="date" value={checkInStr} onChange={e => setCheckInStr(e.target.value)} className={cn(inputCls, 'font-mono')} />
+                <DateField label="Check-in date" value={checkInStr} onValueChange={setCheckInStr} className="font-mono" />
               </div>
               <div>
                 <label className={labelCls}>Duration</label>
@@ -480,7 +469,7 @@ export const RannUtsavBuilder: React.FC = () => {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className={labelCls}>Rooms / Tents</label>
-                <Stepper value={rooms} set={setRooms} min={1} max={30} />
+                <QuoteStepper label="rooms" value={rooms} set={setRooms} min={1} max={30} />
               </div>
               {!suite && (
                 <div>
@@ -499,12 +488,12 @@ export const RannUtsavBuilder: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className={labelCls}>{extraLabel} <span className="opacity-50 normal-case">(not discounted)</span></label>
-                <Stepper value={extraPersons} set={setExtraPersons} />
+                <label className={labelCls}>{extraLabel} <span className="text-[color:var(--crm-muted)] normal-case">(not discounted)</span></label>
+                <QuoteStepper label="extra guests" value={extraPersons} set={setExtraPersons} />
               </div>
               <div>
-                <label className={labelCls}>Children under 6 <span className="opacity-50 normal-case">(free)</span></label>
-                <Stepper value={children} set={setChildren} />
+                <label className={labelCls}>Children under 6 <span className="text-[color:var(--crm-muted)] normal-case">(free)</span></label>
+                <QuoteStepper label="children" value={children} set={setChildren} />
               </div>
             </div>
 
@@ -568,7 +557,7 @@ export const RannUtsavBuilder: React.FC = () => {
               <div className="space-y-1 text-[13px]">
                 {quote.tcTierUsed && (
                   <div className={cn('flex items-center gap-1.5 text-[10.5px] font-bold mb-1.5 px-2 py-1 rounded-md',
-                    quote.tcTierUsed === 's2' ? 'bg-rose-50 text-rose-600' : quote.tcTierUsed === 's1' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600')}>
+                    quote.tcTierUsed === 's2' ? 'bg-rose-50 text-rose-600' : quote.tcTierUsed === 's1' ? 'bg-amber-50 text-amber-600' : 'crm-tint-success')}>
                     <Moon size={10} /> {TC_TIER_LABEL[quote.tcTierUsed]}
                   </div>
                 )}
@@ -610,7 +599,7 @@ export const RannUtsavBuilder: React.FC = () => {
                   </button>
                 </div>
                 <button onClick={openWhatsApp}
-                  className="w-full flex items-center justify-center gap-1.5 py-2 mt-1.5 rounded-lg bg-emerald-600 text-white text-[12.5px] font-bold hover:bg-emerald-500 active:scale-[0.97] transition">
+                  className="w-full flex items-center justify-center gap-1.5 py-2 mt-1.5 rounded-lg bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)] text-[12.5px] font-bold hover:bg-[var(--crm-primary-hover)] active:scale-[0.97] transition">
                   Share on WhatsApp
                 </button>
               </div>
@@ -644,15 +633,15 @@ export const RannUtsavBuilder: React.FC = () => {
             <div className="grid grid-cols-2 lg:grid-cols-6 gap-4">
               <div className="col-span-2 lg:col-span-2">
                 <label className={labelCls}>Check-in date</label>
-                <input type="date" value={checkInStr} onChange={e => setCheckInStr(e.target.value)} className={cn(inputCls, 'font-mono')} />
+                <DateField label="Check-in date" value={checkInStr} onValueChange={setCheckInStr} className="font-mono" />
               </div>
               <div>
                 <label className={labelCls}>Rooms / Tents</label>
-                <Stepper value={rooms} set={setRooms} min={1} max={30} />
+                <QuoteStepper label="rooms" value={rooms} set={setRooms} min={1} max={30} />
               </div>
               <div>
                 <label className={labelCls}>Extra mattress</label>
-                <Stepper value={extraPersons} set={setExtraPersons} />
+                <QuoteStepper label="extra guests" value={extraPersons} set={setExtraPersons} />
               </div>
               <div className="col-span-2">
                 <label className={labelCls}>Occupancy</label>
@@ -666,7 +655,7 @@ export const RannUtsavBuilder: React.FC = () => {
                 </div>
               </div>
               <div className="col-span-1 lg:col-span-2">
-                <label className={labelCls}>Discount % <span className="opacity-50 normal-case">(internal)</span></label>
+                <label className={labelCls}>Discount % <span className="text-[color:var(--crm-muted)] normal-case">(internal)</span></label>
                 <div className="relative">
                   <input type="number" inputMode="decimal" min={0} max={100} step={0.5} value={discount}
                     onChange={e => { const n = parseFloat(e.target.value); setDiscount(!isNaN(n) && n >= 0 ? Math.min(n, 100) : 0); }}
@@ -675,7 +664,7 @@ export const RannUtsavBuilder: React.FC = () => {
                 </div>
               </div>
               <div className="col-span-1 lg:col-span-2">
-                <label className={labelCls}>Commission % <span className="opacity-50 normal-case">(internal)</span></label>
+                <label className={labelCls}>Commission % <span className="text-[color:var(--crm-muted)] normal-case">(internal)</span></label>
                 <div className={cn('flex rounded-lg border overflow-hidden', theme === 'light' ? 'border-slate-200' : 'border-white/10')}>
                   {COMMISSION_OPTIONS.map(c => (
                     <button key={c} onClick={() => setCompareCommission(c)}
@@ -687,7 +676,7 @@ export const RannUtsavBuilder: React.FC = () => {
               </div>
               <div className="col-span-2 flex items-end">
                 <div className={cn('w-full flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-[11px] font-bold',
-                  compare.outOfSeason ? 'bg-slate-100 text-slate-400' : tcTier(checkIn) === 's2' ? 'bg-rose-50 text-rose-600' : tcTier(checkIn) === 's1' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600')}>
+                  compare.outOfSeason ? 'bg-slate-100 text-slate-400' : tcTier(checkIn) === 's2' ? 'bg-rose-50 text-rose-600' : tcTier(checkIn) === 's1' ? 'bg-amber-50 text-amber-600' : 'crm-tint-success')}>
                   <Moon size={11} /> {compare.tierLabel}
                 </div>
               </div>
@@ -823,7 +812,7 @@ export const RannUtsavBuilder: React.FC = () => {
                   </button>
                 </div>
                 <button onClick={shareCompare}
-                  className="w-full flex items-center justify-center gap-1.5 py-2.5 mt-2 rounded-lg bg-emerald-600 text-white text-[13px] font-bold hover:bg-emerald-500 active:scale-[0.97] transition">
+                  className="w-full flex items-center justify-center gap-1.5 py-2.5 mt-2 rounded-lg bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)] text-[13px] font-bold hover:bg-[var(--crm-primary-hover)] active:scale-[0.97] transition">
                   Share on WhatsApp
                 </button>
               </>

@@ -1,3 +1,6 @@
+import { PageArt } from '../components/ui/AtlasArt';
+import '../styles/work-areas.css';
+import { sessionStore } from '../lib/browserStorage';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Papa from 'papaparse';
@@ -5,9 +8,9 @@ import { useTheme } from '../contexts/ThemeContext';
 import { cn } from '../utils/helpers';
 import { Card } from '../components/ui/Card';
 import {
-  Search, Building2, MapPin, ArrowLeft, ChevronRight,
+  Search, MapPin, ArrowLeft, ChevronRight,
   Calculator, Calendar, Users, Info, RefreshCw, BedDouble,
-  Utensils, Sun, Moon, Star, Sparkles, TrendingUp, Hotel,
+  Utensils, Sun, Moon, Star, TrendingUp, Hotel,
   Copy, Check, SortAsc, SortDesc, EyeOff, Filter
 } from 'lucide-react';
 
@@ -23,24 +26,6 @@ const OCC_TYPES  = ['Single', 'Double', 'Triple'] as const;
 const FEATURED_CITIES = [
   'Agra', 'Jaipur', 'Goa', 'Udaipur', 'Shimla',
   'Manali', 'Darjeeling', 'Varanasi', 'Mysore', 'Ooty',
-];
-
-const CITY_EMOJI: Record<string, string> = {
-  'Agra': '🕌', 'Jaipur': '🌸', 'Goa': '🌊', 'Udaipur': '🏰', 'Shimla': '🏔️',
-  'Manali': '❄️', 'Darjeeling': '🍵', 'Varanasi': '🪔', 'Mysore': '👑', 'Ooty': '🌿',
-};
-
-const CITY_GRADIENT: string[] = [
-  'from-amber-500 to-orange-500',   // #1
-  'from-slate-400 to-slate-600',    // #2
-  'from-orange-400 to-red-400',     // #3
-  'from-blue-500 to-indigo-500',
-  'from-emerald-500 to-teal-500',
-  'from-purple-500 to-pink-500',
-  'from-rose-400 to-pink-500',
-  'from-cyan-500 to-blue-500',
-  'from-violet-500 to-purple-500',
-  'from-teal-400 to-emerald-500',
 ];
 
 const getPriceTier = (rate: number): { label: string; light: string; dark: string } => {
@@ -202,7 +187,7 @@ const HotelView: React.FC<{ hotelName: string; rows: HotelRate[]; onBack: () => 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {/* Check-In */}
             <div>
-              <label className={cn('text-[10px] font-mono uppercase tracking-wider opacity-40 flex items-center gap-1 mb-1', getTextColor())}>
+              <label className={cn('text-[10px] font-mono uppercase tracking-wider text-[color:var(--crm-muted)] flex items-center gap-1 mb-1')}>
                 <Calendar size={9} /> Check-In
               </label>
               <input type="date" value={checkIn} onChange={e => setCheckIn(e.target.value)}
@@ -211,7 +196,7 @@ const HotelView: React.FC<{ hotelName: string; rows: HotelRate[]; onBack: () => 
             </div>
             {/* Check-Out */}
             <div>
-              <label className={cn('text-[10px] font-mono uppercase tracking-wider opacity-40 flex items-center gap-1 mb-1', getTextColor())}>
+              <label className={cn('text-[10px] font-mono uppercase tracking-wider text-[color:var(--crm-muted)] flex items-center gap-1 mb-1')}>
                 <Calendar size={9} /> Check-Out
               </label>
               <input type="date" value={checkOut} onChange={e => setCheckOut(e.target.value)}
@@ -220,7 +205,7 @@ const HotelView: React.FC<{ hotelName: string; rows: HotelRate[]; onBack: () => 
             </div>
             {/* Occupancy */}
             <div>
-              <label className={cn('text-[10px] font-mono uppercase tracking-wider opacity-40 flex items-center gap-1 mb-1', getTextColor())}>
+              <label className={cn('text-[10px] font-mono uppercase tracking-wider text-[color:var(--crm-muted)] flex items-center gap-1 mb-1')}>
                 <Users size={9} /> Occupancy
               </label>
               <select value={pax} onChange={e => setPax(Number(e.target.value))}
@@ -233,7 +218,7 @@ const HotelView: React.FC<{ hotelName: string; rows: HotelRate[]; onBack: () => 
             </div>
             {/* Room Type */}
             <div>
-              <label className={cn('text-[10px] font-mono uppercase tracking-wider opacity-40 flex items-center gap-1 mb-1', getTextColor())}>
+              <label className={cn('text-[10px] font-mono uppercase tracking-wider text-[color:var(--crm-muted)] flex items-center gap-1 mb-1')}>
                 <BedDouble size={9} /> Room
               </label>
               <select value={roomCat} onChange={e => setRoomCat(e.target.value)}
@@ -346,7 +331,7 @@ const HotelView: React.FC<{ hotelName: string; rows: HotelRate[]; onBack: () => 
                             <td key={key} className="px-3 py-3.5 text-center">
                               {numeric
                                 ? <span className={cn('font-mono font-bold text-sm', getTextColor())}>₹{Number(display.replace(/,/g, '')).toLocaleString('en-IN')}</span>
-                                : <span className={cn('text-[10px] italic opacity-30', getTextColor())}>{display}</span>}
+                                : <span className={cn('text-[10px] italic text-[color:var(--crm-muted)]', getTextColor())}>{display}</span>}
                             </td>
                           );
                         }))}
@@ -500,7 +485,7 @@ const CityView: React.FC<{
         <div className="flex flex-wrap gap-4">
           {/* Day Type */}
           <div className="space-y-1.5">
-            <p className={cn('text-[9px] font-mono uppercase tracking-widest opacity-40', getTextColor())}>Day</p>
+            <p className={cn('text-[9px] font-mono uppercase tracking-widest text-[color:var(--crm-muted)]')}>Day</p>
             <div className="flex gap-1.5">
               <FilterPill active={dayType === 'Weekday'} onClick={() => setDayType('Weekday')}><Sun size={10} className="inline mr-1" />Weekday</FilterPill>
               <FilterPill active={dayType === 'Weekend'} onClick={() => setDayType('Weekend')}><Moon size={10} className="inline mr-1" />Weekend</FilterPill>
@@ -509,7 +494,7 @@ const CityView: React.FC<{
 
           {/* Occupancy */}
           <div className="space-y-1.5">
-            <p className={cn('text-[9px] font-mono uppercase tracking-widest opacity-40', getTextColor())}>Occupancy</p>
+            <p className={cn('text-[9px] font-mono uppercase tracking-widest text-[color:var(--crm-muted)]')}>Occupancy</p>
             <div className="flex gap-1.5">
               {(['Single','Double','Triple'] as const).map(o => (
                 <FilterPill key={o} active={occupancy === o} onClick={() => setOccupancy(o)}>{o}</FilterPill>
@@ -519,7 +504,7 @@ const CityView: React.FC<{
 
           {/* Meal Plan */}
           <div className="space-y-1.5">
-            <p className={cn('text-[9px] font-mono uppercase tracking-widest opacity-40', getTextColor())}>Meal Plan</p>
+            <p className={cn('text-[9px] font-mono uppercase tracking-widest text-[color:var(--crm-muted)]')}>Meal Plan</p>
             <div className="flex gap-1.5">
               {(['CP','MAP','AP'] as const).map(p => (
                 <FilterPill key={p} active={plan === p} onClick={() => setPlan(p)}>
@@ -531,7 +516,7 @@ const CityView: React.FC<{
 
           {/* Sort */}
           <div className="space-y-1.5">
-            <p className={cn('text-[9px] font-mono uppercase tracking-widest opacity-40', getTextColor())}>Sort</p>
+            <p className={cn('text-[9px] font-mono uppercase tracking-widest text-[color:var(--crm-muted)]')}>Sort</p>
             <div className="flex gap-1.5">
               <FilterPill active={sortMode === 'price-asc'} onClick={() => setSortMode('price-asc')}><SortAsc size={10} className="inline mr-1" />Cheapest</FilterPill>
               <FilterPill active={sortMode === 'price-desc'} onClick={() => setSortMode('price-desc')}><SortDesc size={10} className="inline mr-1" />Expensive</FilterPill>
@@ -554,7 +539,7 @@ const CityView: React.FC<{
 
       {/* Active filter summary */}
       <div className={cn('flex items-center gap-2 text-[11px] px-1', getSecondaryTextColor())}>
-        <span className="opacity-50">Showing rates for:</span>
+        <span className="text-[color:var(--crm-muted)]">Showing rates for:</span>
         <span className={cn('px-2 py-0.5 rounded-md font-bold text-blue-600', theme === 'light' ? 'bg-blue-50' : 'bg-blue-500/10')}>
           {dayType} · {occupancy} · {plan}
         </span>
@@ -613,7 +598,7 @@ const CityView: React.FC<{
                       </div>
                     )}
                     {hotel.rows.length === 1 && (
-                      <p className={cn('text-[10px] mt-1 opacity-40', getSecondaryTextColor())}>{hotel.activeCat}</p>
+                      <p className={cn('text-[11px] mt-1', getSecondaryTextColor())}>{hotel.activeCat}</p>
                     )}
                   </div>
                 </div>
@@ -626,7 +611,7 @@ const CityView: React.FC<{
                         <p className="text-2xl font-bold font-mono tracking-tight text-emerald-600">
                           ₹{displayRate.toLocaleString('en-IN')}
                         </p>
-                        <p className={cn('text-[10px] mt-0.5 opacity-50', getSecondaryTextColor())}>per room per night</p>
+                        <p className={cn('text-[11px] mt-0.5', getSecondaryTextColor())}>per room per night</p>
                       </>
                     ) : (
                       <p className="text-sm font-medium text-amber-500 flex items-center gap-1.5">
@@ -681,10 +666,10 @@ export const BlockedRates = () => {
     // Try cache first (unless forcing a refresh)
     if (!forceRefresh) {
       try {
-        const raw = sessionStorage.getItem(RATES_CACHE_KEY);
+        const raw = sessionStore.getItem(RATES_CACHE_KEY);
         if (raw) {
           const cached = JSON.parse(raw);
-          if (Date.now() - cached.timestamp < RATES_CACHE_TTL) {
+          if (cached && Array.isArray(cached.data) && cached.data.every(row => row && typeof row === 'object') && Date.now() - cached.timestamp < RATES_CACHE_TTL) {
             setRates(cached.data);
             setFromCache(true);
             setLoading(false);
@@ -704,7 +689,7 @@ export const BlockedRates = () => {
         const data = res.data as HotelRate[];
         setRates(data);
         setLoading(false);
-        try { sessionStorage.setItem(RATES_CACHE_KEY, JSON.stringify({ data, timestamp: Date.now() })); } catch {}
+        try { sessionStore.setItem(RATES_CACHE_KEY, JSON.stringify({ data, timestamp: Date.now() })); } catch {}
       },
       error: err => { setError(err.message); setLoading(false); },
     });
@@ -750,7 +735,7 @@ export const BlockedRates = () => {
   const goHome    = () => { setView('home'); setHotelLimit(HOTELS_PAGE_SIZE); };
 
   const headerBg = theme === 'light' ? 'bg-white border-slate-100 shadow-sm' : theme === 'ocean' ? 'bg-blue-900/60 border-blue-700/40 shadow-xl shadow-black/20' : 'bg-slate-800/90 border-slate-700/50 shadow-xl shadow-black/20';
-  const inputBg  = theme === 'light' ? 'bg-slate-50 border-slate-200 focus-within:border-blue-400 focus-within:bg-white' : theme === 'ocean' ? 'bg-blue-900/50 border-blue-700/40 focus-within:border-blue-400' : 'bg-slate-800 border-slate-700/50 focus-within:border-blue-400';
+  const inputBg = 'bg-[var(--crm-surface)] border-[var(--crm-border)] focus-within:outline focus-within:outline-2 focus-within:outline-[var(--crm-accent)]';
   const cityCard = theme === 'light' ? 'bg-white border-slate-200 hover:border-blue-300 hover:shadow-md' : theme === 'ocean' ? 'bg-blue-900/50 border-blue-700/40 hover:border-blue-500/70 hover:bg-blue-800/60 hover:shadow-lg' : 'bg-slate-800 border-slate-700/50 hover:border-blue-500/50 hover:bg-slate-700 hover:shadow-lg';
   const hotelCard = theme === 'light' ? 'bg-white border-slate-200 hover:border-blue-300 hover:shadow-md' : theme === 'ocean' ? 'bg-blue-900/50 border-blue-700/40 hover:border-blue-500/60 hover:bg-blue-800/60 hover:shadow-md' : 'bg-slate-800 border-slate-700/50 hover:border-blue-500/40 hover:bg-slate-700 hover:shadow-md';
 
@@ -758,11 +743,9 @@ export const BlockedRates = () => {
     <div className="space-y-6 animate-in fade-in duration-400 pb-20 max-w-6xl mx-auto">
 
       {/* Header */}
-      <div className={cn('flex items-center justify-between px-5 py-4 rounded-2xl border', headerBg)}>
+      <div className={cn('work-heading atlas-heading flex items-center justify-between px-5 py-4 rounded-2xl border', headerBg)}>
         <div className="flex items-center gap-3">
-          <div className={cn('p-2 rounded-xl', theme === 'light' ? 'bg-blue-50 text-blue-600' : 'bg-blue-500/20 text-blue-300')}>
-            <Building2 size={19} />
-          </div>
+          <PageArt object="hotel-key"/>
           <div>
             <h1 className={cn('text-lg font-bold bg-gradient-to-r bg-clip-text text-transparent',
             theme === 'light' ? 'from-slate-800 to-slate-600' : theme === 'ocean' ? 'from-blue-200 to-indigo-300' : 'from-slate-100 to-slate-300'
@@ -797,10 +780,10 @@ export const BlockedRates = () => {
           {/* Search */}
           <div className={cn('flex items-center gap-3 px-4 py-3 rounded-xl border transition-all', inputBg)}>
             <Search size={15} className="opacity-40 shrink-0" />
-            <input type="text" value={search} onChange={e => setSearch(e.target.value)}
+            <input type="text" aria-label="Search city or hotel" value={search} onChange={e => setSearch(e.target.value)}
               placeholder="Search city or hotel…"
-              className="flex-1 bg-transparent outline-none text-sm font-medium placeholder:opacity-40" />
-            {search && <button onClick={() => setSearch('')} className="text-[10px] opacity-40 hover:opacity-70 font-mono uppercase tracking-wider">Clear</button>}
+              className="flex-1 min-w-0 bg-transparent outline-none text-sm font-medium placeholder:text-[color:var(--crm-muted)]" />
+            {search && <button onClick={() => setSearch('')} className="text-[11px] text-[color:var(--crm-accent)] font-semibold">Clear</button>}
           </div>
 
           {/* ── Search results ── */}
@@ -817,7 +800,7 @@ export const BlockedRates = () => {
                           className={cn('group text-left px-3 py-3 rounded-xl border transition-all', cityCard)}>
                           <MapPin size={12} className="text-blue-500 mb-1.5" />
                           <p className={cn('font-bold text-sm', getTextColor())}>{city}</p>
-                          <p className={cn('text-[10px] opacity-40 mt-0.5', getSecondaryTextColor())}>{count} hotel{count !== 1 ? 's' : ''}</p>
+                          <p className={cn('text-[11px] mt-0.5', getSecondaryTextColor())}>{count} hotel{count !== 1 ? 's' : ''}</p>
                         </button>
                       );
                     })}
@@ -847,7 +830,7 @@ export const BlockedRates = () => {
                 </div>
               )}
               {searchResults.cities.length === 0 && searchResults.hotels.length === 0 && (
-                <div className="py-16 text-center opacity-40 flex flex-col items-center gap-3">
+                <div className="py-16 text-center text-[color:var(--crm-muted)] flex flex-col items-center gap-3">
                   <Search size={32} className="opacity-30" />
                   <p className={cn('font-medium text-sm', getTextColor())}>No results for "{search}"</p>
                 </div>
@@ -860,41 +843,24 @@ export const BlockedRates = () => {
             <>
               {/* ── Section 1: Top 10 Destinations ── */}
               <div>
-                <SectionLabel icon={<Sparkles size={12} className="text-amber-500" />} label="Top 10 Destinations" getTextColor={getTextColor} />
+                <SectionLabel icon={<MapPin size={14} aria-hidden="true" />} label="Featured destinations" getTextColor={getTextColor} />
                 {loading ? (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-3">
                     {Array.from({ length: 10 }).map((_, i) => <Skeleton key={i} className="h-20" style={{ animationDelay: `${i * 50}ms` }} />)}
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mt-3">
-                    {featuredCities.map((city, i) => {
+                    {featuredCities.map(city => {
                       const count = Array.from(new Set(rates.filter(r => r.City === city).map(r => r.HOTEL))).length;
                       const cheapest = getCheapestRateInfo(rates.filter(r => r.City === city));
                       return (
                         <button key={city} onClick={() => goToCity(city)}
-                          className={cn('group text-left p-3.5 rounded-xl border transition-all duration-200 relative overflow-hidden hover:-translate-y-1 hover:shadow-xl', cityCard)}>
-                          {/* Gradient accent bar */}
-                          <div className={cn('absolute left-0 top-0 bottom-0 w-1.5 rounded-l-xl bg-gradient-to-b', CITY_GRADIENT[i] || 'from-blue-400 to-indigo-400')} />
-                          {/* Rank badge */}
-                          <span className={cn('absolute top-2 right-2 text-[9px] font-mono px-1.5 py-0.5 rounded-full font-bold border',
-                            i === 0 ? 'bg-amber-100 text-amber-700 border-amber-300' :
-                            i === 1 ? 'bg-slate-200 text-slate-600 border-slate-300' :
-                            i === 2 ? 'bg-orange-100 text-orange-700 border-orange-200' :
-                            theme === 'light' ? 'bg-slate-100 text-slate-500 border-slate-200' : 'bg-white/10 text-white/50 border-white/10'
-                          )}>
-                            #{i + 1}
-                          </span>
-                          {/* City emoji */}
-                          <div className="text-2xl mb-1.5 ml-1.5">{CITY_EMOJI[city] || '📍'}</div>
-                          <p className={cn('font-bold text-sm ml-1.5', getTextColor())}>{city}</p>
-                          <div className="flex items-center gap-2 ml-1.5 mt-1">
-                            <p className={cn('text-[10px] opacity-55', getSecondaryTextColor())}>{count} hotels</p>
-                            {cheapest && (
-                              <p className={cn('text-[11px] font-mono font-bold', theme === 'light' ? 'text-emerald-600' : 'text-emerald-400')}>
-                                ₹{cheapest.rate.toLocaleString('en-IN')}+
-                              </p>
-                            )}
-                          </div>
+                          className="rate-destination">
+                          <span className="rate-destination-icon"><MapPin size={18} aria-hidden="true"/></span>
+                          <strong>{city}</strong>
+                          <small>{count} {count === 1 ? 'hotel' : 'hotels'}</small>
+                          {cheapest && <span className="rate-destination-price">From ₹{cheapest.rate.toLocaleString('en-IN')}</span>}
+                          <ChevronRight size={15} className="rate-destination-arrow" aria-hidden="true"/>
                         </button>
                       );
                     })}
@@ -927,13 +893,13 @@ export const BlockedRates = () => {
                                 <p className={cn('font-semibold text-sm truncate', getTextColor())}>{hotel.name}</p>
                               </div>
                               <div className={cn('flex items-center gap-2 mt-0.5 text-[11px]', getSecondaryTextColor())}>
-                                <span className="flex items-center gap-0.5 opacity-50"><MapPin size={9} />{hotel.city}</span>
+                                <span className="flex items-center gap-0.5 text-[color:var(--crm-muted)]"><MapPin size={9} />{hotel.city}</span>
                                 {hotel.cheapestInfo ? (
                                   <>
                                     <span className={cn('font-bold font-mono', theme === 'light' ? 'text-emerald-600' : 'text-emerald-400')}>₹{hotel.cheapestInfo.rate.toLocaleString('en-IN')}</span>
                                     {(() => { const t = getPriceTier(hotel.cheapestInfo.rate); return <span className={cn('text-[9px] font-bold px-1.5 py-0.5 rounded-full border', theme === 'light' ? t.light : t.dark)}>{t.label}</span>; })()}
                                   </>
-                                ) : <span className="italic opacity-30">On request</span>}
+                                ) : <span className="italic text-[color:var(--crm-muted)]">On request</span>}
                               </div>
                             </div>
                             <ChevronRight size={13} className="opacity-20 shrink-0 group-hover:opacity-60 group-hover:translate-x-0.5 transition-all" />

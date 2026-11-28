@@ -1,3 +1,4 @@
+import { DateField } from './ui/WorkspaceControls';
 
 import React, { useState, useRef } from 'react';
 import { useLeads } from '../contexts/LeadContext';
@@ -8,54 +9,25 @@ import { Button } from './ui/Button';
 import { ServiceSelector } from './ServiceSelector';
 import { PaxSelector } from './PaxSelector';
 import { TravelPreferences } from './TravelPreferences';
-import { Lead, LeadTemperature, LeadSource, PaxConfig, TravelPreferences as TravelPreferencesType } from '../types';
+import { Lead, LeadSource, PaxConfig, TravelPreferences as TravelPreferencesType } from '../types';
 import { generateId, cn } from '../utils/helpers';
-import { UploadCloud, Download, CheckCircle2, Sparkles, User, MapPin, Flame } from 'lucide-react';
+import { UploadCloud, Download, CheckCircle2, Sparkles, User, MapPin } from 'lucide-react';
 import Papa from 'papaparse';
 
 export const AddLeadModal = () => {
   const { addLead, addLeads, isAddLeadModalOpen, setAddLeadModalOpen } = useLeads();
 
-  // Allow GlobalSearch command palette to open this modal
-  React.useEffect(() => {
-    const handler = () => setAddLeadModalOpen(true);
-    window.addEventListener('open-add-lead', handler);
-    return () => window.removeEventListener('open-add-lead', handler);
-  }, [setAddLeadModalOpen]);
   const { theme, getTextColor, getInputClass, getBorderClass, getSecondaryTextColor } = useTheme();
   const { user, users } = useAuth();
 
+  const [newLeadDate, setNewLeadDate] = useState('');
+  React.useEffect(() => { if (isAddLeadModalOpen) setNewLeadDate(''); }, [isAddLeadModalOpen]);
   const [newLeadServices, setNewLeadServices] = useState<string[]>([]);
   const [newLeadPax, setNewLeadPax] = useState<PaxConfig>({ adults: 2, children: 0, childAges: [] });
   const [newLeadPrefs, setNewLeadPrefs] = useState<TravelPreferencesType>({});
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showToast, setShowToast] = useState<{message: string, type: 'success' | 'error'} | null>(null);
-
-  // Section color configs - theme-aware
-  const sc = {
-    violet: {
-      iconBg: theme === 'light' ? 'bg-violet-100' : 'bg-violet-900/30',
-      text:   theme === 'light' ? 'text-violet-600' : 'text-violet-400',
-      border: 'border-l-2 border-violet-400',
-    },
-    blue: {
-      iconBg: theme === 'light' ? 'bg-blue-100' : 'bg-blue-900/30',
-      text:   theme === 'light' ? 'text-blue-600' : 'text-blue-400',
-      border: 'border-l-2 border-blue-400',
-    },
-    emerald: {
-      iconBg:    theme === 'light' ? 'bg-emerald-100' : 'bg-emerald-900/30',
-      text:      theme === 'light' ? 'text-emerald-600' : 'text-emerald-400',
-      boxBg:     theme === 'light' ? 'bg-emerald-50/60' : 'bg-emerald-950/20',
-      boxBorder: theme === 'light' ? 'border-emerald-200' : 'border-emerald-800/40',
-    },
-    amber: {
-      iconBg: theme === 'light' ? 'bg-amber-100' : 'bg-amber-900/30',
-      text:   theme === 'light' ? 'text-amber-600' : 'text-amber-400',
-      border: 'border-l-2 border-amber-400',
-    },
-  };
 
   // --- CSV Logic ---
   const downloadSampleCsv = () => {
@@ -117,7 +89,7 @@ export const AddLeadModal = () => {
                   startDate: findField(row, mappings.startDate) || new Date().toISOString(),
               },
               status: (findField(row, mappings.status) as any) || 'New',
-              temperature: 'Hot',
+              temperature: 'Warm',
               source: (findField(row, mappings.source) as any) || 'Other',
               interestedServices: [],
               tags: ['Imported'],
@@ -200,7 +172,7 @@ export const AddLeadModal = () => {
           },
           preferences: newLeadPrefs,
           status: 'New',
-          temperature: formData.get('temperature') as LeadTemperature,
+          temperature: 'Warm',
           source: formData.get('source') as LeadSource,
           interestedServices: newLeadServices,
           referenceName: formData.get('reference') as string,
@@ -243,12 +215,12 @@ export const AddLeadModal = () => {
         <form onSubmit={handleAddLead} className="space-y-6">
 
             {/* ── Section 1: Service Requirements ── Violet */}
-            <div className={cn("space-y-2.5 pl-3", sc.violet.border)}>
+            <div className={cn("space-y-2.5 pl-3", 'border-l-2 border-[var(--crm-border)]')}>
                 <div className="flex items-center gap-2">
-                    <div className={cn("w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0", sc.violet.iconBg)}>
-                        <Sparkles size={12} className={sc.violet.text} />
+                    <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 bg-[var(--crm-accent-soft)]">
+                        <Sparkles size={12} className={'text-[color:var(--crm-accent)]'} />
                     </div>
-                    <span className={cn("text-xs font-bold uppercase tracking-wider", sc.violet.text)}>Service Requirements</span>
+                    <span className={cn("text-xs font-bold uppercase tracking-wider", 'text-[color:var(--crm-accent)]')}>Service Requirements</span>
                 </div>
                 <ServiceSelector
                    selectedServices={newLeadServices}
@@ -257,22 +229,22 @@ export const AddLeadModal = () => {
             </div>
 
             {/* ── Section 2: Contact Info ── Blue */}
-            <div className={cn("space-y-3 pl-3", sc.blue.border)}>
+            <div className={cn("space-y-3 pl-3", 'border-l-2 border-[var(--crm-border)]')}>
                 <div className="flex items-center gap-2">
-                    <div className={cn("w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0", sc.blue.iconBg)}>
-                        <User size={12} className={sc.blue.text} />
+                    <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 bg-[var(--crm-accent-soft)]">
+                        <User size={12} className={'text-[color:var(--crm-accent)]'} />
                     </div>
-                    <span className={cn("text-xs font-bold uppercase tracking-wider", sc.blue.text)}>Contact Info</span>
+                    <span className={cn("text-xs font-bold uppercase tracking-wider", 'text-[color:var(--crm-accent)]')}>Contact Info</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                        <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Client Name</label>
-                        <input name="name" required className={inputClasses} placeholder="John Doe" />
+                        <label htmlFor="create-lead-name" className={cn("text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)]")}>Client Name</label>
+                        <input id="create-lead-name" aria-label="Client name" name="name" required className={inputClasses} placeholder="John Doe" />
                     </div>
                     <div className="space-y-1.5">
-                        <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Source</label>
-                        <select name="source" className={cn(inputClasses, "[&>option]:text-black")}>
+                        <label htmlFor="create-lead-source" className={cn("text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)]")}>Source</label>
+                        <select id="create-lead-source" aria-label="Source" name="source" className={cn(inputClasses, "[&>option]:text-black")}>
                             <option value="Instagram">Instagram</option>
                             <option value="Walk-in">Walk-in</option>
                             <option value="Referral">Referral</option>
@@ -283,38 +255,38 @@ export const AddLeadModal = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                        <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Phone</label>
-                        <input name="phone" defaultValue="+91 " className={inputClasses} placeholder="+91 ..." />
+                        <label htmlFor="create-lead-phone" className={cn("text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)]")}>Phone</label>
+                        <input id="create-lead-phone" aria-label="Phone" name="phone" defaultValue="+91 " className={inputClasses} placeholder="+91 ..." />
                     </div>
                     <div className="space-y-1.5">
-                        <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Email <span className="text-[10px] opacity-50 font-normal normal-case ml-1">(Optional)</span></label>
-                        <input name="email" type="email" className={inputClasses} placeholder="email@example.com" />
+                        <label className={cn("text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)]")} htmlFor="create-lead-email">Email <span className="text-[11px] text-[color:var(--crm-muted)] font-normal normal-case ml-1">(Optional)</span></label>
+                        <input id="create-lead-email" name="email" type="email" className={inputClasses} placeholder="email@example.com" />
                     </div>
                 </div>
             </div>
 
             {/* ── Section 3: Trip Details ── Emerald box */}
-            <div className={cn("p-4 rounded-xl border border-dashed space-y-3", sc.emerald.boxBorder, sc.emerald.boxBg)}>
+            <div className={cn("p-4 rounded-xl border border-dashed space-y-3", 'border-[var(--crm-border)] bg-[var(--crm-muted-surface)]')}>
                 <div className="flex items-center gap-2">
-                    <div className={cn("w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0", sc.emerald.iconBg)}>
-                        <MapPin size={12} className={sc.emerald.text} />
+                    <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 bg-[var(--crm-accent-soft)]">
+                        <MapPin size={12} className={'text-[color:var(--crm-accent)]'} />
                     </div>
-                    <span className={cn("text-xs font-bold uppercase tracking-wider", sc.emerald.text)}>Trip Details</span>
+                    <span className={cn("text-xs font-bold uppercase tracking-wider", 'text-[color:var(--crm-accent)]')}>Trip Details</span>
                 </div>
 
                 <div className="space-y-4">
                      <div className="space-y-1">
-                        <label className={cn("text-[10px] font-bold uppercase opacity-60", getTextColor())}>Destination</label>
-                        <input name="destination" required placeholder="Where to?" className={cn("w-full bg-transparent border-b p-2 outline-none text-base transition-colors", getBorderClass(), "focus:border-slate-900", getTextColor())} />
+                        <label htmlFor="create-lead-destination" className={cn("text-[11px] font-bold uppercase text-[color:var(--crm-muted)]")}>Destination</label>
+                        <input id="create-lead-destination" aria-label="Destination" name="destination" required placeholder="Where to?" className={cn("w-full bg-transparent border-b p-2 outline-none text-base transition-colors", getBorderClass(), "focus:border-slate-900", getTextColor())} />
                      </div>
                      <div className="grid grid-cols-2 gap-4">
-                         <div className="space-y-1">
-                            <label className={cn("text-[10px] font-bold uppercase opacity-60", getTextColor())}>Start Date</label>
-                            <input name="startDate" type="date" required className={cn("w-full bg-transparent border-b p-2 outline-none text-base transition-colors", getBorderClass(), "focus:border-slate-900", getTextColor())} />
+                         <div className="ui-date-on-phone space-y-1">
+                            <label htmlFor="create-lead-startDate" className={cn("text-[11px] font-bold uppercase text-[color:var(--crm-muted)]")}>Start Date</label>
+                            <DateField id="create-lead-startDate" label="Start date" name="startDate" required value={newLeadDate} onValueChange={setNewLeadDate}/>
                          </div>
                          <div className="space-y-1">
-                            <label className={cn("text-[10px] font-bold uppercase opacity-60", getTextColor())}>Nights</label>
-                            <input name="nights" type="number" min={1} placeholder="e.g. 3" className={cn("w-full bg-transparent border-b p-2 outline-none text-base font-mono transition-colors", getBorderClass(), "focus:border-slate-900", getTextColor())} />
+                            <label htmlFor="create-lead-nights" className={cn("text-[11px] font-bold uppercase text-[color:var(--crm-muted)]")}>Nights</label>
+                            <input id="create-lead-nights" aria-label="Nights" name="nights" type="number" min={1} placeholder="e.g. 3" className={cn("w-full bg-transparent border-b p-2 outline-none text-base font-mono transition-colors", getBorderClass(), "focus:border-slate-900", getTextColor())} />
                          </div>
                      </div>
 
@@ -325,43 +297,36 @@ export const AddLeadModal = () => {
                      </div>
 
                      <div className="space-y-1">
-                        <label className={cn("text-[10px] font-bold uppercase opacity-60", getTextColor())}>Total Budget</label>
-                        <input name="budget" type="number" placeholder="Budget (₹) - Optional" className={cn("w-full bg-transparent border-b p-2 outline-none text-lg font-mono transition-colors", getBorderClass(), "focus:border-slate-900", getTextColor())} />
+                        <label htmlFor="create-lead-budget" className={cn("text-[11px] font-bold uppercase text-[color:var(--crm-muted)]")}>Total Budget</label>
+                        <input id="create-lead-budget" aria-label="Total budget" name="budget" type="number" placeholder="Budget (₹) - Optional" className={cn("w-full bg-transparent border-b p-2 outline-none text-lg font-mono transition-colors", getBorderClass(), "focus:border-slate-900", getTextColor())} />
                      </div>
                 </div>
             </div>
 
-            {/* ── Section 4: Lead Qualification ── Amber */}
-            <div className={cn("space-y-3 pl-3", sc.amber.border)}>
+            {/* ── Section 4: Lead Assignment ── Amber */}
+            <div className={cn("space-y-3 pl-3", 'border-l-2 border-[var(--crm-border)]')}>
                 <div className="flex items-center gap-2">
-                    <div className={cn("w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0", sc.amber.iconBg)}>
-                        <Flame size={12} className={sc.amber.text} />
+                    <div className="w-6 h-6 rounded-lg flex items-center justify-center flex-shrink-0 bg-[var(--crm-accent-soft)]">
+                        <User size={12} className={'text-[color:var(--crm-accent)]'} />
                     </div>
-                    <span className={cn("text-xs font-bold uppercase tracking-wider", sc.amber.text)}>Lead Qualification</span>
+                    <span className={cn("text-xs font-bold uppercase tracking-wider", 'text-[color:var(--crm-accent)]')}>Lead Assignment</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4">
+
                      <div className="space-y-1.5">
-                        <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>Temperature</label>
-                        <select name="temperature" className={cn(inputClasses, "[&>option]:text-black")}>
-                            <option value="Hot">🔥 Hot (Ready to buy)</option>
-                            <option value="Warm">🌤 Warm (Interested)</option>
-                            <option value="Cold">❄️ Cold (Future)</option>
-                        </select>
-                    </div>
-                     <div className="space-y-1.5">
-                        <label className={cn("text-xs font-bold uppercase tracking-wider opacity-60", getTextColor())}>
+                        <label className={cn("text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)]")}>
                             {user?.role === 'admin' ? 'Assign To' : 'Reference Name'}
                         </label>
                         {user?.role === 'admin' ? (
-                            <select name="assignedTo" className={cn(inputClasses, "[&>option]:text-black")}>
+                            <select id="create-lead-assignedTo" aria-label="Assign to" name="assignedTo" className={cn(inputClasses, "[&>option]:text-black")}>
                                 <option value="Unassigned">Unassigned</option>
                                 {users.filter(u => u.role === 'agent').map(u => (
                                     <option key={u.id} value={u.name}>{u.name}</option>
                                 ))}
                             </select>
                         ) : (
-                            <input name="reference" className={inputClasses} placeholder="Optional" />
+                            <input id="create-lead-reference" aria-label="Reference name" name="reference" className={inputClasses} placeholder="Optional" />
                         )}
                     </div>
                 </div>

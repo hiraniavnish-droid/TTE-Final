@@ -1,96 +1,125 @@
-
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Check, Diamond, Eye, EyeOff, KeyRound, Monitor, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
-import { Plane, Lock } from 'lucide-react';
-import { cn } from '../utils/helpers';
+import { Button } from '../components/ui/Button';
+import { Modal } from '../components/ui/Modal';
+import { AppearanceControl } from '../components/ui/AppearanceControl';
+import { useTheme } from '../contexts/ThemeContext';
+import { BrandLogo, BrandMotif } from '../components/ui/BrandLogo';
+import { AtlasArt } from '../components/ui/AtlasArt';
+import { UserAvatar } from '../components/ui/UserAvatar';
+import { loginProfiles } from './login-profiles';
+import './login.css';
+
+const appearanceIcons = { light: Sun, dark: Moon, luxe: Diamond, system: Monitor };
 
 export const Login = () => {
   const { login } = useAuth();
-  const navigate = useNavigate();
+  const { theme, preference } = useTheme();
+  const ThemeIcon = appearanceIcons[preference];
+  const [account, setAccount] = useState<string | null>(null);
+  const [codeOnly, setCodeOnly] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [passcode, setPasscode] = useState('');
-  const [error, setError] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const passwordInput = useRef<HTMLInputElement>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (loading) return;
+  useEffect(() => {
+    if (account || codeOnly) passwordInput.current?.focus({ preventScroll: true });
+  }, [account, codeOnly]);
+
+  function chooseProfile(name: string | null) {
+    setAccount(name);
+    setCodeOnly(name === null);
+    setPasscode('');
+    setVisible(false);
+    setError('');
+  }
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (loading || (!account && !codeOnly) || !passcode.trim()) return;
     setLoading(true);
-    const success = await login(passcode);
-    // On success the app reloads (login() triggers it); nothing more to do here.
-    if (!success) {
+    setError('');
+    try {
+      if (await login(passcode, account ?? undefined)) return;
+      setError('Check your password and profile, then try again.');
+    } catch {
+      setError('We couldn’t connect to the CRM. Check your connection and try again.');
+    } finally {
       setLoading(false);
-      setError(true);
-      setPasscode('');
-      setTimeout(() => setError(false), 500);
     }
-  };
+  }
 
-  return (
-    <div className="min-h-screen flex flex-col justify-center items-center bg-slate-50 relative overflow-hidden pb-20 md:pb-0">
-        {/* Background Elements */}
-        <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] rounded-full bg-blue-500/10 blur-3xl" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-cyan-500/10 blur-3xl" />
-
-        <div className="relative z-10 w-full max-w-sm px-6">
-            <div className="text-center mb-8">
-                <div className="inline-flex items-center justify-center p-3 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 shadow-xl shadow-blue-500/20 mb-3">
-                    <Plane className="text-white w-8 h-8" />
-                </div>
-                <h1 className="text-2xl font-bold font-serif text-slate-900 tracking-tight leading-tight">The Tourism Experts</h1>
-                <p className="text-slate-500 mt-1 text-sm font-medium">Enter your access code to continue</p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="relative space-y-4">
-                <div className={cn(
-                    "relative transition-transform duration-100",
-                    error ? "animate-[shake_0.5s_ease-in-out]" : ""
-                )}>
-                    <div className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">
-                        <Lock className="w-5 h-5" />
-                    </div>
-                    <input 
-                        type="password" 
-                        value={passcode}
-                        onChange={(e) => setPasscode(e.target.value)}
-                        placeholder="Passcode"
-                        className={cn(
-                            "w-full bg-white border text-slate-900 text-lg font-bold placeholder:font-normal placeholder:text-slate-400 rounded-xl py-4 pl-12 pr-4 outline-none transition-all shadow-sm",
-                            error 
-                                ? "border-red-300 focus:border-red-500 focus:ring-4 focus:ring-red-500/10" 
-                                : "border-slate-200 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
-                        )}
-                        autoFocus
-                    />
-                </div>
-                
-                {error && (
-                    <p className="text-center text-xs font-bold text-red-500 animate-in fade-in slide-in-from-top-1">
-                        Invalid Passcode. Please try again.
-                    </p>
-                )}
-
-                <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-slate-900 text-white font-bold py-4 rounded-xl shadow-lg hover:bg-slate-800 active:scale-95 transition-all duration-200 disabled:opacity-70"
-                >
-                    {loading ? 'Unlocking…' : 'Unlock Access'}
-                </button>
-            </form>
-            
-            <div className="mt-8 text-center">
-               <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold opacity-80">Authorized Personnel Only</p>
-            </div>
+  return <main className="entry-workspace">
+    <div className="entry-spread">
+      <figure className="entry-atlas">
+        <img src="/quotation-assets/rann-aerial-sunset.jpg" width="900" height="600" fetchPriority="high" alt=""/>
+        <BrandMotif className="entry-brand-motif"/>
+        <AtlasArt object="compass" size={220} className="entry-atlas-object"/>
+        <figcaption className="entry-caption"><strong>The White Rann</strong><span>Kutch, Gujarat</span></figcaption>
+      </figure>
+      <section className="entry-form" aria-labelledby="sign-in-title">
+        <div className="entry-form-heading">
+          <BrandLogo tone={theme === 'light' ? 'navy' : 'ice'} alt="The Tourism Experts"/>
+          <button type="button" className="entry-theme-button" aria-label="Choose appearance" aria-haspopup="dialog" aria-expanded={appearanceOpen} onClick={event => { event.currentTarget.focus(); setAppearanceOpen(true); }}><ThemeIcon size={17} aria-hidden="true"/></button>
         </div>
-
-        <style>{`
-            @keyframes shake {
-                0%, 100% { transform: translateX(0); }
-                10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
-                20%, 40%, 60%, 80% { transform: translateX(4px); }
-            }
-        `}</style>
+        <div className="entry-fields">
+          <h1 id="sign-in-title">Welcome back.</h1>
+          <p>Choose your profile to sign in.</p>
+          <fieldset className="entry-team" disabled={loading}>
+            <legend className="sr-only">Team profiles</legend>
+            <div className="entry-team-grid">
+              {loginProfiles.map(profile => (
+                <button key={profile.name} type="button" className="entry-profile"
+                  aria-pressed={account === profile.name} onClick={() => {
+                    if (account === profile.name) passwordInput.current?.focus({ preventScroll: true });
+                    else chooseProfile(profile.name);
+                  }}>
+                  <span className="entry-profile-portrait">
+                    <UserAvatar name={profile.name} selectedPortrait={profile.placeholderPortrait}
+                      imageSrc={profile.portraitSrc} size={52}/>
+                    {account === profile.name && <span className="entry-profile-check"><Check size={11} aria-hidden="true"/></span>}
+                  </span>
+                  <span>{profile.name}</span>
+                  <span className="entry-profile-popover" aria-hidden="true">
+                    <UserAvatar name={profile.name} selectedPortrait={profile.placeholderPortrait}
+                      imageSrc={profile.portraitSrc} size={96}/>
+                  </span>
+                </button>
+              ))}
+            </div>
+            <button type="button" className="entry-other-profile" aria-pressed={codeOnly}
+              onClick={() => {
+                if (codeOnly) passwordInput.current?.focus({ preventScroll: true });
+                else chooseProfile(null);
+              }}>Use access code instead</button>
+          </fieldset>
+          <form onSubmit={submit} aria-busy={loading}>
+            {account && <input className="sr-only" name="username" autoComplete="username" tabIndex={-1}
+              aria-hidden="true" value={account} readOnly/>}
+            <label htmlFor="access-code">{account ? `Password for ${account}` : codeOnly ? 'Team access code' : 'Password'}</label>
+            <div className="entry-field">
+              <KeyRound size={17} aria-hidden="true" />
+              <input ref={passwordInput} id="access-code" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password"
+                disabled={loading || (!account && !codeOnly)} value={passcode}
+                onChange={event => { setPasscode(event.target.value); setError(''); }}
+                required aria-invalid={!!error} aria-describedby={error ? 'login-error' : undefined}
+                placeholder={account || codeOnly ? 'Enter your password' : 'Choose your profile first'} />
+              <button type="button" disabled={loading || (!account && !codeOnly)} aria-label={visible ? 'Hide password' : 'Show password'}
+                onClick={() => setVisible(value => !value)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+            </div>
+            {error && <p id="login-error" role="alert">{error}</p>}
+            <Button type="submit" className="entry-submit" disabled={loading || !passcode.trim()} size="lg">{loading ? 'Signing in…' : 'Sign in'}<ArrowRight size={18} aria-hidden="true" /></Button>
+          </form>
+        </div>
+        <p className="entry-help">Need help signing in? Ask your team administrator.</p>
+      </section>
     </div>
-  );
+    <Modal title="Appearance" isOpen={appearanceOpen} onClose={() => setAppearanceOpen(false)}>
+      <AppearanceControl showLabel={false}/>
+    </Modal>
+  </main>;
 };

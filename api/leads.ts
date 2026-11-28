@@ -317,11 +317,22 @@ export default async function handler(req: any, res: any) {
   // Website builders vary between `whatsapp_click`, `WhatsApp Click`, and
   // `whatsapp-click`. Route all of those forms through one stable key.
   const { sourceKey, source, tags: sourceTags } = getWebsiteAttribution(body.source || '', body.website);
+  const timed = sourceKey === 'whatsapp_click' && sourceTags.includes('rannutsavtickets.in') &&
+    req.body?.website === 'rannutsavtickets.in' &&
+    Object.prototype.hasOwnProperty.call(req.body || {}, 'requestId');
+  const requestId = req.body?.requestId;
+  if (timed && (!WEBHOOK_SECRET || !auth.toLowerCase().startsWith('bearer ') || token !== WEBHOOK_SECRET)) {
+    return res.status(401).json({ ok: false, error: 'Unauthorized' });
+  }
+  if (timed && (typeof requestId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(requestId) ||
+      !/^[+0-9 ()-]+$/.test(body.phone || '') || !/^(91)?[6-9][0-9]{9}$/.test(phoneDigits) || !body.name?.trim() || body.name.length > 120)) {
+    return res.status(400).json({ ok: false, error: 'Invalid timed routing enquiry' });
+  }
   const destination = String(body.destination || DESTINATION).trim() || DESTINATION;
   const timestamp = body.timestamp || new Date().toISOString();
 
   try {
-    const autoAssignee = await getAutoAssignee(sourceKey);
+    const autoAssignee = timed ? null : await getAutoAssignee(sourceKey);
 
     const row = {
       name: body.name || `Rann Utsav Lead (${phone10})`,
@@ -355,6 +366,23 @@ export default async function handler(req: any, res: any) {
       assigned_to: autoAssignee,
       notes: body.message || '',
     };
+
+    if (timed) {
+      let destinations: unknown;
+      try { destinations = JSON.parse(process.env.TICKETS_WHATSAPP_DESTINATIONS || '{}'); }
+      catch { return res.status(503).json({ ok: false, error: 'destination_unconfigured' }); }
+      const result = await sb('rpc/crm_route_tickets_whatsapp', {
+        method: 'POST',
+        body: JSON.stringify({ p_request_id: requestId, p_phone: phone10, p_lead: row, p_destinations: destinations }),
+      });
+      if (!result.ok) return res.status(503).json({ ok: false, error: 'routing_unavailable' });
+      const outcome = await result.json();
+      if (outcome?.ok === true) return res.status(200).json(outcome);
+      const error = outcome?.error || 'routing_unavailable';
+      const status = error === 'request_conflict' || error === 'owner_unavailable' ? 409
+        : error === 'invalid_request' ? 400 : 503;
+      return res.status(status).json({ ok: false, error });
+    }
 
     const insertRes = await sb('leads', {
       method: 'POST',

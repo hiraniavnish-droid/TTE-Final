@@ -1,10 +1,12 @@
+import { PageArt } from '../components/ui/AtlasArt';
+import '../styles/work-areas.css';
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useTasks, TeamTask, TaskPriority, TaskStatus } from '../contexts/TaskContext';
 import { cn, formatDate, timeAgo, generateId } from '../utils/helpers';
-import {
+import { CircleCheck,
   Plus, Send, CheckCircle2, Clock, AlertTriangle, Flame,
   ArrowRight, User, Calendar, Tag, Link, MessageSquare,
   Trash2, X, ChevronRight, Check, ExternalLink
@@ -16,7 +18,7 @@ const PRIORITY_CONFIG: Record<TaskPriority, { label: string; color: string; dot:
   low:    { label: 'Low',    color: 'bg-slate-100 text-slate-500', dot: 'bg-slate-400' },
   normal: { label: 'Normal', color: 'bg-blue-100 text-blue-600',  dot: 'bg-blue-400' },
   high:   { label: 'High',   color: 'bg-amber-100 text-amber-700',dot: 'bg-amber-400' },
-  urgent: { label: 'Urgent', color: 'bg-red-100 text-red-600',    dot: 'bg-red-500' },
+  urgent: { label: 'Urgent', color: 'crm-tint-danger',    dot: 'bg-red-500' },
 };
 
 const STATUS_CONFIG: Record<TaskStatus, { label: string; color: string }> = {
@@ -42,7 +44,7 @@ const TaskThread: React.FC<{
   const msgs = getTaskMessages(task.id);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   }, [msgs.length]);
 
   const handleSend = () => {
@@ -71,7 +73,7 @@ const TaskThread: React.FC<{
           <h3 className={cn('font-bold text-base leading-tight flex-1', theme === 'light' ? 'text-slate-900' : 'text-white')}>
             {task.title}
           </h3>
-          <button onClick={onClose} className="shrink-0 opacity-40 hover:opacity-70 transition-opacity">
+          <button aria-label="Back to task list" onClick={onClose} className="task-thread-back shrink-0 opacity-70 hover:opacity-100 transition-opacity">
             <X size={16} />
           </button>
         </div>
@@ -143,7 +145,7 @@ const TaskThread: React.FC<{
                 {msg.author[0].toUpperCase()}
               </div>
               <div className={cn('max-w-[75%] space-y-0.5', isMe ? 'items-end' : 'items-start', 'flex flex-col')}>
-                <div className={cn('text-[9px] font-bold flex items-center gap-1', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
+                <div className={cn('text-[9px] font-bold flex items-center gap-1', 'text-[color:var(--crm-muted)]')}>
                   {msg.author} {isAdmin && !isMe && <span className={cn('px-1 py-0 rounded text-[8px]', theme === 'light' ? 'bg-slate-200 text-slate-600' : 'bg-white/15 text-white/70')}>ADMIN</span>}
                   · {timeAgo(msg.createdAt)}
                 </div>
@@ -250,10 +252,10 @@ const TaskCard: React.FC<{
           </div>
           <div className="min-w-0">
             <h4 className={cn('font-bold text-sm leading-tight truncate', task.status === 'completed' ? 'line-through opacity-50' : (theme === 'light' ? 'text-slate-900' : 'text-white'))}>
-              {task.title}
+              <button id={`open-task-${task.id}`} onClick={e => { e.stopPropagation(); onSelect(); }} className="task-open">{task.title}</button>
             </h4>
             {task.description && (
-              <p className={cn('text-[11px] mt-0.5 line-clamp-1', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
+              <p className={cn('text-[11px] mt-0.5 line-clamp-1', 'text-[color:var(--crm-muted)]')}>
                 {task.description}
               </p>
             )}
@@ -269,7 +271,7 @@ const TaskCard: React.FC<{
           <User size={8} /> {task.assignedTo}
         </span>
         {task.dueDate && (
-          <span className={cn('text-[9px] px-1.5 py-0.5 rounded-full flex items-center gap-1 font-semibold', isOverdue ? 'bg-red-100 text-red-600' : (theme === 'light' ? 'bg-slate-100 text-slate-500' : 'bg-white/10 text-white/40'))}>
+          <span className={cn('text-[9px] px-1.5 py-0.5 rounded-full flex items-center gap-1 font-semibold', isOverdue ? 'crm-tint-danger' : (theme === 'light' ? 'bg-slate-100 text-slate-500' : 'bg-white/10 text-white/40'))}>
             <Calendar size={8} /> {isOverdue ? 'Overdue · ' : ''}{formatDate(task.dueDate)}
           </span>
         )}
@@ -281,7 +283,7 @@ const TaskCard: React.FC<{
       </div>
 
       {/* Hover actions */}
-      <div className={cn('overflow-hidden transition-all max-h-0 opacity-0 group-hover:max-h-10 group-hover:opacity-100 group-hover:mt-2.5 group-hover:pt-2.5 flex gap-1.5',
+      <div className={cn('task-card-actions overflow-hidden transition-all max-h-0 opacity-0 group-hover:max-h-10 group-hover:opacity-100 group-hover:mt-2.5 group-hover:pt-2.5 flex gap-1.5',
         theme === 'light' ? 'group-hover:border-t group-hover:border-slate-100' : 'group-hover:border-t group-hover:border-white/10'
       )}>
         {task.status !== 'completed' && (
@@ -294,7 +296,7 @@ const TaskCard: React.FC<{
         )}
         {isAdmin && onDelete && (
           <button
-            onClick={e => { e.stopPropagation(); onDelete(); }}
+            aria-label={`Delete ${task.title}`} onClick={e => { e.stopPropagation(); onDelete(); }}
             className={cn('px-2.5 py-1 rounded-lg border transition-colors text-[10px] font-bold', theme === 'light' ? 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100' : 'bg-red-500/10 text-red-400 border-red-500/20')}
           >
             <Trash2 size={10} />
@@ -415,6 +417,26 @@ export const Reminders = () => {
 
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [finishedTask, setFinishedTask] = useState<TeamTask | null>(null);
+  const finishTask = (task: TeamTask) => {
+    completeTask(task.id);
+    setFinishedTask(task);
+  };
+  useEffect(() => {
+    if (!finishedTask) return;
+    const timer = window.setTimeout(() => setFinishedTask(null), 3600);
+    return () => window.clearTimeout(timer);
+  }, [finishedTask]);
+  useEffect(() => {
+    if (selectedTaskId && window.matchMedia('(max-width: 767px)').matches) {
+      document.querySelector<HTMLButtonElement>('.task-thread-back')?.focus();
+    }
+  }, [selectedTaskId]);
+  const closeThread = () => {
+    const id = selectedTaskId;
+    setSelectedTaskId(null);
+    requestAnimationFrame(() => document.getElementById(`open-task-${id}`)?.focus());
+  };
   const [filterStatus, setFilterStatus] = useState<'all' | TaskStatus>('all');
   const [filterAssignee, setFilterAssignee] = useState('all');
 
@@ -424,12 +446,13 @@ export const Reminders = () => {
 
   const selectedTask = selectedTaskId ? tasks.find(t => t.id === selectedTaskId) : null;
 
-  const filteredTasks = tasks.filter(t => {
+  const memberTasks = tasks.filter(t => {
     if (!isAdmin && t.assignedTo !== user?.name && t.assignedBy !== user?.name) return false;
-    if (filterStatus !== 'all' && t.status !== filterStatus) return false;
     if (filterAssignee !== 'all' && t.assignedTo !== filterAssignee) return false;
     return true;
   });
+
+  const filteredTasks = memberTasks.filter(t => filterStatus === 'all' || t.status === filterStatus);
 
   const grouped = {
     urgent: filteredTasks.filter(t => t.priority === 'urgent' && t.status !== 'completed'),
@@ -441,22 +464,22 @@ export const Reminders = () => {
   const pendingCount = tasks.filter(t => t.assignedTo === user?.name && t.status !== 'completed').length;
 
   return (
-    <div className="h-full flex flex-col overflow-hidden">
+    <div className={cn("tasks-desk h-full flex flex-col overflow-hidden", selectedTask && "thread-open")}>
       {/* Header */}
-      <div className="shrink-0 mb-4 flex items-start justify-between gap-4">
-        <div>
-          <div className="flex items-baseline gap-2.5 mb-1">
-            <h1 className={cn('text-2xl font-bold tracking-tight', getTextColor())}>Action Center</h1>
+      <div className="work-heading atlas-heading tasks-heading shrink-0 mb-4 flex items-start justify-between gap-4">
+        <div className="atlas-title-line"><PageArt object="checklist"/><div>
+          <div className="flex flex-wrap items-baseline gap-1.5 mb-1">
+            <h1 className={cn('text-2xl font-bold tracking-tight', getTextColor())}>Tasks &amp; follow-ups</h1>
             {pendingCount > 0 && !isAdmin && (
-              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-600">
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full crm-tint-danger">
                 {pendingCount} pending
               </span>
             )}
           </div>
-          <p className={cn('text-sm', theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
+          <p className={cn('text-sm', 'text-[color:var(--crm-muted)]')}>
             {isAdmin ? 'Assign and track tasks across your team' : 'Your assigned tasks and conversations'}
           </p>
-        </div>
+        </div></div>
         {isAdmin && (
           <button
             onClick={() => setShowCreate(true)}
@@ -471,10 +494,11 @@ export const Reminders = () => {
       </div>
 
       {/* Filters */}
-      <div className="shrink-0 flex items-center gap-2 mb-4 flex-wrap">
+      <div className="task-filters shrink-0 flex items-center gap-2 mb-4 flex-wrap" role="group" aria-label="Task filters">
         {(['all', 'pending', 'in_progress', 'completed'] as const).map(s => (
           <button
             key={s}
+            aria-pressed={s === filterStatus}
             onClick={() => setFilterStatus(s)}
             className={cn(
               'px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all',
@@ -485,13 +509,13 @@ export const Reminders = () => {
           >
             {s === 'all' ? 'All' : s === 'in_progress' ? 'In Progress' : s.charAt(0).toUpperCase() + s.slice(1)}
             <span className="ml-1.5 opacity-60">
-              {s === 'all' ? filteredTasks.length : filteredTasks.filter(t => t.status === s).length}
+              {s === 'all' ? memberTasks.length : memberTasks.filter(t => t.status === s).length}
             </span>
           </button>
         ))}
         {isAdmin && (
           <select
-            value={filterAssignee}
+            aria-label="Task assignee" value={filterAssignee}
             onChange={e => setFilterAssignee(e.target.value)}
             className={cn('ml-auto text-[11px] font-bold px-3 py-1.5 rounded-full border outline-none cursor-pointer', theme === 'light' ? 'bg-white border-slate-200 text-slate-600' : 'bg-white/5 border-white/10 text-white/70', '[&>option]:text-black')}
           >
@@ -504,7 +528,7 @@ export const Reminders = () => {
       <div className="flex-1 overflow-hidden flex gap-4 min-h-0">
 
         {/* Task List */}
-        <div className={cn('flex-1 overflow-y-auto custom-scrollbar space-y-6 pr-2', selectedTask && 'max-w-[520px]')}>
+        <div className={cn('task-list flex-1 overflow-y-auto custom-scrollbar space-y-6 pr-2', selectedTask && 'max-w-[520px]')}>
           {filteredTasks.length === 0 && (
             <div className={cn('flex flex-col items-center justify-center h-40 opacity-40')}>
               <CheckCircle2 size={32} className="mb-2" />
@@ -522,7 +546,7 @@ export const Reminders = () => {
                 {grouped.urgent.map(t => (
                   <TaskCard key={t.id} task={t} msgCount={getTaskMessages(t.id).length}
                     isSelected={selectedTaskId === t.id} onSelect={() => setSelectedTaskId(t.id === selectedTaskId ? null : t.id)}
-                    onComplete={() => completeTask(t.id)} onDelete={() => deleteTask(t.id)} isAdmin={isAdmin} />
+                    onComplete={() => finishTask(t)} onDelete={() => deleteTask(t.id)} isAdmin={isAdmin} />
                 ))}
               </div>
             </div>
@@ -532,13 +556,13 @@ export const Reminders = () => {
             <div>
               <div className="flex items-center gap-2 mb-2.5">
                 <div className="w-2 h-2 rounded-full bg-blue-400" />
-                <span className="text-[10px] font-bold uppercase tracking-wider opacity-50">In Progress</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--crm-muted)]">In Progress</span>
               </div>
               <div className="space-y-2">
                 {grouped.in_progress.map(t => (
                   <TaskCard key={t.id} task={t} msgCount={getTaskMessages(t.id).length}
                     isSelected={selectedTaskId === t.id} onSelect={() => setSelectedTaskId(t.id === selectedTaskId ? null : t.id)}
-                    onComplete={() => completeTask(t.id)} onDelete={() => deleteTask(t.id)} isAdmin={isAdmin} />
+                    onComplete={() => finishTask(t)} onDelete={() => deleteTask(t.id)} isAdmin={isAdmin} />
                 ))}
               </div>
             </div>
@@ -548,13 +572,13 @@ export const Reminders = () => {
             <div>
               <div className="flex items-center gap-2 mb-2.5">
                 <div className="w-2 h-2 rounded-full bg-slate-400" />
-                <span className="text-[10px] font-bold uppercase tracking-wider opacity-50">Pending</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--crm-muted)]">Pending</span>
               </div>
               <div className="space-y-2">
                 {grouped.pending.map(t => (
                   <TaskCard key={t.id} task={t} msgCount={getTaskMessages(t.id).length}
                     isSelected={selectedTaskId === t.id} onSelect={() => setSelectedTaskId(t.id === selectedTaskId ? null : t.id)}
-                    onComplete={() => completeTask(t.id)} onDelete={() => deleteTask(t.id)} isAdmin={isAdmin} />
+                    onComplete={() => finishTask(t)} onDelete={() => deleteTask(t.id)} isAdmin={isAdmin} />
                 ))}
               </div>
             </div>
@@ -564,7 +588,7 @@ export const Reminders = () => {
             <div>
               <div className="flex items-center gap-2 mb-2.5">
                 <div className="w-2 h-2 rounded-full bg-emerald-400" />
-                <span className="text-[10px] font-bold uppercase tracking-wider opacity-50">Completed</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[color:var(--crm-muted)]">Completed</span>
               </div>
               <div className="space-y-2">
                 {grouped.completed.map(t => (
@@ -579,16 +603,23 @@ export const Reminders = () => {
 
         {/* Thread Panel */}
         {selectedTask && (
-          <div className={cn('w-[380px] shrink-0 rounded-2xl border overflow-hidden animate-in slide-in-from-right-4 duration-300', theme === 'light' ? 'border-slate-200' : 'border-white/10')}>
+          <div className={cn('task-thread w-[380px] shrink-0 rounded-2xl border overflow-hidden animate-in slide-in-from-right-4 duration-300', theme === 'light' ? 'border-slate-200' : 'border-white/10')}>
             <TaskThread
               task={selectedTask}
-              onClose={() => setSelectedTaskId(null)}
-              onComplete={() => { completeTask(selectedTask.id); }}
+              onClose={closeThread}
+              onComplete={() => finishTask(selectedTask)}
             />
           </div>
         )}
       </div>
 
+      <div role="status" aria-live="polite" className="task-receipt-slot">
+        {finishedTask && tasks.some(t => t.id === finishedTask.id && t.status === 'completed') &&
+          <span key={finishedTask.id} className="task-receipt">
+            <span className="task-receipt-seal" aria-hidden="true"><CircleCheck size={21} aria-hidden="true"/></span>
+            <span className="task-receipt-copy"><small>Task completed</small><strong>{finishedTask.title}</strong></span>
+          </span>}
+      </div>
       {/* Create Modal */}
       {showCreate && (
         <CreateTaskModal

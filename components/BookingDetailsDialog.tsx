@@ -40,7 +40,7 @@ export function BookingDetailsDialog({ leadId, onClose }: { leadId: string; onCl
         <div><h2 className="font-bold">Booking details</h2><p className="text-xs opacity-50">Close to return to your filtered accounts</p></div>
         <button aria-label="Close booking details" onClick={close} className="p-2 rounded-lg hover:bg-slate-500/10 focus-visible:ring-2"><X size={20} /></button>
       </div>
-      <div className="flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
+      <div className="booking-details-scroll flex-1 min-h-0 overflow-y-auto p-4 md:p-6">
         <Suspense fallback={<div role="status" className="p-8 text-center">Loading booking details…</div>}><Details leadId={leadId} embedded onClose={close} onDirtyChange={reportDirty} /></Suspense>
       </div>
     </div>

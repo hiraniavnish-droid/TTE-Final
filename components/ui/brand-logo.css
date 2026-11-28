@@ -1,0 +1,10 @@
+.tte-wordmark, .tte-suitcase-logo { display: block; height: auto; object-fit: contain; }
+.travel-rail-brand .tte-wordmark { width: 100%; max-width: 199px; }
+.travel-rail-brand .tte-suitcase-logo { width: 34px; }
+.tte-responsive-logo { display: block; width: min(100%, 166px); }
+.crm-mobile-brand .tte-wordmark { width: 100%; }
+.entry-form-heading .tte-wordmark { width: min(100%, 248px); }
+.tte-responsive-logo, .entry-form-heading .tte-wordmark { min-width: 0; }
+@media (max-width: 350px) {
+  .tte-responsive-logo { width: 34px; }
+}

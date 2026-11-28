@@ -1,7 +1,9 @@
+import { PageArt } from '../components/ui/AtlasArt';
 import { isFinancialLead } from '../lib/financialLeadFilter';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { useCountUp } from '../hooks/useCountUp';
+import { AnimatedNumber, TrendChart } from '../components/ui/WorkspaceVisuals';
+import { DateField } from '../components/ui/WorkspaceControls';
 import { RadialGauge } from '../components/ui/RadialGauge';
 import { ActivityHeatmap } from '../components/ActivityHeatmap';
 import { Card } from '../components/ui/Card';
@@ -30,9 +32,8 @@ import {
   Users, 
   CheckSquare, 
   TrendingUp, 
-  DollarSign, 
+  IndianRupee,
   Clock,
-  Briefcase,
   Trophy,
   Activity,
   MapPin,
@@ -54,13 +55,13 @@ import {
   X,
   Bell,
   Plane,
-  Radio
 } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { motion } from 'framer-motion';
+import '../components/dashboard/travel-desk.css';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Lead, ActivityLog } from '../types';
-import { getAgentColor } from './Leads';
+import { getAgentColor } from '../lib/agentColor';
 
 import { getPeriodRange, businessDate, dateBoundary, validDateRange, type DashboardPeriod } from '../lib/dashboardPeriods';
 
@@ -97,13 +98,6 @@ const formatDelta = (curr: number, prev: number): { text: string; isUp: boolean 
     if (Math.abs(pct) < 0.5) return { text: '0%', isUp: null };
     const sign = pct > 0 ? '↑' : '↓';
     return { text: `${sign} ${Math.abs(pct).toFixed(0)}%`, isUp: pct > 0 };
-};
-
-const getGreeting = (name: string) => {
-    const hour = new Date().getHours();
-    if (hour < 12) return `Good Morning, ${name}`;
-    if (hour < 17) return `Good Afternoon, ${name}`;
-    return `Good Evening, ${name}`;
 };
 
 // --- Activity Monitor Component (Admin Only) ---
@@ -232,7 +226,7 @@ const ActivityMonitor = ({ logs }: { logs: ActivityLog[] }) => {
             <div className="overflow-x-auto">
                 <table className={cn("w-full text-left text-sm", getTextColor())}>
                     <thead>
-                        <tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'opacity-50' : 'opacity-75')}>
+                        <tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'text-[color:var(--crm-muted)]' : 'opacity-75')}>
                             <th className="pb-3 pl-2">Agent</th>
                             <th className="pb-3 text-center">Created</th>
                             <th className="pb-3 text-center">Proposal moves</th>
@@ -392,7 +386,7 @@ const AdminLeaderboard = ({ leads }: { leads: Lead[] }) => {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <Card className="lg:col-span-2">
-                <div className="flex items-center justify-between gap-2 mb-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
                     <div className="flex items-center gap-2">
                         <div className={cn("p-1.5 rounded bg-amber-500/10 text-amber-500")}>
                             <Crown size={18} />
@@ -444,7 +438,7 @@ const AdminLeaderboard = ({ leads }: { leads: Lead[] }) => {
                                     <td className="py-3.5 pl-3 font-semibold">
                                         <div className="flex items-center gap-2.5">
                                             <div className="relative" style={{ width: 30, height: 30, flexShrink: 0 }}>
-                                                <UserAvatar name={agent.name} size={30} animate={false} />
+                                                <UserAvatar name={agent.name} size={30} />
                                             </div>
                                             <span>{agent.name}</span>
                                             {rankIcon}
@@ -525,106 +519,23 @@ const AdminLeaderboard = ({ leads }: { leads: Lead[] }) => {
 
 // --- Standard Agent Dashboard Components ---
 
-const KPICard = ({ collectedLabel = 'Collected', pendingLabel = 'Pending', title, value, rawValue, formatFn, subtext, breakdown, icon: Icon, colorClass, onClick, delta, deltaLabel, emptyHint, extraFaded, collected, pending, loading }: any) => {
-    const { getTextColor, theme } = useTheme();
-    const animated = useCountUp(typeof rawValue === 'number' ? rawValue : 0, 1200);
-    const displayValue = (typeof rawValue === 'number' && formatFn)
-      ? formatFn(animated)
-      : value;
+const KPICard = ({ collectedLabel = 'Collected', pendingLabel = 'Pending', title, value, rawValue, formatFn, subtext, breakdown, icon: Icon, colorClass, onClick, delta, deltaLabel, emptyHint, extraFaded, collected, pending, loading, unavailable }: any) => {
 
-    const isEmpty = (typeof rawValue === 'number' && rawValue === 0);
-
-    return (
-        // ── Double-Bezel outer shell ──────────────────────────────────────────
-        <div className={cn(
-            "h-full p-[2px] rounded-[1.75rem] transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]",
-            onClick ? "cursor-pointer group hover:-translate-y-1 active:scale-[0.97]" : "",
-            theme === 'light'
-                ? cn(
-                    "bg-gradient-to-br from-slate-200/80 via-slate-100/40 to-transparent",
-                    "shadow-[0_4px_24px_-4px_rgba(15,23,42,0.08),0_1px_4px_rgba(15,23,42,0.04)]",
-                    onClick ? "hover:shadow-[0_16px_48px_-8px_rgba(15,23,42,0.14),0_4px_12px_rgba(15,23,42,0.06)]" : ""
-                )
-                : "bg-gradient-to-br from-white/[0.08] to-white/[0.03] shadow-lg shadow-black/20"
-        )}>
-            {/* ── Inner core ───────────────────────────────────────────────── */}
-            <div
-                onClick={onClick}
-                className={cn(
-                    "h-full p-5 md:p-6 rounded-[calc(1.75rem-2px)] relative overflow-hidden flex flex-col",
-                    theme === 'light'
-                        ? "bg-white shadow-[inset_0_1px_0_rgba(255,255,255,1)]"
-                        : "bg-slate-800/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                )}
-            >
-                {/* Top accent stripe */}
-                <div className={cn("absolute top-0 left-0 right-0 h-[3px] rounded-t-[calc(1.75rem-2px)]", colorClass)} />
-                <div className="flex justify-between items-start mb-4 mt-1">
-                    <div className={cn("p-2 rounded-xl", colorClass)}>
-                        <Icon size={18} className="text-white" />
-                    </div>
-                    {onClick && (
-                        <div className={cn(
-                            "w-7 h-7 rounded-full flex items-center justify-center transition-all duration-700 ease-[cubic-bezier(0.32,0.72,0,1)]",
-                            "opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 scale-90 group-hover:scale-100",
-                            theme === 'light' ? "bg-slate-100" : "bg-white/10"
-                        )}>
-                            <ArrowRight size={12} className={theme === 'light' ? "text-slate-500" : "text-white/60"} />
-                        </div>
-                    )}
-                </div>
-                <div className="relative z-10">
-                    <p className={cn("text-[9px] font-semibold uppercase tracking-[0.18em] opacity-45 mb-1.5", getTextColor())}>{title}</p>
-                    {loading ? (
-                        <div className="space-y-2 py-1">
-                            <div className={cn("h-7 w-28 rounded-lg animate-pulse", theme === 'light' ? 'bg-slate-100' : 'bg-white/10')} />
-                            <div className={cn("h-3 w-20 rounded animate-pulse", theme === 'light' ? 'bg-slate-100' : 'bg-white/10')} />
-                        </div>
-                    ) : (
-                    <>
-                    <h3 className={cn("text-2xl md:text-3xl font-bold tracking-tight tabular-nums", getTextColor())}>{displayValue}</h3>
-                    {delta && (
-                        <div className="flex items-center gap-1 mt-1.5">
-                            <span className={cn(
-                                "text-[10px] font-semibold tabular-nums",
-                                delta.isUp === true ? 'text-emerald-500' : delta.isUp === false ? 'text-rose-500' : 'opacity-40'
-                            )}>{delta.text}</span>
-                            {deltaLabel && <span className={cn("text-[10px] opacity-40", getTextColor())}>vs {deltaLabel}</span>}
-                        </div>
-                    )}
-                    {breakdown ? (
-                        <div className={cn("text-[9px] mt-2.5 pt-2 border-t border-dashed border-gray-500/15 font-mono opacity-70", getTextColor())}>
-                            {breakdown}
-                        </div>
-                    ) : (
-                        subtext && <p className={cn("text-[9px] mt-1.5 opacity-40 truncate", getTextColor())}>{subtext}</p>
-                    )}
-                    {isEmpty && emptyHint && (
-                        <p className={cn("text-[9px] mt-1.5 italic opacity-40", getTextColor())}>{emptyHint}</p>
-                    )}
-                    {/* Simple Collected / Pending split — always sums to the headline value above */}
-                    {typeof collected === 'number' && !isEmpty && (
-                        <div className="flex items-center gap-3 mt-2">
-                            <div>
-                                <p className={cn("text-[8.5px] font-bold uppercase tracking-wider opacity-40", getTextColor())}>{collectedLabel}</p>
-                                <p className={cn("text-sm font-extrabold tabular-nums", theme === 'light' ? 'text-emerald-600' : 'text-emerald-400')}>{collected === 0 ? '₹0' : formatCurrency(collected)}</p>
-                            </div>
-                            <div>
-                                <p className={cn("text-[8.5px] font-bold uppercase tracking-wider opacity-40", getTextColor())}>{pendingLabel}</p>
-                                <p className={cn("text-sm font-bold tabular-nums opacity-60", getTextColor())}>{pending === 0 ? '₹0' : formatCurrency(pending)}</p>
-                            </div>
-                        </div>
-                    )}
-                    {/* Reference line(s) — e.g. paid/owed to vendors */}
-                    {extraFaded && (Array.isArray(extraFaded) ? extraFaded : [extraFaded]).filter(Boolean).map((line: string, i: number) => (
-                        <p key={i} className={cn("text-[10px] mt-1 opacity-45 truncate", getTextColor())}>{line}</p>
-                    ))}
-                    </>
-                    )}
-                </div>
-            </div>
-        </div>
-    );
+    const empty = typeof rawValue === 'number' && rawValue === 0;
+    const displayValue = empty && value === 'TBD' ? '₹0' : typeof rawValue === 'number' && formatFn ? <AnimatedNumber value={rawValue} format={formatFn}/> : value;
+    return <div className="crm-kpi" role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick}
+      onKeyDown={event => { if (onClick && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onClick(); } }}>
+      <div className="crm-kpi-title"><span>{title}</span><Icon size={17} aria-hidden="true"/></div>
+      {unavailable ? <p className="crm-kpi-caption" role="status">Payment totals unavailable</p> : loading ? <div className="h-8 w-24 bg-slate-100 rounded animate-pulse mt-3" role="status" aria-label={`Loading ${title}`}/> : <>
+        <h3 className="crm-kpi-value">{displayValue}</h3>
+        {delta && <p className="crm-kpi-caption"><span className={delta.isUp === true ? 'crm-text-success' : delta.isUp === false ? 'text-rose-600' : ''}>{delta.text}</span>{deltaLabel && ` vs ${deltaLabel}`}</p>}
+        {subtext && <p className="crm-kpi-caption">{subtext}</p>}
+        {breakdown && !empty && <div className="crm-kpi-breakdown">{breakdown}</div>}
+        {empty && emptyHint && <p className="crm-kpi-caption">{emptyHint}</p>}
+        {typeof collected === 'number' && !empty && <div className="crm-kpi-split"><div><span>{collectedLabel}</span><strong>{collected === 0 ? '₹0' : formatCurrency(collected)}</strong></div><div><span>{pendingLabel}</span><strong>{pending === 0 ? '₹0' : formatCurrency(pending)}</strong></div></div>}
+        {extraFaded && (Array.isArray(extraFaded) ? extraFaded : [extraFaded]).filter(Boolean).map((line:string,i:number) => <p key={i} className="crm-kpi-caption">{line}</p>)}
+      </>}
+    </div>;
 };
 
 // --- Logic Helpers ---
@@ -818,9 +729,9 @@ const getOperationalLeads = (leads: Lead[], tab: OpTab) => {
 // --- Main Page Component ---
 
 export const Dashboard = () => {
-  const { leads, allLeads, reminders, activityLogs, isLoading: leadsLoading, loadError } = useLeads();
+  const { leads, allLeads, activityLogs, activityLogsReady, isLoading: leadsLoading, loadError } = useLeads();
   const { user, users } = useAuth();
-  const { paymentSummary, paymentSummaryLoaded } = usePaymentSummary();
+  const { paymentSummary, paymentSummaryLoaded, paymentSummaryError, refreshPaymentSummary } = usePaymentSummary();
   // Only the Revenue/Net Profit cards depend on payment data — everything else on the page
   // only needs `leads`, so gating the WHOLE page on payments too just makes it feel slow.
   // Skeleton the page on leads only; the two payment-dependent cards skeleton independently.
@@ -843,6 +754,8 @@ export const Dashboard = () => {
   const [showCustomRange, setShowCustomRange] = useState(searchParams.get('period') === 'Custom' && validDateRange(searchParams.get('from') || '', searchParams.get('to') || ''));
   const [customStart, setCustomStart] = useState(searchParams.get('from') || '');
   const [customEnd, setCustomEnd] = useState(searchParams.get('to') || '');
+  const [showTeamReport, setShowTeamReport] = useState(false);
+  const [showTripReport, setShowTripReport] = useState(false);
   const [summarySending, setSummarySending] = useState(false);
 
   // Derived: are custom dates fully filled in?
@@ -870,6 +783,16 @@ export const Dashboard = () => {
       return allLeads.filter(l => l.assignedTo === viewAsAgent);
   }, [user, leads, allLeads, viewAsAgent]);
 
+  const enquiryTrend = useMemo(() => {
+    const range = customOverride ?? getPeriodRange(timeFilter);
+    const buckets = new Map<string,number>();
+    dashboardLeads.forEach(lead => {
+      const date = new Date(lead.createdAt);
+      if (Number.isNaN(date.getTime()) || (range.start && date < range.start) || (range.end && date > range.end)) return;
+      const key = businessDate(date); buckets.set(key,(buckets.get(key)||0)+1);
+    });
+    return [...buckets].sort(([a],[b])=>a.localeCompare(b)).map(([key,value])=>({label:new Date(key+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',...(timeFilter==='All Time'?{year:'2-digit' as const}:{})}),value}));
+  }, [dashboardLeads,timeFilter,customOverride]);
   const stats = useMemo(() => getDashboardStats(dashboardLeads, timeFilter, customOverride ?? undefined, paymentSummary), [dashboardLeads, timeFilter, customOverride, paymentSummary]);
 
   const prevStats = useMemo(() => {
@@ -897,40 +820,6 @@ export const Dashboard = () => {
     }
     navigate(path);
   };
-
-  const hotLeads = useMemo(() => dashboardLeads
-        .filter((l) => l.temperature === 'Hot' && l.status !== 'Won' && l.status !== 'Lost')
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-        .slice(0, 5), [dashboardLeads]);
-
-  const tasksToday = useMemo(() => {
-    const today = new Date().toDateString();
-    return reminders.filter((r) => {
-      const due = new Date(r.dueDate).toDateString();
-      return today === due && !r.isCompleted;
-    }).slice(0, 5);
-  }, [reminders]);
-
-  // Today's Focus — memoized so theme/hover doesn't recompute
-  const focusData = useMemo(() => {
-      const focusNow = new Date();
-      const focusSevenDaysLater = new Date(focusNow.getTime() + 7 * 86400000);
-      const overdueReminders = reminders.filter(r => !r.isCompleted && new Date(r.dueDate) < focusNow);
-      const staleLeads = dashboardLeads.filter(l =>
-          !['Won', 'Lost'].includes(l.status) &&
-          new Date(l.lastStatusUpdate || l.createdAt).getTime() < focusNow.getTime() - 86400000
-      );
-      const departingLeads = dashboardLeads.filter(l =>
-          l.tripDetails.startDate &&
-          new Date(l.tripDetails.startDate) >= focusNow &&
-          new Date(l.tripDetails.startDate) <= focusSevenDaysLater
-      );
-      return {
-          overdueReminders, staleLeads, departingLeads,
-          hasFocusItems: overdueReminders.length > 0 || staleLeads.length > 0 || departingLeads.length > 0,
-      };
-  }, [reminders, dashboardLeads]);
-  const { overdueReminders, staleLeads, departingLeads, hasFocusItems } = focusData;
 
   const revenueBreakdown = useMemo(() => {
       if (user?.role !== 'admin' || viewAsAgent !== 'all') return null;
@@ -968,56 +857,9 @@ export const Dashboard = () => {
       return Array.from(byAgent.values()).sort((a, b) => b.revenue - a.revenue);
   }, [compareMode, user, viewAsAgent, dashboardLeads]);
 
-  // Stale active leads (Contacted/Proposal Sent/Discussion not touched in 24h+)
-  const staleActiveCount = useMemo(() => {
-      const cutoff = Date.now() - 86400000;
-      return dashboardLeads.filter(l =>
-          ['Contacted', 'Proposal Sent', 'Discussion'].includes(l.status) &&
-          new Date(l.lastStatusUpdate || l.createdAt).getTime() < cutoff
-      ).length;
-  }, [dashboardLeads]);
-
   const isAdminGlobalView = user?.role === 'admin' && viewAsAgent === 'all';
 
   // ---- Section JSX variables (reused in role-specific layouts) ----
-
-  const todaysFocusSection = hasFocusItems ? (
-    <div className={cn(
-        "rounded-2xl border px-5 py-4",
-        theme === 'light' ? 'bg-amber-50 border-amber-200' : theme === 'ocean' ? 'bg-blue-950/60 border-blue-800/40' : 'bg-slate-800/60 border-slate-700/50'
-    )}>
-        <div className="flex items-center gap-2 mb-3">
-            <Zap size={14} className="text-amber-500" />
-            <span className={cn("text-xs font-bold uppercase tracking-wider", theme === 'light' ? 'text-amber-700' : 'text-amber-400')}>Today's Focus</span>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <button onClick={() => handleNav('/reminders')} className={cn("flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all hover:scale-[1.02]", overdueReminders.length > 0 ? (theme === 'light' ? 'bg-rose-50 border-rose-200 hover:border-rose-300' : 'bg-rose-500/10 border-rose-500/20 hover:border-rose-500/40') : (theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10'))}>
-                <Bell size={18} className={overdueReminders.length > 0 ? 'text-rose-500' : 'text-slate-400'} />
-                <div>
-                    <div className={cn("text-xl font-extrabold leading-none", overdueReminders.length > 0 ? 'text-rose-500' : getTextColor())}>{overdueReminders.length}</div>
-                    <div className="text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-400 mt-1">Overdue Tasks</div>
-                </div>
-                <ArrowRight size={14} className="ml-auto opacity-30" />
-            </button>
-            <button onClick={() => handleNav('/leads')} className={cn("flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all hover:scale-[1.02]", staleLeads.length > 0 ? (theme === 'light' ? 'bg-amber-50 border-amber-200 hover:border-amber-300' : 'bg-amber-500/10 border-amber-500/20 hover:border-amber-500/40') : (theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10'))}>
-                <Radio size={18} className={staleLeads.length > 0 ? 'text-amber-500' : 'text-slate-400'} />
-                <div>
-                    <div className={cn("text-xl font-extrabold leading-none", staleLeads.length > 0 ? 'text-amber-500' : getTextColor())}>{staleLeads.length}</div>
-                    <div className="text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-400 mt-1">Stale Leads (24h+)</div>
-                </div>
-                <ArrowRight size={14} className="ml-auto opacity-30" />
-            </button>
-            <button onClick={() => handleNav('/leads')} className={cn("flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all hover:scale-[1.02]", departingLeads.length > 0 ? (theme === 'light' ? 'bg-sky-50 border-sky-200 hover:border-sky-300' : 'bg-sky-500/10 border-sky-500/20 hover:border-sky-500/40') : (theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10'))}>
-                <Plane size={18} className={departingLeads.length > 0 ? 'text-sky-500' : 'text-slate-400'} />
-                <div>
-                    <div className={cn("text-xl font-extrabold leading-none", departingLeads.length > 0 ? 'text-sky-500' : getTextColor())}>{departingLeads.length}</div>
-                    <div className="text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-400 mt-1">Departing This Week</div>
-                </div>
-                <ArrowRight size={14} className="ml-auto opacity-30" />
-            </button>
-        </div>
-    </div>
-  ) : null;
 
   const operationsSection = (
     <div className="space-y-4">
@@ -1042,6 +884,10 @@ export const Dashboard = () => {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                         {opLeads.map(lead => {
+                            const agent = lead.assignedTo?.trim() || 'Unassigned';
+                            const { sellingPrice, netCost } = lead.commercials ?? {};
+                            const profit = typeof sellingPrice === 'number' && sellingPrice > 0 && Number.isFinite(sellingPrice)
+                              && typeof netCost === 'number' && Number.isFinite(netCost) ? sellingPrice - netCost : null;
                             const startDate = new Date(lead.tripDetails.startDate);
                             const today = new Date();
                             const diffDays = Math.ceil((startDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
@@ -1060,6 +906,18 @@ export const Dashboard = () => {
                                       <DialButton phoneNumber={lead.contact.phone} className="w-8 h-8" />
                                   </div>
                                   <div className="flex items-center gap-2 mb-3 p-2 rounded-lg bg-gray-500/5"><Calendar size={14} className="opacity-50" /><span className={cn("text-xs font-mono", getTextColor())}>{formatDate(lead.tripDetails.startDate)}</span></div>
+                                  <dl className="mb-3 grid grid-cols-[minmax(0,1fr)_auto] gap-2 text-xs">
+                                      <div className="min-w-0">
+                                          <dt className={getSecondaryTextColor()}>Agent</dt>
+                                          <dd className="mt-0.5 truncate font-semibold" title={agent}>{agent}</dd>
+                                      </div>
+                                      <div className="text-right">
+                                          <dt className={getSecondaryTextColor()}>Profit</dt>
+                                          <dd className={cn("mt-0.5 whitespace-nowrap font-semibold tabular-nums", profit === null ? getSecondaryTextColor() : profit < 0 ? 'text-[var(--guide-danger)]' : profit > 0 ? 'crm-text-success' : '')}>
+                                              {profit === null ? 'Not recorded' : profit === 0 ? '₹0' : formatCurrency(profit)}
+                                          </dd>
+                                      </div>
+                                  </dl>
                                   <div className="flex items-center justify-between pt-2 border-t border-gray-500/10">
                                       <span className={cn("text-[10px] font-bold uppercase tracking-wider", statusColor)}>{statusText}</span>
                                       <Link to={`/leads/${lead.id}`} className="text-xs text-blue-500 hover:underline">View Trip</Link>
@@ -1074,65 +932,12 @@ export const Dashboard = () => {
     </div>
   );
 
-  const priorityGridSection = (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="h-full flex flex-col">
-            <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2"><Briefcase size={16} className={getSecondaryTextColor()} /><h3 className={cn("font-bold tracking-tight", getTextColor())}>Priority Leads</h3></div>
-                <Link to="/leads" className="text-xs text-blue-500 hover:underline">View All</Link>
-            </div>
-            <div className="space-y-3">
-                {hotLeads.length === 0 ? <div className="text-center py-8 opacity-50 text-sm">No hot leads.</div> :
-                    hotLeads.map(lead => (
-                        <Link key={lead.id} to={`/leads/${lead.id}`} className={cn(
-                            "flex items-center justify-between p-3 rounded-2xl border group",
-                            "transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] hover:-translate-y-0.5",
-                            theme === 'light'
-                                ? "bg-slate-50/80 border-slate-100 hover:border-slate-200 hover:shadow-[0_4px_20px_-4px_rgba(15,23,42,0.10)]"
-                                : theme === 'ocean' ? "bg-blue-950/50 border-blue-800/40 hover:border-blue-700/50" : "bg-slate-800/60 border-slate-700/50 hover:bg-slate-700/40"
-                        )}>
-                            <div className="flex items-center gap-3">
-                                <UserAvatar name={lead.name} size={32} />
-                                <div><p className={cn("text-sm font-bold tracking-tight", getTextColor())}>{lead.name}</p><p className={cn("text-[10px] tabular-nums tracking-wide", getSecondaryTextColor())}>{lead.tripDetails.destination} · {formatCompactCurrency(lead.tripDetails.budget)}</p></div>
-                            </div>
-                            <div className={cn(
-                                "w-6 h-6 rounded-full flex items-center justify-center",
-                                "opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 scale-75 group-hover:scale-100",
-                                "transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]",
-                                theme === 'light' ? "bg-slate-100 text-slate-500" : "bg-white/10 text-white/60"
-                            )}>
-                                <ArrowRight size={11} />
-                            </div>
-                        </Link>
-                    ))
-                }
-            </div>
-        </Card>
-        <Card className="h-full flex flex-col">
-            <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2"><CalendarDays size={16} className={getSecondaryTextColor()} /><h3 className={cn("font-bold tracking-tight", getTextColor())}>Today's Tasks</h3></div>
-                <Link to="/reminders" className="text-xs text-blue-500 hover:underline">View Agenda</Link>
-            </div>
-            <div className="space-y-3">
-                {tasksToday.length === 0 ? <div className="text-center py-8 opacity-50 text-sm">No pending tasks.</div> :
-                    tasksToday.map(task => (
-                        <div key={task.id} className={cn("flex items-start gap-3 p-3 rounded-xl border", theme === 'light' ? "bg-white border-slate-100" : theme === 'ocean' ? "bg-blue-950/50 border-blue-800/40" : "bg-slate-800/60 border-slate-700/50")}>
-                            <div className={cn("mt-0.5 p-1 rounded-full border", theme === 'light' ? "border-slate-300 text-slate-300" : "border-slate-500/50 text-slate-500/50")}><CheckSquare size={12} /></div>
-                            <div className="flex-1 min-w-0"><p className={cn("text-sm font-medium line-clamp-1", getTextColor())}>{task.task}</p><p className={cn("text-[10px] opacity-50", getTextColor())}>Due Today</p></div>
-                        </div>
-                    ))
-                }
-            </div>
-        </Card>
-    </div>
-  );
-
   const kpiSection = (
-    <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4 items-stretch">
-        {/* Revenue — double-wide anchor card */}
+    <section className="desk-performance" aria-label="Financial summary">
+        <article className="desk-bookings">
         <motion.div
-            className="col-span-2 h-full"
-            initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
+            className="h-full"
+            initial={false}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.6, delay: 0, ease: [0.32, 0.72, 0, 1] }}
         >
@@ -1141,22 +946,25 @@ export const Dashboard = () => {
                 value={formatCurrency(stats.totalRevenue)}
                 rawValue={stats.totalRevenue}
                 formatFn={formatCurrency}
-                subtext="Won in period · lifetime collections"
+                subtext="Value of deals won in this period"
                 breakdown={revenueBreakdown}
                 collected={stats.revenueCollected}
                 pending={stats.revenuePending}
-                icon={DollarSign}
+                icon={IndianRupee}
                 colorClass="bg-emerald-500"
                 delta={deltas?.revenue}
                 deltaLabel={periodLabel}
                 emptyHint="Add a lead and close it to start tracking revenue"
                 onClick={() => handleNav('/leads?status=Won&report=financial')}
                 loading={!cashDataReady}
+                unavailable={paymentSummaryError}
             />
         </motion.div>
+        </article>
+        <div className="desk-profit">
         <motion.div
             className="h-full"
-            initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
+            initial={false}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.6, delay: 0.07, ease: [0.32, 0.72, 0, 1] }}
         >
@@ -1165,7 +973,7 @@ export const Dashboard = () => {
                 value={formatCurrency(stats.netProfit)}
                 rawValue={stats.netProfit}
                 formatFn={formatCurrency}
-                subtext="Recorded revenue − vendor cost"
+                subtext="Booked revenue less vendor costs"
                 collectedLabel="Margin covered"
                 pendingLabel={stats.profitPending < 0 ? 'Loss adjustment' : 'Remaining margin'}
                 collected={stats.profitCollected}
@@ -1178,29 +986,31 @@ export const Dashboard = () => {
                 emptyHint="No cash movement in this period yet"
                 onClick={() => handleNav('/leads?status=Won&report=financial')}
                 loading={!cashDataReady}
+                unavailable={paymentSummaryError}
             />
         </motion.div>
+        </div>
+        <div className="desk-secondary-metrics">
         <motion.div
-            initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
+            initial={false}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.6, delay: 0.14, ease: [0.32, 0.72, 0, 1] }}
-            onClick={() => handleNav('/leads?status=Won,Lost')}
-            className="cursor-pointer h-full"
+            className="h-full"
         >
-            <RadialGauge value={stats.winRate} label="Win Rate" subtext={deltas?.winRate ? `${deltas.winRate.text} vs ${periodLabel}` : "Won / closed leads created in period"} />
+            <RadialGauge onClick={() => handleNav('/leads?status=Won,Lost')} value={stats.winRate} label="Win Rate" subtext={deltas?.winRate ? `${deltas.winRate.text} vs ${periodLabel}` : "Won / closed leads created in period"} />
         </motion.div>
         <motion.div
             className="h-full"
-            initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
+            initial={false}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
             transition={{ duration: 0.6, delay: 0.21, ease: [0.32, 0.72, 0, 1] }}
         >
             <KPICard
-                title="New-stage Leads"
+                title="New leads"
                 value={stats.pendingCount}
                 rawValue={stats.pendingCount}
-                formatFn={(n: number) => String(n)}
-                subtext={staleActiveCount > 0 ? `+ ${staleActiveCount} stale active` : "Untouched, status: New"}
+                formatFn={(n: number) => Math.round(n).toLocaleString('en-IN')}
+                subtext="Still at the New stage"
                 icon={Clock}
                 colorClass="bg-rose-500"
                 delta={deltas?.pending}
@@ -1209,8 +1019,19 @@ export const Dashboard = () => {
                 onClick={() => handleNav('/leads?status=New')}
             />
         </motion.div>
-    </div>
+        </div>
+    </section>
   );
+
+  const stageJourney = <section className="desk-journey" aria-label="Lead journey">
+    <header><h3>The lead journey</h3><span>{stats.activePipelineCount} active</span></header>
+    <div>{stats.funnelData.filter(stage => stage.name !== 'Won').map(stage => {
+      const artwork = stage.name === 'New' ? 'inbox' : stage.name === 'Contacted' ? 'bell' : stage.name === 'Discussion' ? 'luggage' : 'quotation';
+      return <button type="button" key={stage.name} onClick={() => handleNav('/leads?status=' + encodeURIComponent(stage.name))}>
+        <PageArt object={artwork} size={40}/><strong><AnimatedNumber value={stage.value}/></strong><span className="desk-journey-label">{stage.name}</span><ArrowRight size={14} aria-hidden="true"/>
+      </button>;
+    })}</div>
+  </section>;
 
   const pipelineSection = stats.activePipelineCount > 0 ? (
     <Card className="flex flex-col gap-4">
@@ -1262,7 +1083,7 @@ export const Dashboard = () => {
                 <div className="flex items-center gap-2 mb-6"><div className={cn("p-1.5 rounded bg-teal-500/10 text-teal-500")}><Package size={16} strokeWidth={2.5} /></div><h3 className={cn("font-bold tracking-tight", getTextColor())}>Product Matrix</h3></div>
                 <div className="overflow-x-auto">
                     <table className={cn("w-full text-left text-sm", getTextColor())}>
-                        <thead><tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'opacity-50' : 'opacity-75')}><th className="pb-3 font-bold pl-2">Service</th><th className="pb-3 font-bold text-center">Activity</th><th className="pb-3 font-bold text-center">Won</th><th className="pb-3 font-bold text-right pr-2">Value</th></tr></thead>
+                        <thead><tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'text-[color:var(--crm-muted)]' : 'opacity-75')}><th className="pb-3 font-bold pl-2">Service</th><th className="pb-3 font-bold text-center">Activity</th><th className="pb-3 font-bold text-center">Won</th><th className="pb-3 font-bold text-right pr-2">Value</th></tr></thead>
                         <tbody className="divide-y divide-gray-500/10">
                             {stats.productStats.map((prod, idx) => (
                                 <tr key={prod.name} className="group hover:bg-gray-500/5 transition-colors">
@@ -1281,7 +1102,7 @@ export const Dashboard = () => {
                 <div className="flex items-center gap-2 mb-6"><div className={cn("p-1.5 rounded bg-purple-500/10 text-purple-500")}><MapPin size={16} strokeWidth={2.5} /></div><h3 className={cn("font-bold tracking-tight", getTextColor())}>Destination Matrix</h3></div>
                 <div className="overflow-x-auto">
                     <table className={cn("w-full text-left text-sm", getTextColor())}>
-                        <thead><tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'opacity-50' : 'opacity-75')}><th className="pb-3 font-bold pl-2">Dest</th><th className="pb-3 font-bold text-center">Trend</th><th className="pb-3 font-bold text-center">Won</th><th className="pb-3 font-bold text-right pr-2">Value</th></tr></thead>
+                        <thead><tr className={cn("border-b border-gray-500/10 text-xs uppercase tracking-wider", theme === 'light' ? 'text-[color:var(--crm-muted)]' : 'opacity-75')}><th className="pb-3 font-bold pl-2">Dest</th><th className="pb-3 font-bold text-center">Trend</th><th className="pb-3 font-bold text-center">Won</th><th className="pb-3 font-bold text-right pr-2">Value</th></tr></thead>
                         <tbody className="divide-y divide-gray-500/10">
                             {stats.topDestinations.map((dest, idx) => (
                                 <tr key={dest.name} className="group hover:bg-gray-500/5 transition-colors">
@@ -1300,24 +1121,26 @@ export const Dashboard = () => {
     </div>
   );
 
+  const hasSources = stats.sourceData.length > 0;
+  const activeMobileTab = (mobileAnalyticsTab === 'pipeline' && !pipelineSection) || (mobileAnalyticsTab === 'sources' && !hasSources) ? 'funnel' : mobileAnalyticsTab;
   const mobileAnalyticsBar = (
-      <div className={cn("md:hidden flex items-center rounded-xl p-1 border text-xs font-bold",
+      <div className={cn("desk-analysis-tabs md:hidden flex items-center rounded-xl p-1 border text-xs font-bold",
           theme === 'light' ? 'bg-white border-slate-200' : 'bg-slate-800/60 border-slate-700/50'
       )}>
           {([
               ['pipeline', 'Pipeline'],
               ['funnel', 'Funnel'],
               ['sources', 'Sources'],
-          ] as const).map(([k, label]) => (
-              <button key={k} onClick={() => setMobileAnalyticsTab(k)} className={cn(
+          ] as const).filter(([k]) => (k !== 'pipeline' || pipelineSection) && (k !== 'sources' || hasSources)).map(([k, label]) => (
+              <button key={k} aria-pressed={activeMobileTab === k} onClick={() => setMobileAnalyticsTab(k)} className={cn(
                   "flex-1 px-2 py-1.5 rounded-lg transition-all active:scale-[0.97]",
-                  mobileAnalyticsTab === k ? (theme === 'light' ? 'bg-slate-900 text-white' : 'bg-slate-600 text-white') : 'opacity-50'
+                  activeMobileTab === k ? (theme === 'light' ? 'bg-slate-900 text-white' : 'bg-slate-600 text-white') : 'text-[color:var(--crm-muted)]'
               )}>{label}</button>
           ))}
       </div>
   );
   const showOnMobile = (key: 'pipeline' | 'funnel' | 'sources') =>
-      mobileAnalyticsTab === key ? '' : 'hidden md:block';
+      activeMobileTab === key ? '' : 'hidden md:block';
 
   const compareSection = compareMode && comparisonRows && comparisonRows.length > 0 ? (
       <Card className="">
@@ -1334,7 +1157,7 @@ export const Dashboard = () => {
                   return (
                       <div key={r.name} className={cn("p-3 rounded-lg border", theme === 'light' ? 'bg-slate-50 border-slate-200' : 'bg-slate-800/40 border-slate-700/40')}>
                           <div className="flex items-center gap-2 mb-2">
-                              <UserAvatar name={r.name} size={26} animate={false} />
+                              <UserAvatar name={r.name} size={26} />
                               <span className={cn("font-bold text-sm", getTextColor())}>{r.name}</span>
                               {idx === 0 && <Trophy size={13} strokeWidth={2.5} className="text-amber-500" />}
                           </div>
@@ -1401,46 +1224,24 @@ export const Dashboard = () => {
     </Card>
   ) : null;
 
+  const reportRange = customOverride || getPeriodRange(timeFilter);
+  const rangeFormat = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' });
+  const scopeLabel = reportRange.start && reportRange.end ? rangeFormat.format(reportRange.start) + ' – ' + rangeFormat.format(reportRange.end) : 'All dates';
   // ---- Render ----
 
   // Don't paint a figure until leads + payment records have both loaded — otherwise the
   // cash-basis Revenue/Net Profit cards flash ₹0 (or a stale number) before settling.
-  if (!dataReady) {
-    const pulse = theme === 'light' ? 'bg-slate-100' : 'bg-white/5';
-    return (
-      <div className="space-y-6 md:space-y-8 pb-20 px-2 md:px-0">
-        <div className="flex items-center justify-between">
-          <div className={cn('h-7 w-64 rounded-lg animate-pulse', pulse)} />
-          <div className={cn('h-9 w-72 rounded-lg animate-pulse', pulse)} />
-        </div>
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
-          <div className={cn('col-span-2 h-40 rounded-[1.75rem] animate-pulse', pulse)} />
-          <div className={cn('h-40 rounded-[1.75rem] animate-pulse', pulse)} />
-          <div className={cn('h-40 rounded-[1.75rem] animate-pulse', pulse)} />
-          <div className={cn('h-40 rounded-[1.75rem] animate-pulse', pulse)} />
-        </div>
-        <div className={cn('h-64 rounded-2xl animate-pulse', pulse)} />
-        <div className={cn('h-96 rounded-2xl animate-pulse', pulse)} />
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-6 md:space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500 relative pb-20 px-2 md:px-0">
+    <div className="field-reports space-y-6 relative pb-4 min-w-0">
 
-      {/* Header — compact toolbar row */}
-      <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <div className="min-w-0 flex items-baseline gap-2.5 flex-wrap">
-            <h1 className={cn("text-2xl font-bold tracking-tight", getTextColor())}>
-              {getGreeting(user?.name || 'Expert')}
-            </h1>
-            <span className={cn("text-[11px] font-semibold hidden lg:inline truncate", theme === 'light' ? 'text-slate-400' : 'text-white/40')}>
-              {quote}
-            </span>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button onClick={() => navigate('/attendance')} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-semibold shadow-sm">Attendance & leave</button>
+      <section className="desk-report-controls" aria-label="Report controls">
+        <div className="desk-report-title">
+          <div className="atlas-title-line"><PageArt object="chart"/><div><h1>Performance</h1><small>{scopeLabel}{user?.role === 'admin' && ' · ' + (viewAsAgent === 'all' ? 'All employees' : viewAsAgent)}</small></div></div>
+          <details className="desk-tools">
+            <summary><Filter size={15} aria-hidden="true"/>Report tools</summary>
+            <div className="desk-tool-list">
+              <button onClick={() => navigate('/attendance')}>Attendance &amp; leave</button>
             {/* CEO Mode Switcher */}
             {user?.role === 'admin' && (
               <div className={cn(
@@ -1452,6 +1253,7 @@ export const Dashboard = () => {
                 <Eye size={13} className={viewAsAgent !== 'all' ? "text-amber-600" : "opacity-50"} />
                 <span className={cn("text-[10px] font-semibold uppercase tracking-wider opacity-60 hidden md:inline", viewAsAgent !== 'all' && "text-amber-700")}>Viewing</span>
                 <select
+                  aria-label="Report owner"
                   value={viewAsAgent}
                   onChange={(e) => setViewAsAgent(e.target.value)}
                   className={cn(
@@ -1460,7 +1262,7 @@ export const Dashboard = () => {
                     "[&>option]:text-black"
                   )}
                 >
-                  <option value="all">Global</option>
+                  <option value="all">All employees</option>
                   {users.filter(u => u.role === 'agent').map(u => (
                     <option key={u.id} value={u.name}>{u.name}</option>
                   ))}
@@ -1478,6 +1280,7 @@ export const Dashboard = () => {
                             ? "bg-indigo-600 border-indigo-600 text-white shadow-sm"
                             : (theme === 'light' ? "bg-white border-slate-200 text-slate-500 shadow-sm hover:text-slate-800" : "bg-slate-800/60 border-slate-700/50 text-white/60 hover:text-white/90")
                     )}
+                    aria-pressed={compareMode}
                     title="Compare agents side-by-side"
                 >
                     Compare
@@ -1508,14 +1311,16 @@ export const Dashboard = () => {
                     )}
                     title="WhatsApp today's summary to admin now"
                 >
-                    {summarySending ? 'Sending…' : '📊 Summary'}
+                    {summarySending ? 'Sending…' : 'Send WhatsApp summary'}
                 </button>
             )}
 
-            {/* Time Filter */}
-            <div className="flex flex-col items-end gap-1.5">
+            </div>
+          </details>
+        </div>
+        <div className="desk-period-control">
               <div className={cn(
-                "relative p-1 rounded-lg flex gap-0.5",
+                "desk-periods",
                 theme === 'light' ? "bg-slate-100 border border-slate-200/60" : theme === 'ocean' ? "bg-blue-950/50 border border-blue-800/40" : "bg-slate-800/60 border border-slate-700/50"
               )}>
                 {(['This Month', 'Last Month', 'All Time'] as TimeFilter[]).map((tf) => (
@@ -1554,95 +1359,65 @@ export const Dashboard = () => {
               {/* Date pickers — appear below pill when Custom is active */}
               {showCustomRange && (
                 <div className={cn(
-                  "flex items-center gap-1.5 p-1 pl-2 rounded-xl border text-xs font-semibold animate-scale-pop",
+                  "crm-dashboard-date-range flex items-center gap-1.5 p-1 pl-2 rounded-xl border text-xs font-semibold animate-scale-pop",
                   theme === 'light' ? "bg-white border-slate-300" : "bg-slate-800 border-slate-600/50"
                 )}>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">From</span>
-                  <input
-                    type="date"
-                    aria-label="Start date"
+                  <DateField
+                    label="Start date"
                     max={customEnd || undefined}
                     value={customStart}
-                    onChange={e => { setCustomStart(e.target.value); if (e.target.value > customEnd) setCustomEnd(e.target.value); }}
+                    onValueChange={value => { setCustomStart(value); if (value > customEnd) setCustomEnd(value); }}
                     className={cn(
                       "text-[11px] font-bold outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 bg-transparent cursor-pointer",
                       theme === 'light' ? "text-slate-800" : "text-white"
                     )}
                   />
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">To</span>
-                  <input
-                    type="date"
-                    aria-label="End date"
+                  <DateField
+                    label="End date"
                     min={customStart || undefined}
                     value={customEnd}
-                    onChange={e => { setCustomEnd(e.target.value); if (e.target.value < customStart) setCustomStart(e.target.value); }}
+                    onValueChange={value => { setCustomEnd(value); if (value < customStart) setCustomStart(value); }}
                     className={cn(
                       "text-[11px] font-bold outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 bg-transparent cursor-pointer",
                       theme === 'light' ? "text-slate-800" : "text-white"
                     )}
                   />
                   {customOverride && (
-                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600 ml-1">
+                    <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-emerald-100 crm-text-success ml-1">
                       Active
                     </span>
                   )}
                 </div>
               )}
-            </div>
-          </div>
-      </div>
+        </div>
+      </section>
 
-      {/* --- ROLE-DIFFERENTIATED LAYOUT --- */}
-      {isAdminGlobalView ? (
-        <>
-          {[
-            kpiSection,
-            compareSection,
-            <ActivityMonitor logs={activityLogs} />,
-            <ActivityHeatmap logs={activityLogs} />,
-            <div className="mb-8"><AdminLeaderboard leads={dashboardLeads} /></div>,
-            mobileAnalyticsBar,
-            pipelineSection ? <div className={showOnMobile('pipeline')}>{pipelineSection}</div> : null,
-            <div className={showOnMobile('funnel')}>{analyticsSection}</div>,
-            sourcesSection ? <div className={showOnMobile('sources')}>{sourcesSection}</div> : null,
-            todaysFocusSection,
-            operationsSection,
-            priorityGridSection,
-          ].filter(Boolean).map((section, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: Math.min(i, 4) * 0.04, ease: [0.25, 0.46, 0.45, 0.94] }}
-            >
-              {section}
-            </motion.div>
-          ))}
-        </>
-      ) : (
-        <>
-          {[
-            todaysFocusSection,
-            operationsSection,
-            priorityGridSection,
-            kpiSection,
-            mobileAnalyticsBar,
-            pipelineSection ? <div className={showOnMobile('pipeline')}>{pipelineSection}</div> : null,
-            <div className={showOnMobile('funnel')}>{analyticsSection}</div>,
-            sourcesSection ? <div className={showOnMobile('sources')}>{sourcesSection}</div> : null,
-          ].filter(Boolean).map((section, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, delay: Math.min(i, 4) * 0.04, ease: [0.25, 0.46, 0.45, 0.94] }}
-            >
-              {section}
-            </motion.div>
-          ))}
-        </>
-      )}
-
+      {paymentSummaryError && <div role="status" className="crm-data-status has-error">
+        <span>Payment totals couldn’t load.</span><button onClick={refreshPaymentSummary}>Retry payments</button>
+      </div>}
+      {/* Period filters apply to financial metrics and enquiry trends. */}
+      {!dataReady ? (loadError ? null : <div className="desk-pending-reports" aria-busy="true" aria-label="Loading dashboard figures"><i/><i/><i/></div>) : <>
+        {kpiSection}
+        {isAdminGlobalView && compareSection}
+        <div className="desk-report-insights">
+          <section className="desk-trend"><TrendChart title="Enquiries by day" description="Enquiries created during this period" data={enquiryTrend}/></section>
+          {stageJourney}
+        </div>
+        {mobileAnalyticsBar}
+        {pipelineSection && <div className={showOnMobile('pipeline')}>{pipelineSection}</div>}
+        <div className={showOnMobile('funnel')}>{analyticsSection}</div>
+        {sourcesSection && <div className={showOnMobile('sources')}>{sourcesSection}</div>}
+        {isAdminGlobalView && <section className="desk-secondary-report">
+          <button type="button" aria-expanded={showTeamReport} onClick={() => setShowTeamReport(open => !open)}><Users size={18}/>Team activity and rankings<ArrowRight size={16}/></button>
+          {showTeamReport && <div>{activityLogsReady && <><ActivityMonitor logs={activityLogs}/><ActivityHeatmap logs={activityLogs}/></>}<AdminLeaderboard leads={dashboardLeads}/></div>}
+        </section>}
+        <section className="desk-secondary-report">
+          <button type="button" aria-expanded={showTripReport} onClick={() => setShowTripReport(open => !open)}><PlaneTakeoff size={18}/>Trip operations<ArrowRight size={16}/></button>
+          {showTripReport && <div>{operationsSection}</div>}
+        </section>
+      </>}
 
     </div>
   );

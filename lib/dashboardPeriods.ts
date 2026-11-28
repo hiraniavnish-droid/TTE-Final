@@ -1,5 +1,6 @@
 export type DashboardPeriod = 'This Month' | 'Last Month' | 'All Time';
-export const businessDate = (date = new Date()) => new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+const businessDateFormatter = new Intl.DateTimeFormat('en-CA', {timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'});
+export const businessDate = (date = new Date()) => businessDateFormatter.format(date);
 export const dateBoundary = (day: string, end = false) => new Date(`${day}T${end?'23:59:59.999':'00:00:00.000'}+05:30`);
 export const validDateRange = (start:string,end:string) => /^\d{4}-\d{2}-\d{2}$/.test(start) && /^\d{4}-\d{2}-\d{2}$/.test(end) && Number.isFinite(dateBoundary(start).getTime()) && Number.isFinite(dateBoundary(end).getTime()) && businessDate(dateBoundary(start))===start && businessDate(dateBoundary(end))===end && start<=end;
 export function getPeriodRange(period:DashboardPeriod,ref=new Date()) {

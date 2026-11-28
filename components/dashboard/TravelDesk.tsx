@@ -1,0 +1,127 @@
+import { PageArt } from '../ui/AtlasArt';
+import { LeadAvatar } from '../ui/UserAvatar';
+import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import { useLeads } from '../../contexts/LeadContext';
+import { useTasks } from '../../contexts/TaskContext';
+import { businessDate } from '../../lib/dashboardPeriods';
+import type { Lead } from '../../types';
+import { DeskBrief } from './DeskBrief';
+
+const HomeInsights = lazy(() => import('./HomeInsights').then(module => ({ default: module.HomeInsights })));
+
+const day = 86_400_000;
+const dateLabel = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' });
+const fullDate = new Intl.DateTimeFormat('en-IN', { timeZone:'Asia/Kolkata', weekday:'long', day:'numeric', month:'long' });
+const timeLabel = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' });
+const lastUpdate = (lead: Lead) => Date.parse(lead.lastStatusUpdate || lead.createdAt);
+const tripDay = (lead: Lead) => lead.tripDetails.startDate?.slice(0, 10) || '';
+const leadLink = (lead: Lead) => '/leads/' + encodeURIComponent(lead.id);
+
+export function TravelDesk() {
+  const { user } = useAuth();
+  const { tasks: teamTasks } = useTasks();
+  const { leads, reminders, isLoading, remindersReady, loadError, supportingLoadError } = useLeads();
+  const [now, setNow] = useState(Date.now);
+  const [moreAttention, setMoreAttention] = useState(false);
+  const [moreDepartures, setMoreDepartures] = useState(false);
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const today = businessDate(new Date(now));
+  const leadsReady = !isLoading && !loadError;
+  // Employee reminder visibility is derived from loaded lead ownership.
+  const tasksReady = remindersReady && (user?.role === 'admin' || leadsReady);
+  const queues = useMemo(() => {
+    const until = businessDate(new Date(now + 7 * day));
+    const open = leads.filter(lead => lead.status !== 'Won' && lead.status !== 'Lost');
+    const waiting = open.filter(lead => now - lastUpdate(lead) >= day).sort((a, b) => lastUpdate(a) - lastUpdate(b));
+    const departures = leads.filter(lead => lead.status === 'Won' && tripDay(lead) >= today && tripDay(lead) < until)
+      .sort((a, b) => tripDay(a).localeCompare(tripDay(b)));
+    const leadById = new Map(leads.map(lead => [lead.id, lead]));
+    const tasks = reminders.filter(task => Number.isFinite(Date.parse(task.dueDate)));
+
+    const next = tasks.filter(task => !task.isCompleted && leadById.has(task.leadId)).sort((a, b) => Date.parse(a.dueDate) - Date.parse(b.dueDate))[0];
+    const nextLead = next && leadById.get(next.leadId);
+    const fallback = waiting[0] || open[0];
+    const startOfToday = Date.parse(today + 'T00:00:00+05:30');
+    const enquiriesToday = leads.reduce((count, lead) => {
+      const created = Date.parse(lead.createdAt);
+      return count + Number(created >= startOfToday && created < startOfToday + day);
+    }, 0);
+    return { waiting, departures, next, nextLead, fallback, enquiriesToday };
+  }, [now, today, leads, reminders]);
+  const { waiting, departures, next, nextLead, fallback } = queues;
+  const dueToday = teamTasks.filter(task => {
+    const visible = user?.role === 'admin' || task.assignedTo === user?.name || task.assignedBy === user?.name;
+    return visible && task.dueDate?.slice(0, 10) === today;
+  });
+  const done = dueToday.filter(task => task.status === 'completed').length;
+  const allTasksDone = dueToday.length > 0 && done === dueToday.length;
+  const nextReady = leadsReady && tasksReady;
+  const queueIncomplete = !nextReady && Boolean(loadError || supportingLoadError);
+  const overdue = next && Date.parse(next.dueDate) < now;
+  const actionLead = next ? nextLead : fallback;
+  const date = new Date(now);
+  const firstName = user?.name?.trim().split(/\s+/)[0] || 'there';
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Kolkata', hour:'2-digit', hourCycle:'h23' }).format(date));
+  const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
+  return <div className="field-day">
+    <DeskBrief date={today} dateLabel={fullDate.format(date)} greeting={greeting} name={firstName}
+      enquiries={leadsReady ? queues.enquiriesToday : null} departures={leadsReady ? departures.length : null} unavailable={!!loadError}/>
+
+    <div className="field-action-row">
+      <section className="field-next" aria-busy={!nextReady && !queueIncomplete} aria-label="Next action">
+        <div className="field-next-status"><PageArt object="bell" size={42}/><h2>{next || !nextReady ? 'Next follow-up' : fallback ? 'Next enquiry' : 'Follow-ups'}</h2>
+          {nextReady && next && <span className={'field-due'+(overdue?' is-due':'')}>{overdue ? 'Overdue' : businessDate(new Date(next.dueDate)) === today ? 'Today' : 'Scheduled'}</span>}
+        </div>
+        {!nextReady ? <p className="field-pending">{queueIncomplete ? 'Follow-up data is incomplete.' : 'Loading your work queue…'}</p> : <>
+          <h3>{next?.task || fallback?.name || 'Your queue is clear.'}</h3>
+          {(next || fallback) && <p>{next && nextLead && <span>{nextLead.name}</span>}{next && <span>{dateLabel.format(new Date(next.dueDate))} · {timeLabel.format(new Date(next.dueDate))}</span>}{!next && fallback && <span>{fallback.tripDetails.destination || fallback.status}</span>}</p>}
+          <Link className="field-primary" to={actionLead ? leadLink(actionLead) : next ? '/reminders' : '/leads'}>{actionLead ? 'Open lead' : next ? 'Open tasks' : 'Browse leads'}<ArrowRight size={16}/></Link>
+        </>}
+      </section>
+
+      <section className={'field-progress' + (allTasksDone ? ' is-complete' : '')}>
+        <header><PageArt object="checklist" size={42}/><h2>Today’s tasks</h2><Link to="/reminders" className="field-route-arrow" aria-label="View all tasks"><ArrowUpRight size={17} aria-hidden="true"/></Link></header>
+        {dueToday.length ? <>
+          <div className="field-progress-value"><strong>{done}</strong><span>of {dueToday.length} complete</span></div>
+          <progress value={done} max={dueToday.length} aria-label="Tasks due today completed"/>
+          {allTasksDone ? <div className="field-completion" role="status">
+            <PageArt object="trophy" size={42}/>
+            <span>All tasks due today are complete.</span>
+          </div> : <p>{dueToday.length - done} remaining today</p>}
+        </> : <p className="field-clear-tasks"><Check size={16}/>No tasks due today.</p>}
+      </section>
+    </div>
+
+    <div className="field-queues">
+      <section aria-labelledby="field-attention-title" aria-busy={isLoading}>
+        <header className="field-section-head"><div><PageArt object="tags" size={42}/><h2 id="field-attention-title">Needs attention</h2></div>{leadsReady && <span className="field-count">{waiting.length}</span>}</header>
+        <p className="field-explainer">Open leads with no stage update in 24 hours.</p>
+        {!leadsReady ? <p className="field-pending">{loadError ? 'Lead details are unavailable.' : 'Loading leads…'}</p> : !waiting.length ? <div className="field-empty"><Check size={18}/>All open leads are up to date.</div> : <ul>{waiting.slice(0,moreAttention ? 12 : 3).map(lead => <li key={lead.id}><Link to={leadLink(lead)}>
+          <LeadAvatar lead={lead} size={36} className="field-avatar"/><span className="field-person"><b>{lead.name}</b><small>{lead.tripDetails.destination || lead.status}</small></span>
+          <span className="field-age">{Math.floor((now-lastUpdate(lead))/day)}d</span><span className="field-route-arrow" aria-hidden="true"><ArrowUpRight size={14}/></span>
+        </Link></li>)}</ul>}
+        {leadsReady && waiting.length > 3 && <div className="field-queue-more"><button onClick={()=>setMoreAttention(value => !value)} aria-expanded={moreAttention}>{moreAttention ? 'Show fewer' : 'Show more'}</button>{moreAttention && waiting.length>12 && <Link to="/leads">All leads <ArrowRight size={14}/></Link>}</div>}
+      </section>
+      <section id="field-departures" tabIndex={-1} aria-label="Upcoming departures" aria-busy={isLoading}>
+        <header className="field-section-head"><div><PageArt object="terminal" size={42}/><h2>Upcoming departures</h2></div>{leadsReady && <span className="field-count">{departures.length}</span>}</header>
+        <p className="field-explainer">Confirmed trips departing in the next 7 days.</p>
+        {!leadsReady ? <p className="field-pending">{loadError ? 'Departure details are unavailable.' : 'Loading departures…'}</p> : !departures.length ? <div className="field-empty field-empty-trip"><PageArt object="wing" size={42}/><span>No confirmed departures this week.</span></div> : <ul>{departures.slice(0,moreDepartures ? undefined : 3).map(lead => {
+          const start = new Date(tripDay(lead) + 'T12:00:00+05:30');
+          return <li key={lead.id}><Link to={leadLink(lead)}>
+            <time className="field-date" dateTime={tripDay(lead)}><b>{start.getUTCDate()}</b><small>{start.toLocaleDateString('en-IN',{month:'short',timeZone:'Asia/Kolkata'})}</small></time>
+            <span className="field-person"><b>{lead.tripDetails.destination || 'Trip departure'}</b><small>{lead.name}</small></span><span className="field-route-arrow" aria-hidden="true"><ArrowUpRight size={14}/></span>
+          </Link></li>;
+        })}</ul>}
+        {leadsReady && departures.length > 3 && <div className="field-queue-more"><button onClick={()=>setMoreDepartures(value=>!value)} aria-expanded={moreDepartures}>{moreDepartures ? 'Show fewer' : 'Show all departures'}</button></div>}
+      </section>
+    </div>
+    <Suspense fallback={<p role="status" className="field-pending">Loading performance insights…</p>}><HomeInsights today={today}/></Suspense>
+  </div>;
+}

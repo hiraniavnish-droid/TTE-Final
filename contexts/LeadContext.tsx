@@ -1,7 +1,8 @@
   
-import React, { createContext, useContext, useState, ReactNode, useMemo, useEffect } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useMemo, useEffect, useCallback } from 'react';
 import { Lead, Interaction, Reminder, LeadStatus, Supplier, ActivityLog } from '../types';
 import { generateId } from '../utils/helpers';
+import { readWorkspacePages } from '../lib/workspacePages';
 import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
 import { normalizeLeadTripDetails } from '../lib/leadTripDetails';
@@ -11,16 +12,21 @@ interface LeadContextType {
   leads: Lead[];
   allLeads: Lead[];
   interactions: Interaction[];
+  requestHistory: () => void;
+  historyState: 'idle' | 'loading' | 'ready' | 'error';
   reminders: Reminder[];
   suppliers: Supplier[];
   activityLogs: ActivityLog[];
   isLoading: boolean;
   loadError: string | null;
+  supportingLoadError: string | null;
+  remindersReady: boolean;
+  activityLogsReady: boolean;
   retryLoad: () => void;
   addLead: (lead: Lead) => Promise<void>;
   addLeads: (leads: Lead[]) => Promise<void>;
-  updateLead: (id: string, updates: Partial<Lead>) => Promise<void>;
-  updateLeadStatus: (id: string, status: LeadStatus, customLog?: string) => Promise<void>;
+  updateLead: (id: string, updates: Partial<Lead>, options?: { throwOnError?: boolean }) => Promise<void>;
+  updateLeadStatus: (id: string, status: LeadStatus, customLog?: string, expectedStatus?: LeadStatus) => Promise<void>;
   deleteLead: (id: string) => Promise<void>;
   addInteraction: (interaction: Interaction) => void;
   addReminder: (reminder: Reminder) => void;
@@ -38,8 +44,35 @@ interface LeadContextType {
 
 const LeadContext = createContext<LeadContextType | undefined>(undefined);
 
+// Keep the first screen small. Continue in larger batches once it is visible.
+async function loadTable<T extends { id: string }>(
+  table: string, order: string, ascending: boolean,
+  map: (row: any) => T, set: React.Dispatch<React.SetStateAction<T[]>>, signal: AbortSignal
+) {
+  await readWorkspacePages(table === 'leads' ? 100 : 500, signal, async (offset, size) => {
+    const { data, error } = await supabase.from(table).select('*')
+      .order(order, { ascending }).order('id', { ascending: true })
+      .range(offset, offset + size - 1).abortSignal(signal);
+    if (signal.aborted || (offset > 0 && error?.code === 'PGRST103')) return [];
+    if (error) throw error;
+    return (data || []).map(map);
+  }, batch => set(current => {
+    const known = new Set(current.map(row => row.id));
+    const additions = batch.filter(row => !known.has(row.id));
+    return additions.length ? [...current, ...additions] : current;
+  }));
+}
+
 export const LeadProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { user } = useAuth();
+  return <SessionLeadProvider key={user?.id ?? 'signed-out'}>{children}</SessionLeadProvider>;
+};
+
+const SessionLeadProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const { user } = useAuth();
+  const [historyRequested, setHistoryRequested] = useState(false);
+  const [historyState, setHistoryState] = useState<LeadContextType['historyState']>('idle');
+  const requestHistory = useCallback(() => setHistoryRequested(true), []);
 
   // -- Supabase-backed Data State --
   const [internalLeads, setInternalLeads] = useState<Lead[]>([]);
@@ -50,6 +83,9 @@ export const LeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isLoading, setIsLoading] = useState(true);
 
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [supportingLoadError, setSupportingLoadError] = useState<string | null>(null);
+  const [remindersReady, setRemindersReady] = useState(false);
+  const [activityLogsReady, setActivityLogsReady] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const retryLoad = () => setLoadAttempt(v => v + 1);
 
@@ -150,42 +186,37 @@ export const LeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     let cancelled = false;
     setIsLoading(true);
     setLoadError(null);
-    const loadTable = async (table: string, order: string, ascending: boolean, map: (row: any) => any, set: any) => {
-      const pageSize = table === 'leads' ? 100 : 500;
-      for (let offset = 0; !cancelled; offset += pageSize) {
-        const { data, error } = await supabase.from(table).select('*')
-          .order(order, { ascending }).order('id', { ascending: true })
-          .range(offset, offset + pageSize - 1).abortSignal(controller.signal);
-        if (cancelled) return;
-        if (error) throw error;
-        const batch = (data || []).map(map);
-        // Preserve edits and realtime events arriving while later pages load.
-        set((current: any[]) => {
-          const known = new Set(current.map(row => row.id));
-          return [...current, ...batch.filter(row => !known.has(row.id))];
-        });
-        if (batch.length < pageSize) break;
-        // Yield between requests so typing/scrolling has priority over the next batch.
-        await new Promise(resolve => setTimeout(resolve, 25));
-      }
-    };
-    loadTable('leads', 'created_at', false, mapLeadFromDB, setInternalLeads)
+    setSupportingLoadError(null);
+    setRemindersReady(false);
+    setActivityLogsReady(false);
+    loadTable('leads', 'created_at', false, mapLeadFromDB, setInternalLeads, controller.signal)
       .catch(() => { if (!cancelled) setLoadError('Unable to load all leads. Check your connection and retry.'); })
       .finally(() => { if (!cancelled) setIsLoading(false); });
     // Supporting data must never hold up the lead board.
-    for (const [table, order, ascending, map, set] of [
-      ['interactions', 'timestamp', false, mapInteractionFromDB, setInteractions],
-      ['reminders', 'due_date', true, mapReminderFromDB, setReminders],
-      ['suppliers', 'name', true, mapSupplierFromDB, setSuppliers],
-    ] as const) {
-      loadTable(table, order, ascending, map, set).catch(() => {
-        if (!cancelled) setLoadError('Some CRM data could not load. Check your connection and retry.');
-      });
+    loadTable('reminders', 'due_date', true, mapReminderFromDB, setReminders, controller.signal)
+      .then(() => { if (!cancelled) setRemindersReady(true); })
+      .catch(() => { if (!cancelled) setSupportingLoadError('Reminders could not fully load.'); });
+    loadTable('suppliers', 'name', true, mapSupplierFromDB, setSuppliers, controller.signal)
+      .catch(() => { if (!cancelled) setSupportingLoadError('Suppliers could not fully load.'); });
+    if (user.role === 'admin') {
+      loadTable('activity_logs', 'timestamp', false, mapActivityLogFromDB, setActivityLogs, controller.signal)
+        .then(() => { if (!cancelled) setActivityLogsReady(true); })
+        .catch(() => { if (!cancelled) setSupportingLoadError('Activity history could not fully load.'); });
     }
-    loadTable('activity_logs', 'timestamp', false, mapActivityLogFromDB, setActivityLogs)
-      .catch(() => { if (!cancelled) console.error('Activity history could not fully load.'); });
     return () => { cancelled = true; controller.abort(); };
-  }, [user?.id, loadAttempt]);
+  }, [user?.id, user?.role, loadAttempt]);
+
+  // WhatsApp history can span older leads with the same phone number. Preserve the
+  // complete history, and start its transfer only when a conversation view opens.
+  useEffect(() => {
+    if (!user || !historyRequested) return;
+    const controller = new AbortController();
+    setHistoryState('loading');
+    loadTable('interactions', 'timestamp', false, mapInteractionFromDB, setInteractions, controller.signal)
+      .then(() => { if (!controller.signal.aborted) setHistoryState('ready'); })
+      .catch(() => { if (!controller.signal.aborted) setHistoryState('error'); });
+    return () => controller.abort();
+  }, [user?.id, historyRequested, loadAttempt]);
 
   // --- REALTIME SUBSCRIPTION (interactions) — powers live WhatsApp chat updates ---
   useRealtime('interactions', (payload) => {
@@ -199,7 +230,7 @@ export const LeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } else if (eventType === 'DELETE') {
       setInteractions(prev => prev.filter(i => i.id !== oldRecord.id));
     }
-  }, !!user);
+  }, !!user && historyRequested);
 
   // --- REALTIME SUBSCRIPTION (leads) ---
   useRealtime('leads', (payload) => {
@@ -389,7 +420,7 @@ export const LeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       }
   };
 
-  const updateLead = async (id: string, updates: Partial<Lead>) => {
+  const updateLead = async (id: string, updates: Partial<Lead>, options?: { throwOnError?: boolean }) => {
     try {
         const before = internalLeads.find(l => l.id === id);
         const dbUpdates = mapLeadToDB(updates);
@@ -419,10 +450,11 @@ export const LeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         }
     } catch (err) {
         console.error('Supabase Update Error:', err);
+        if (options?.throwOnError) throw err;
     }
   };
 
-  const updateLeadStatus = async (id: string, status: LeadStatus, customLog?: string) => {
+  const updateLeadStatus = async (id: string, status: LeadStatus, customLog?: string, expectedStatus?: LeadStatus) => {
     const currentLead = internalLeads.find(l => l.id === id);
     const oldStatus = currentLead?.status;
     const newTimestamp = new Date().toISOString();
@@ -447,8 +479,6 @@ export const LeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       timestamp: newTimestamp,
       sentiment: 'Neutral'
     };
-    addInteraction(interaction);
-
     try {
         const updatePayload: any = {
             status: status,
@@ -458,14 +488,14 @@ export const LeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         if (status === 'Won' && !currentLead?.wonAt) {
             updatePayload.won_at = newTimestamp;
         }
-        const { data, error } = await supabase.from('leads').update(updatePayload)
-        .eq('id', id)
-        .select()
-        .single();
-
+        const update = supabase.from('leads').update(updatePayload).eq('id', id);
+        if (expectedStatus) update.eq('status', expectedStatus);
+        const { data, error } = await update.select().single();
         if (error) throw error;
+        if (expectedStatus && !data) throw new Error('Lead stage changed before the update.');
 
         if (data) {
+            addInteraction(interaction);
             const updatedLead = mapLeadFromDB(data);
             setInternalLeads(prev => prev.map(l => l.id === id ? updatedLead : l));
 
@@ -635,11 +665,16 @@ export const LeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       leads: visibleLeads,
       allLeads: internalLeads,
       interactions,
+      requestHistory,
+      historyState,
       reminders: visibleReminders,
       suppliers,
       activityLogs,
       isLoading,
       loadError,
+      supportingLoadError,
+      remindersReady,
+      activityLogsReady,
       retryLoad,
       addLead,
       addLeads,
@@ -669,3 +704,9 @@ export const useLeads = () => {
   if (!context) throw new Error('useLeads must be used within an LeadProvider');
   return context;
 };
+
+export function useLeadHistory() {
+  const context = useLeads();
+  useEffect(context.requestHistory, [context.requestHistory]);
+  return context;
+}

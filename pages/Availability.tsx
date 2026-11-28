@@ -1,3 +1,5 @@
+import { PageArt } from '../components/ui/AtlasArt';
+import { Modal } from '../components/ui/Modal';
 import React,{useCallback,useEffect,useMemo,useState} from 'react';
 import {BadgeCheck,CalendarDays,ChevronLeft,ChevronRight,Clock3,History,RefreshCw,ShieldCheck,X} from 'lucide-react';
 import {useAuth} from '../contexts/AuthContext';
@@ -7,7 +9,7 @@ import './availability.css';
 
 type Tab='desk'|'holds'|'history';
 type View='month'|'season';
-type Modal={kind:'hold';tent:RannTent;day:RannAvailabilityDay}|{kind:'action';action:'extend_hold'|'release_hold'|'confirm_hold';hold:RannHold};
+type InventoryDialog={kind:'hold';tent:RannTent;day:RannAvailabilityDay}|{kind:'action';action:'extend_hold'|'release_hold'|'confirm_hold';hold:RannHold};
 const SEASON_START='2026-11-01',SEASON_END='2027-03-07';
 const MONTHS=['2026-11-01','2026-12-01','2027-01-01','2027-02-01','2027-03-01'];
 const monthStart=(date:string)=>`${date.slice(0,7)}-01`;
@@ -16,10 +18,6 @@ const shiftMonth=(date:string,amount:number)=>{const [year,month]=date.slice(0,7
 const dtLocal=(date:Date)=>new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
 const shortDate=(date:string)=>new Date(`${date}T12:00:00Z`).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
 const isSeasonDate=(date:string)=>date>=SEASON_START&&date<=SEASON_END;
-
-function Dialog({title,onClose,children}:{title:string;onClose:()=>void;children:React.ReactNode}){
- return <div className="ru-overlay" role="presentation" onMouseDown={event=>event.target===event.currentTarget&&onClose()}><section className="ru-dialog" role="dialog" aria-modal="true" aria-label={title}><header><div><span>RANN UTSAV CONTROL</span><h2>{title}</h2></div><button aria-label="Close dialog" onClick={onClose}><X size={18}/></button></header><div className="ru-dialog-body">{children}</div></section></div>;
-}
 
 function stockTone(day:RannAvailabilityDay|undefined){
  if(!day?.checked)return 'unknown';
@@ -43,14 +41,14 @@ function DeskCalendar({month,days,selectedDate,onSelect,compact=false}:{month:st
 }
 
 function HoldList({holds,now,onAction}:{holds:RannHold[];now:number;onAction:(action:'extend_hold'|'release_hold'|'confirm_hold',hold:RannHold)=>void}){
- return <div className="desk-holds">{holds.map(hold=>{const left=holdTimeLeft(hold.expires_at,now);return <article key={hold.id} className={left.urgent&&hold.status==='active'?'urgent':''}><div className="desk-hold-date"><small>{new Date(`${hold.check_in_date}T12:00:00Z`).toLocaleDateString('en-IN',{month:'short'}).toUpperCase()}</small><b>{new Date(`${hold.check_in_date}T12:00:00Z`).getUTCDate()}</b></div><div><small>{hold.current_lead_code||'DIRECT GUEST'} · {hold.package_night}</small><h3>{hold.current_lead_name}</h3><p>{hold.tent_name} · {hold.units} tent{hold.units===1?'':'s'} · {hold.status==='active'?left.label:hold.supplier_reference||hold.status}</p></div><div className="desk-hold-actions">{hold.status==='active'&&<><button onClick={()=>onAction('extend_hold',hold)}>Extend</button><button onClick={()=>onAction('release_hold',hold)}>Release</button><button className="primary" onClick={()=>onAction('confirm_hold',hold)}>Confirm</button></>}</div></article>})}{!holds.length&&<Empty title="No holds in this view." copy="A hold created from the inventory desk appears here with its expiry and follow-up actions."/>}</div>;
+ return <div className="desk-holds">{holds.map(hold=>{const left=holdTimeLeft(hold.expires_at,now);return <article key={hold.id} className={left.urgent&&hold.status==='active'?'urgent':''}><div className="desk-hold-date"><small>{new Date(`${hold.check_in_date}T12:00:00Z`).toLocaleDateString('en-IN',{month:'short'}).toUpperCase()}</small><b>{new Date(`${hold.check_in_date}T12:00:00Z`).getUTCDate()}</b></div><div><small>{hold.current_lead_code||'DIRECT GUEST'} · {hold.package_night}</small><h3>{hold.current_lead_name}</h3><p>{hold.tent_name} · {hold.units} tent{hold.units===1?'':'s'} · {hold.status==='active'?left.label:hold.supplier_reference||hold.status}</p></div><div className="desk-hold-actions">{hold.status==='active'&&<><button onClick={event=>{event.currentTarget.focus({preventScroll:true});onAction('extend_hold',hold)}}>Extend</button><button onClick={event=>{event.currentTarget.focus({preventScroll:true});onAction('release_hold',hold)}}>Release</button><button className="primary" onClick={event=>{event.currentTarget.focus({preventScroll:true});onAction('confirm_hold',hold)}}>Confirm</button></>}</div></article>})}{!holds.length&&<Empty title="No holds in this view." copy="A hold created from the inventory desk appears here with its expiry and follow-up actions."/>}</div>;
 }
 
 export const Availability=()=>{
  const {user}=useAuth(),{allLeads}=useLeads();
  const [data,setData]=useState<RannAvailabilitySnapshot|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[checking,setChecking]=useState<'day'|'season'|null>(null);
  const [error,setError]=useState(''),[notice,setNotice]=useState(''),[packageId,setPackageId]=useState('260'),[startDate,setStartDate]=useState('2026-11-01'),[selectedDate,setSelectedDate]=useState('2026-11-15');
- const [tab,setTab]=useState<Tab>('desk'),[view,setView]=useState<View>('month'),[modal,setModal]=useState<Modal|null>(null),[now,setNow]=useState(Date.now());
+ const [tab,setTab]=useState<Tab>('desk'),[view,setView]=useState<View>('month'),[modal,setModal]=useState<InventoryDialog|null>(null),[now,setNow]=useState(Date.now());
  const load=useCallback(async(silent=false,nextPackage=packageId,nextDate=startDate,nextDays=view==='month'?daysInMonth(nextDate):31)=>{
   if(!silent)setLoading(true);setError('');try{setData(await availabilityApi('snapshot',{packageId:nextPackage,date:nextDate,days:nextDays}))}catch(e:any){setError(e.message)}finally{setLoading(false)}
  },[packageId,startDate,view]);
@@ -69,7 +67,7 @@ export const Availability=()=>{
  const monthLabel=new Date(`${startDate}T12:00:00Z`).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
  return <div className="desk-page">
   <header className="desk-mast">
-   <div><span className="desk-eyebrow">RANN UTSAV · DHORDO · PROPERTY 257</span><h1>Tent City <em>inventory desk</em></h1><p>Saved availability only. Supplier inventory is contacted only when you ask it to refresh.</p></div>
+   <div className="atlas-title-line"><PageArt object="camp"/><div><span className="desk-eyebrow">RANN UTSAV · DHORDO · PROPERTY 257</span><h1>Tent City <em>inventory desk</em></h1><p>Saved availability only. Supplier inventory is contacted only when you ask it to refresh.</p></div></div>
    <div className="desk-controls"><label><span>Package</span><select aria-label="Rann Utsav package" value={packageId} onChange={event=>changePackage(event.target.value)}>{data.packages.map(pkg=><option key={pkg.id} value={pkg.id}>{pkg.name}</option>)}</select></label><button onClick={()=>checkLive('day')} disabled={!!checking||!selectedDay}><RefreshCw size={15} className={checking==='day'?'spin':''}/>{checking==='day'?'Checking…':`Check ${shortDate(selectedDay?.date||selectedDate)}`}</button><button className="desk-primary" onClick={()=>checkLive('season')} disabled={!!checking}><CalendarDays size={15} className={checking==='season'?'spin':''}/>{checking==='season'?'Refreshing season…':'Refresh full season'}</button></div>
   </header>
   <div className={`desk-status ${data.fetchedAt?'saved':'idle'}`}><i/><span>{data.fetchedAt?`Last supplier snapshot saved ${new Date(data.fetchedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} IST`:'No saved supplier snapshot yet — select a date and check live rates.'}</span><b>Manual refresh mode</b></div>
@@ -79,14 +77,14 @@ export const Availability=()=>{
   {view==='month'?<DeskCalendar month={startDate} days={data.cachedDays} selectedDate={selectedDay?.date||selectedDate} onSelect={selectDate}/>:<section className="desk-season" aria-label="Rann Utsav season availability calendar"><header><div><span>WHOLE SEASON</span><h2>Availability at a glance</h2></div><p>Each number is safe to quote after CRM holds. A dot means no saved check yet.</p></header><div>{MONTHS.map(month=><DeskCalendar key={month} compact month={month} days={data.cachedDays} selectedDate={selectedDay?.date||selectedDate} onSelect={selectDate}/>)}</div></section>}
   <section className="desk-workspace">
    <div className="desk-tabs" role="tablist"><button role="tab" aria-selected={tab==='desk'} onClick={()=>setTab('desk')}>Availability <span>{selectedDay?.checked?'LIVE':'NOT CHECKED'}</span></button><button role="tab" aria-selected={tab==='holds'} onClick={()=>setTab('holds')}>CRM holds {activeHolds.length>0&&<i>{activeHolds.length}</i>}</button><button role="tab" aria-selected={tab==='history'} onClick={()=>setTab('history')}>History</button></div>
-   {tab==='desk'&&<div className="desk-inventory"><header><div><span>{data.package.name} · {data.package.night}</span><h2>{formatRannDate(selectedDay?.date||selectedDate,true)}</h2></div><p>{selectedDay?.checked?'Supplier stock minus protected CRM holds equals the number your team can safely quote.':'No live inventory has been saved for this date.'}</p></header>{selectedDay?.checked?<div className="desk-table-wrap"><table><thead><tr><th>Tent type</th><th>Safe</th><th>Supplier</th><th>CRM held</th><th>Rate</th><th>With GST</th><th/></tr></thead><tbody>{rooms.map(tent=><tr key={tent.id} className={!tent.open?'sold':''}><td><b>{tent.name}</b><small>{tent.capacity} season capacity · extra adult {formatINR(tent.extraAdult)}</small></td><td><strong className={tent.safeAvailable<=5?'low':''}>{tent.safeAvailable}</strong></td><td>{tent.available}</td><td>{tent.crmHeld+tent.crmConfirmed||'—'}</td><td>{formatINR(tent.rate)}</td><td>{formatINR(tent.rateWithTax)}</td><td><button disabled={!tent.open||tent.safeAvailable<1} onClick={()=>setModal({kind:'hold',tent,day:selectedDay})}>{tent.open&&tent.safeAvailable?'Hold':'Sold out'}</button></td></tr>)}</tbody></table></div>:<Empty title="No saved availability for this date." copy="Use Check this date to fetch every tent type, rate and availability from The Tent City, then save it here."/>}</div>}
+   {tab==='desk'&&<div className="desk-inventory"><header><div><span>{data.package.name} · {data.package.night}</span><h2>{formatRannDate(selectedDay?.date||selectedDate,true)}</h2></div><p>{selectedDay?.checked?'Supplier stock minus protected CRM holds equals the number your team can safely quote.':'No live inventory has been saved for this date.'}</p></header>{selectedDay?.checked?<div className="desk-table-wrap"><table><thead><tr><th>Tent type</th><th>Safe</th><th>Supplier</th><th>CRM held</th><th>Rate</th><th>With GST</th><th/></tr></thead><tbody>{rooms.map(tent=><tr key={tent.id} className={!tent.open?'sold':''}><td><b>{tent.name}</b><small>{tent.capacity} season capacity · extra adult {formatINR(tent.extraAdult)}</small></td><td><strong className={tent.safeAvailable<=5?'low':''}>{tent.safeAvailable}</strong></td><td>{tent.available}</td><td>{tent.crmHeld+tent.crmConfirmed||'—'}</td><td>{formatINR(tent.rate)}</td><td>{formatINR(tent.rateWithTax)}</td><td><button disabled={!tent.open||tent.safeAvailable<1} onClick={event=>{event.currentTarget.focus({preventScroll:true});setModal({kind:'hold',tent,day:selectedDay})}}>{tent.open&&tent.safeAvailable?'Hold':'Sold out'}</button></td></tr>)}</tbody></table></div>:<Empty title="No saved availability for this date." copy="Use Check this date to fetch every tent type, rate and availability from The Tent City, then save it here."/>}</div>}
    {tab==='holds'&&<HoldList holds={shownHolds} now={now} onAction={(action,hold)=>setModal({kind:'action',action,hold})}/>} 
    {tab==='history'&&<AuditList audit={data.audit}/>} 
   </section>
   <footer className="desk-footer"><span><ShieldCheck size={13}/> Shared team desk · all hold activity is audited</span><span>Supplier source: booking.thetentcity.in</span></footer>
   {notice&&<div className="ru-toast" role="status"><BadgeCheck size={17}/>{notice}</div>}
-  {modal?.kind==='hold'&&<Dialog title="Protect this availability" onClose={()=>!busy&&setModal(null)}><HoldForm tent={modal.tent} day={modal.day} pkg={data.package} leads={allLeads} busy={busy} onSubmit={payload=>act('create_hold',payload,'CRM hold placed and deducted from safe stock.')}/></Dialog>}
-  {modal?.kind==='action'&&<Dialog title={modal.action==='extend_hold'?'Extend CRM hold':modal.action==='confirm_hold'?'Mark supplier confirmation':'Release CRM hold'} onClose={()=>!busy&&setModal(null)}><HoldActionForm action={modal.action} hold={modal.hold} busy={busy} onSubmit={payload=>act(modal.action,payload,modal.action==='extend_hold'?'Hold extended.':modal.action==='confirm_hold'?'Supplier confirmation recorded.':'Hold released.')}/></Dialog>}
+  {modal?.kind==='hold'&&<Modal isOpen title="Protect this availability" onClose={()=>!busy&&setModal(null)}><HoldForm tent={modal.tent} day={modal.day} pkg={data.package} leads={allLeads} busy={busy} onSubmit={payload=>act('create_hold',payload,'CRM hold placed and deducted from safe stock.')}/></Modal>}
+  {modal?.kind==='action'&&<Modal isOpen title={modal.action==='extend_hold'?'Extend CRM hold':modal.action==='confirm_hold'?'Mark supplier confirmation':'Release CRM hold'} onClose={()=>!busy&&setModal(null)}><HoldActionForm action={modal.action} hold={modal.hold} busy={busy} onSubmit={payload=>act(modal.action,payload,modal.action==='extend_hold'?'Hold extended.':modal.action==='confirm_hold'?'Supplier confirmation recorded.':'Hold released.')}/></Modal>}
  </div>;
 };
 

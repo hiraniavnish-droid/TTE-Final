@@ -1,9 +1,11 @@
+import { PageArt } from '../components/ui/AtlasArt';
+import '../styles/work-areas.css';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTheme } from '../contexts/ThemeContext';
 import { cn, generateId } from '../utils/helpers';
 import toast from 'react-hot-toast';
-import {
+import { Map,
   Building2, ArrowLeft, Download, Copy, Loader2, Minus, Plus, Trash2,
   AlertTriangle, LayoutGrid, Zap, MapPin, Info, Star,
 } from 'lucide-react';
@@ -319,26 +321,25 @@ export const InlandBuilder: React.FC = () => {
     theme === 'light' ? 'bg-white border-slate-200 text-slate-700 hover:border-slate-400 hover:shadow-sm' : 'bg-white/5 border-white/10 text-white/80 hover:border-white/30 hover:bg-white/10');
 
   return (
-    <div className="animate-in fade-in duration-500 pb-16">
-      <div className="flex items-center gap-2.5 mb-3 flex-wrap">
-        <button onClick={() => navigate('/builder')} title="Back to the builder list" className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
-        <div className={cn('p-1.5 rounded-lg', theme === 'light' ? 'bg-emerald-50 text-emerald-600' : 'bg-emerald-500/15 text-emerald-300')}><Building2 size={16} /></div>
-        <div className="mr-1">
+    <div className="quote-desk animate-in fade-in duration-500 pb-16">
+      <div className="work-heading atlas-heading quote-heading flex items-center gap-2.5 mb-3 flex-wrap">
+        <button aria-label="Back to itinerary hub" onClick={() => navigate('/builder')} title="Back to the builder list" className="opacity-50 hover:opacity-100 active:scale-90 transition"><ArrowLeft size={18} /></button>
+        <PageArt object="route"/>
+        <div className="quote-identity mr-1">
           <h1 className={cn('text-[17px] font-bold tracking-tight leading-none', getTextColor())}>{INLAND_SUPPLIER.name}</h1>
           <p className={cn('text-[10px] mt-1 leading-none', getSecondaryTextColor())}>Season {INLAND_SUPPLIER.season} · {INLAND_SUPPLIER.location} · {INLAND_HOTELS.length} hotels · GST included</p>
         </div>
 
-        <div className={cn('inline-flex p-0.5 rounded-lg border', theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10')}>
+        <div className="quote-modes" role="group" aria-label="Quotation view">
           {([['package', 'Build Package', LayoutGrid], ['rates', 'Rates', Zap]] as [Mode, string, any][]).map(([m, label, Icon]) => (
-            <button key={m} onClick={() => setMode(m)}
-              className={cn('flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-bold transition-all active:scale-[0.98]',
-                mode === m ? 'bg-slate-900 text-white' : cn(theme === 'light' ? 'text-slate-500 hover:text-slate-800' : 'text-white/50 hover:text-white/80'))}>
+            <button key={m} aria-pressed={mode === m} onClick={() => setMode(m)}
+              type="button">
               <Icon size={13} /> {label}
             </button>
           ))}
         </div>
 
-        <div className="ml-auto flex items-center gap-2 flex-wrap">
+        <div className="quote-actions ml-auto flex items-center gap-2 flex-wrap">
           <span className={cn('text-[11.5px] font-semibold tabular-nums', headerCount ? getTextColor() : getSecondaryTextColor())}>
             {headerCount === 0
               ? (mode === 'rates' ? 'Tick any rate to add it' : 'No stops added')
@@ -352,7 +353,7 @@ export const InlandBuilder: React.FC = () => {
             {pdfBusy ? <Loader2 size={13} className="animate-spin" /> : <Download size={13} />} PDF
           </button>
           <button onClick={openWhatsApp} title="Open WhatsApp with the quotation — exports carry final rates only, never net or margin"
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11.5px] font-bold hover:bg-emerald-500 active:scale-[0.97] transition">
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)] text-[11.5px] font-bold hover:bg-[var(--crm-primary-hover)] active:scale-[0.97] transition">
             Send
           </button>
         </div>
@@ -361,15 +362,15 @@ export const InlandBuilder: React.FC = () => {
       <div className={cn('flex flex-wrap items-end gap-x-4 gap-y-2 rounded-xl border px-3 py-2.5 mb-3',
         theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10')}>
         <div className="flex-1 min-w-[200px]">
-          <label className={miniLabel}>Guest name</label>
-          <input value={clientName} onChange={e => setClientName(e.target.value)} placeholder="e.g. Mr. Avnish Hirani" className={cn(compactInput, 'w-full')} />
+          <label htmlFor="quote-guest" className={miniLabel}>Guest name</label>
+          <input id="quote-guest" value={clientName} onChange={e => setClientName(e.target.value)} placeholder="e.g. Mr. Avnish Hirani" className={cn(compactInput, 'w-full')} />
         </div>
         <div>
           <label className={miniLabel}>Markup</label>
           <div className={cn('flex rounded-lg border overflow-hidden', getBorderClass())}>
             {(['percent', 'flat'] as MarkupMode[]).map(m => (
-              <button key={m} onClick={() => setMarkupMode(m)}
-                className={cn('px-2.5 py-1.5 text-[12px] font-bold transition', markupMode === m ? 'bg-slate-900 text-white' : cn(theme === 'light' ? 'bg-white text-slate-500' : 'bg-white/5 text-white/50'))}>
+              <button key={m} onClick={() => setMarkupMode(m)} aria-pressed={markupMode === m}
+                className={cn('px-2.5 py-1.5 text-[12px] font-bold transition', markupMode === m ? 'bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)]' : 'bg-[var(--crm-muted-surface)] text-[color:var(--crm-muted)]')}>
                 {m === 'percent' ? '%' : '₹ flat/room-night'}
               </button>
             ))}
@@ -377,7 +378,7 @@ export const InlandBuilder: React.FC = () => {
         </div>
         <div>
           <label className={miniLabel}>{markupMode === 'percent' ? 'Markup %' : 'Markup ₹/room/night'}</label>
-          <input type="number" inputMode="decimal" min={0} value={markupValue}
+          <input type="number" inputMode="decimal" aria-label={markupMode === 'percent' ? 'Markup percentage' : 'Markup in rupees'} min={0} value={markupValue}
             onChange={e => setMarkupValue(Math.max(0, Number(e.target.value) || 0))} className={cn(compactInput, 'font-mono w-28')} />
         </div>
         {mode === 'rates' && planChoices.length > 0 && (
@@ -557,7 +558,7 @@ export const InlandBuilder: React.FC = () => {
                 </button>
               </div>
               <button onClick={openWhatsApp}
-                className="w-full flex items-center justify-center gap-1.5 py-2.5 mt-2 rounded-lg bg-emerald-600 text-white text-[13px] font-bold hover:bg-emerald-500 active:scale-[0.97] transition">
+                className="w-full flex items-center justify-center gap-1.5 py-2.5 mt-2 rounded-lg bg-[var(--crm-primary)] text-[color:var(--crm-on-primary)] text-[13px] font-bold hover:bg-[var(--crm-primary-hover)] active:scale-[0.97] transition">
                 Share on WhatsApp
               </button>
             </div>
@@ -608,7 +609,7 @@ export const InlandBuilder: React.FC = () => {
               starts on a new line. The tier is now a badge ON each card
               (see flattenBandedWall in rateWall.ts) rather than a section
               header above a group of cards. */}
-          <div className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
+          <div className="crm-rate-grid">
             {visibleEntries.map(({ entry, bandId, bandLabel }) => (
               <RateWallCard key={entry.hotelId} entry={entry} preferredPlan={preferredPlan}
                 budget={budgetStatus(entry.cheapestSelling, totalBudget)}

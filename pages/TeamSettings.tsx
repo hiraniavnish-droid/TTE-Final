@@ -1,19 +1,26 @@
+import { PageArt } from '../components/ui/AtlasArt';
+import '../styles/work-areas.css';
+import { TicketsTimedRouting } from '../components/TicketsTimedRouting';
 import TeamRannWebhookSettings from '../components/TeamRannWebhookSettings';
 import SonaliWebhookSettings from '../components/SonaliWebhookSettings';
 import GoogleContactsSettings from '../components/GoogleContactsSettings';
 import MaxAutomationSettings from '../components/MaxAutomationSettings';
 
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { supabase } from '../lib/supabase';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
+import { TabPanel, WorkspaceTabs } from '../components/ui/WorkspaceControls';
 import { User, Shield, Key, Trash2, Plus, Eye, EyeOff, UserPlus, LogOut, UserCog, Check } from 'lucide-react';
 import { cn } from '../utils/helpers';
 import { User as UserType } from '../types';
 import { UserAvatar } from '../components/ui/UserAvatar';
+
+const TeamInsights = lazy(() => import('../components/dashboard/TeamInsights').then(module => ({default:module.TeamInsights})));
 
 interface LeadRoutingRule {
   source_key: 'rannutsav_website' | 'rannutsav_tickets' | 'soubooking';
@@ -40,7 +47,6 @@ interface LeadRoutingConfig {
 const WEBSITE_ROUTES: Array<Pick<LeadRoutingRule, 'source_key' | 'source_label'> & { subtitle: string }> = [
   { source_key: 'soubooking', source_label: 'SOU Booking website', subtitle: 'Leads submitted on soubooking.in' },
   { source_key: 'rannutsav_website', source_label: 'Rann Utsav website', subtitle: 'Leads submitted on rannutsav.in' },
-  { source_key: 'rannutsav_tickets', source_label: 'Rann Utsav Tickets website', subtitle: 'Leads submitted on rannutsavtickets.in' },
 ];
 
 const toConfig = (settings: StoredAutoAssignSettings): LeadRoutingConfig => {
@@ -83,8 +89,9 @@ const LeadRoutingCard: React.FC<{ agents: UserType[] }> = ({ agents }) => {
   const [rotation, setRotation] = useState<RoundRobinSettings>({ enabled: false, employeeIds: [] });
   const [rotationDraft, setRotationDraft] = useState<RoundRobinSettings | null>(null);
   const editedRotation = rotationDraft ?? rotation;
+  const rotationOptions = [...agents, { id: "__unassigned__", name: "Unassigned" }];
   const selectedAgents = editedRotation.employeeIds.flatMap(id => {
-    const agent = agents.find(employee => employee.id === id);
+    const agent = rotationOptions.find(employee => employee.id === id);
     return agent ? [agent] : [];
   });
 
@@ -230,8 +237,8 @@ const LeadRoutingCard: React.FC<{ agents: UserType[] }> = ({ agents }) => {
                   </label>
                   {editedRotation.enabled && (
                     <fieldset className="space-y-1">
-                      <legend className="text-xs font-semibold mb-1">Include employees</legend>
-                      {agents.map(agent => (
+                      <legend className="text-xs font-semibold mb-1">Include in rotation</legend>
+                      {rotationOptions.map(agent => (
                         <label key={agent.id} className="flex items-center gap-2 py-2 text-xs cursor-pointer">
                           <input
                             type="checkbox"
@@ -246,7 +253,7 @@ const LeadRoutingCard: React.FC<{ agents: UserType[] }> = ({ agents }) => {
                           {agent.name}
                         </label>
                       ))}
-                      <p className="text-xs opacity-60">
+                      <p className="text-xs text-[color:var(--crm-muted)]">
                         {selectedAgents.length
                           ? `Rotation order: ${selectedAgents.map(agent => agent.name).join(' → ')}`
                           : 'Select at least one employee to enable round robin.'}
@@ -276,6 +283,16 @@ const LeadRoutingCard: React.FC<{ agents: UserType[] }> = ({ agents }) => {
 export const TeamSettings = () => {
   const { user, users, addUser, removeUser, updateUserPasscode, updateUserPhone, logoutAllDevices } = useAuth();
   const { theme, getTextColor, getInputClass } = useTheme();
+
+  const [params, setParams] = useSearchParams();
+  const selectedSection = params.get('section');
+  const section = selectedSection && ['insights','routing','integrations'].includes(selectedSection) ? selectedSection : 'people';
+  const setSection = (value: string) => setParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (value === 'people') next.delete('section');
+      else next.set('section', value);
+      return next;
+  }, {replace:true});
 
   // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -350,105 +367,123 @@ export const TeamSettings = () => {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
         
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-                <h1 className={cn("text-2xl font-bold tracking-tight", getTextColor())}>Team Management</h1>
-                <p className={cn("text-sm opacity-60 mt-0.5", getTextColor())}>Manage access and permissions for your agency.</p>
-            </div>
+        <div className="work-heading atlas-heading flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div className="atlas-title-line"><PageArt object="gears"/><div>
+                <h1 className={cn("text-2xl font-bold tracking-tight", getTextColor())}>Team settings</h1>
+                <p className="text-sm text-[color:var(--crm-muted)] mt-0.5">Manage access and permissions for your agency.</p>
+            </div></div>
             <Button onClick={() => setIsAddModalOpen(true)} className="shadow-sm">
                 <Plus size={18} strokeWidth={2.5} /> Add New Agent
             </Button>
         </div>
 
-        <LeadRoutingCard agents={users.filter(u => u.role === 'agent')} />
-        <GoogleContactsSettings />
-        {user?.role === 'admin' && <MaxAutomationSettings />}
-        {user?.role === 'admin' && <SonaliWebhookSettings />}
-        {user?.role === 'admin' && <TeamRannWebhookSettings name="Jigar" slug="jigar" />}
-        {user?.role === 'admin' && <TeamRannWebhookSettings name="Prakash" slug="prakash" />}
+        <WorkspaceTabs id="team-settings" label="Team settings sections" value={section} onChange={setSection}
+            options={[{value:'people', label:'People'}, {value:'insights', label:'Team insights'}, {value:'routing', label:'Lead routing'}, {value:'integrations', label:'Integrations'}]} />
 
-        <Card noPadding className="overflow-hidden shadow-[0_8px_30px_-8px_rgba(15,23,42,0.12)]">
-            <div className="overflow-x-auto">
-                <table className={cn("w-full text-left", getTextColor())}>
-                    <thead>
-                        <tr className={cn("text-xs font-bold uppercase tracking-wider opacity-60 border-b", theme === 'light' ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-white/5')}>
-                            <th className="p-5">Name</th>
-                            <th className="p-5">Role</th>
-                            <th className="p-5">Passcode</th>
-                            <th className="p-5">WhatsApp Alerts</th>
-                            <th className="p-5 text-right">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody className={cn("divide-y", theme === 'light' ? 'divide-slate-100' : 'divide-white/5')}>
-                        {users.map((u) => (
-                            <tr key={u.id} className={cn("group transition-colors", theme === 'light' ? 'hover:bg-slate-50' : 'hover:bg-white/5')}>
-                                <td className="p-5 font-bold flex items-center gap-3">
-                                    <UserAvatar name={u.name} size={32} />
-                                    {u.name}
-                                    {u.id === user.id && <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 ml-2">You</span>}
-                                </td>
-                                <td className="p-5">
-                                    <span className={cn(
-                                        "px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider border flex w-fit items-center gap-1.5",
-                                        u.role === 'admin'
-                                            ? (theme === 'light' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white/90 text-slate-900 border-white/90')
-                                            : (theme === 'light' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-white/5 text-white/60 border-white/10')
-                                    )}>
-                                        {u.role === 'admin' ? <Shield size={12} strokeWidth={2.5} /> : <User size={12} strokeWidth={2.5} />}
-                                        {u.role}
-                                    </span>
-                                </td>
-                                <td className="p-5 font-mono text-sm">
-                                    <div className="flex items-center gap-2">
-                                        <span className={visiblePasswords[u.id] ? "" : "blur-sm select-none"}>
-                                            {u.passcode}
-                                        </span>
-                                        <button 
-                                            onClick={() => togglePasswordVisibility(u.id)}
-                                            className="opacity-30 hover:opacity-100 transition-opacity"
-                                        >
-                                            {visiblePasswords[u.id] ? <EyeOff size={14} /> : <Eye size={14} />}
-                                        </button>
-                                    </div>
-                                </td>
-                                <td className="p-5 text-sm">
-                                    {u.phone
-                                        ? <span className="font-mono">{u.phone}</span>
-                                        : <span className="opacity-40 italic text-xs">not set — no alerts</span>}
-                                </td>
-                                <td className="p-5 text-right">
-                                    <div className="flex justify-end gap-2">
-                                        <button
-                                            onClick={() => openEditModal(u)}
-                                            className={cn("p-2 rounded-lg transition-colors", theme === 'light' ? 'hover:bg-slate-100 text-slate-600' : 'hover:bg-white/10 text-white/70')}
-                                            title="Change Passcode"
-                                        >
-                                            <Key size={16} strokeWidth={2.5} />
-                                        </button>
-                                        <button
-                                            onClick={() => handleLogoutEverywhere(u)}
-                                            className={cn("p-2 rounded-lg transition-colors", theme === 'light' ? 'hover:bg-amber-50 text-amber-600' : 'hover:bg-amber-500/15 text-amber-400')}
-                                            title="Log out of all devices"
-                                        >
-                                            <LogOut size={16} strokeWidth={2.5} />
-                                        </button>
-                                        {u.role !== 'admin' && (
-                                            <button 
-                                                onClick={() => handleRemoveUser(u.id)}
-                                                className={cn("p-2 rounded-lg transition-colors", theme === 'light' ? 'hover:bg-red-50 text-red-600' : 'hover:bg-white/10 text-red-400')}
-                                                title="Remove User"
-                                            >
-                                                <Trash2 size={16} />
-                                            </button>
-                                        )}
-                                    </div>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+        <TabPanel id="team-settings" value="insights" active={section}>
+            {section === 'insights' && <Suspense fallback={<p role="status">Opening team insights…</p>}><TeamInsights/></Suspense>}
+        </TabPanel>
+        <TabPanel id="team-settings" value="routing" active={section}>
+            <div className="space-y-4">
+                <LeadRoutingCard agents={users.filter(u => u.role === 'agent')} />
+                <TicketsTimedRouting agents={users.filter(u => u.role === 'agent')} />
             </div>
-        </Card>
+        </TabPanel>
+        <TabPanel id="team-settings" value="integrations" active={section}>
+            <div className="space-y-4">
+                <GoogleContactsSettings />
+                <MaxAutomationSettings />
+                <SonaliWebhookSettings />
+                <TeamRannWebhookSettings name="Jigar" slug="jigar" />
+                <TeamRannWebhookSettings name="Prakash" slug="prakash" />
+            </div>
+        </TabPanel>
+
+        <TabPanel id="team-settings" value="people" active={section}>
+            <Card noPadding className="overflow-hidden shadow-[0_8px_30px_-8px_rgba(15,23,42,0.12)]">
+                <div className="overflow-x-auto">
+                    <table className={cn("team-roster w-full text-left", getTextColor())}>
+                        <thead>
+                            <tr className={cn("text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)] border-b", theme === 'light' ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-white/5')}>
+                                <th className="p-5">Name</th>
+                                <th className="p-5">Role</th>
+                                <th className="p-5">Passcode</th>
+                                <th className="p-5">WhatsApp Alerts</th>
+                                <th className="p-5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody className={cn("divide-y", theme === 'light' ? 'divide-slate-100' : 'divide-white/5')}>
+                            {users.map((u) => (
+                                <tr key={u.id} className={cn("group transition-colors", theme === 'light' ? 'hover:bg-slate-50' : 'hover:bg-white/5')}>
+                                    <td data-label="Name" className="p-5 font-bold flex items-center gap-3">
+                                        <UserAvatar name={u.name} size={32} />
+                                        {u.name}
+                                        {u.id === user.id && <span className="text-[10px] px-2 py-0.5 rounded-full crm-tint-success border border-emerald-500/20 ml-2">You</span>}
+                                    </td>
+                                    <td data-label="Role" className="p-5">
+                                        <span className={cn(
+                                            "px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider border flex w-fit items-center gap-1.5",
+                                            u.role === 'admin'
+                                                ? (theme === 'light' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white/90 text-slate-900 border-white/90')
+                                                : (theme === 'light' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-white/5 text-white/60 border-white/10')
+                                        )}>
+                                            {u.role === 'admin' ? <Shield size={12} strokeWidth={2.5} /> : <User size={12} strokeWidth={2.5} />}
+                                            {u.role}
+                                        </span>
+                                    </td>
+                                    <td data-label="Passcode" className="p-5 font-mono text-sm">
+                                        <div className="flex items-center gap-2">
+                                            <span className={visiblePasswords[u.id] ? "" : "blur-sm select-none"}>
+                                                {visiblePasswords[u.id] ? u.passcode : '••••••'}
+                                            </span>
+                                            <button
+                                                aria-label={`${visiblePasswords[u.id] ? 'Hide' : 'Show'} passcode for ${u.name}`}
+                                                onClick={() => togglePasswordVisibility(u.id)}
+                                                className="rounded-md p-2 text-[color:var(--crm-muted)] hover:text-[color:var(--crm-accent)] transition-colors"
+                                            >
+                                                {visiblePasswords[u.id] ? <EyeOff size={14} /> : <Eye size={14} />}
+                                            </button>
+                                        </div>
+                                    </td>
+                                    <td data-label="WhatsApp alerts" className="p-5 text-sm">
+                                        {u.phone
+                                            ? <span className="font-mono">{u.phone}</span>
+                                            : <span className="text-[color:var(--crm-muted)] italic text-xs">not set — no alerts</span>}
+                                    </td>
+                                    <td data-label="Actions" className="p-5 text-right">
+                                        <div className="flex justify-end gap-2">
+                                            <button
+                                                onClick={() => openEditModal(u)}
+                                                className={cn("p-2 rounded-lg transition-colors", theme === 'light' ? 'hover:bg-slate-100 text-slate-600' : 'hover:bg-white/10 text-white/70')}
+                                                title="Change Passcode"
+                                            >
+                                                <Key size={16} strokeWidth={2.5} />
+                                            </button>
+                                            <button
+                                                onClick={() => handleLogoutEverywhere(u)}
+                                                className={cn("p-2 rounded-lg transition-colors", theme === 'light' ? 'hover:bg-amber-50 text-amber-600' : 'hover:bg-amber-500/15 text-amber-400')}
+                                                title="Log out of all devices"
+                                            >
+                                                <LogOut size={16} strokeWidth={2.5} />
+                                            </button>
+                                            {u.role !== 'admin' && (
+                                                <button
+                                                    onClick={() => handleRemoveUser(u.id)}
+                                                    className={cn("p-2 rounded-lg transition-colors", theme === 'light' ? 'hover:bg-red-50 text-red-600' : 'hover:bg-white/10 text-red-400')}
+                                                    title="Remove User"
+                                                >
+                                                    <Trash2 size={16} />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </Card>
+        </TabPanel>
 
         {/* Add User Modal */}
         <Modal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} title="Add New Agent">
@@ -457,7 +492,7 @@ export const TeamSettings = () => {
                     <div className={cn("w-16 h-16 rounded-full flex items-center justify-center mb-3", theme === 'light' ? 'bg-slate-100 text-slate-700 ring-1 ring-slate-200/70' : 'bg-white/10 text-white')}>
                         <UserPlus size={32} strokeWidth={2} />
                     </div>
-                    <p className={cn("text-sm opacity-60", getTextColor())}>Create a new profile for a team member.</p>
+                    <p className={cn("text-sm text-[color:var(--crm-muted)]", getTextColor())}>Create a new profile for a team member.</p>
                 </div>
 
                 <div className="space-y-1.5">

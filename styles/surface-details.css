@@ -1,0 +1,186 @@
+:root {
+  --crm-detail-dot: #29589b42;
+  --crm-detail-line: #29589b33;
+  --crm-detail-wash: #3171bc10;
+}
+
+[data-theme="dark"] {
+  --crm-detail-dot: #a8caff54;
+  --crm-detail-line: #a8caff40;
+  --crm-detail-wash: #9fc3ff11;
+}
+
+/* Local texture leaves the centre of data and action cards clear. */
+:is(.atlas-page-mark, .atlas-heading, .crm-lead-toolbar, .field-progress, .field-next) {
+  position: relative;
+  isolation: isolate;
+}
+
+:is(.atlas-page-mark, .atlas-heading, .crm-lead-toolbar, .field-progress, .field-next)::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.atlas-page-mark::before {
+  inset: 0;
+  background: radial-gradient(circle, var(--crm-detail-dot) 1px, transparent 1.3px) 1px 1px / 6px 6px;
+  mask-image: radial-gradient(ellipse at 96% 4%, #000, transparent 67%);
+}
+
+:is(.atlas-heading, .crm-lead-toolbar, .field-progress)::before {
+  inset: 0 0 0 auto;
+  width: min(43%, 260px);
+  background:
+    radial-gradient(circle, var(--crm-detail-dot) 1px, transparent 1.45px) right 10px top 10px / 10px 10px,
+    linear-gradient(120deg, transparent, var(--crm-detail-wash));
+  mask-image: radial-gradient(ellipse at 100% 0%, #000 17%, transparent 72%);
+}
+
+.field-next::before {
+  inset: auto 12px 12px auto;
+  width: min(30%, 160px);
+  height: 43px;
+  background: repeating-linear-gradient(135deg, var(--crm-detail-line) 0 1px, transparent 1px 6px);
+  mask-image: radial-gradient(ellipse at 100% 100%, #000, transparent 72%);
+}
+
+/* The line and waypoint mark destination artwork on travel surfaces. */
+.itinerary-feature-copy::before, .kutch-feature::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(49%, 260px);
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 75% 22%, var(--crm-detail-dot) 0 2px, transparent 2.5px 5px, var(--crm-detail-line) 5.5px 6.5px, transparent 7px),
+    repeating-radial-gradient(ellipse at 110% 103%, transparent 0 13px, var(--crm-detail-line) 14px 15px, transparent 16px 23px);
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+
+.kutch-feature::after {
+  --crm-detail-line: #a8caff45;
+  --crm-detail-dot: #c2daff9c;
+  width: min(48%, 400px);
+}
+
+.desk-brief::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -1;
+  width: min(56%, 620px);
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, transparent 23px, #c2dcff28 24px),
+    linear-gradient(90deg, transparent 23px, #c2dcff28 24px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at 100% 24%, #000 0%, transparent 65%);
+}
+
+.brief-atlas-ring::after {
+  content: '';
+  position: absolute;
+  right: 5%;
+  top: 18%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c3dcff;
+  box-shadow: 0 0 0 4px #b9d6ff36, 0 0 12px #95c5ff84;
+}
+
+.entry-atlas::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 auto auto;
+  width: 42%;
+  height: 37%;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(circle, #f5faff8c 1px, transparent 1.35px) 4px 4px / 12px 12px;
+  mask-image: radial-gradient(ellipse at 95% 9%, #000, transparent 73%);
+}
+
+@media (forced-colors: active) {
+  .atlas-page-mark::before, .atlas-heading::before, .crm-lead-toolbar::before,
+  .field-progress::before, .field-next::before, .itinerary-feature-copy::before,
+  .kutch-feature::after, .desk-brief::after, .brief-atlas-ring::after, .entry-atlas::before {
+    display: none;
+  }
+}
+
+/* Day and Night borrow the daily brief's palette on selected workspace surfaces. */
+:root {
+  --atlas-feature-background: radial-gradient(ellipse at 94% 0%, #2b4b79, transparent 70%), #142947;
+  --atlas-feature-ink: #edf4ff;
+  --atlas-feature-muted: #bed1ea;
+  --atlas-feature-line: #52739e;
+  --atlas-feature-action: #b6d1f6;
+  --atlas-feature-wash: radial-gradient(ellipse at 4% 0%, #e1edff, transparent 76%), var(--crm-surface);
+  --atlas-feature-wash-edge: #c3d5ed;
+  --atlas-task-surface: #edf4ff;
+}
+:root[data-theme="dark"] {
+  --atlas-feature-background: radial-gradient(ellipse at 95% 0%, #2a466d, transparent 72%), #142844;
+  --atlas-feature-wash: radial-gradient(ellipse at 4% 0%, #223e66, transparent 75%), var(--crm-surface);
+  --atlas-feature-wash-edge: #3d577b;
+  --atlas-task-surface: #1b3152;
+}
+
+:root:not([data-appearance="luxe"]) :is(.field-workspace .field-next, .field-reports .desk-bookings .crm-kpi) {
+  --crm-text: var(--atlas-feature-ink);
+  --crm-muted: var(--atlas-feature-muted);
+  --crm-border: var(--atlas-feature-line);
+  --crm-accent: var(--atlas-feature-action);
+  position: relative;
+  isolation: isolate;
+  color: var(--crm-text);
+  border-color: var(--atlas-feature-line);
+  background: var(--atlas-feature-background);
+}
+:root:not([data-appearance="luxe"]) .field-workspace .field-next {
+  --crm-primary: var(--atlas-feature-action);
+  --crm-primary-hover: #d0e2ff;
+  --crm-on-primary: #172e50;
+  --crm-accent-soft: #28476e;
+  border-inline-start-width: 1px;
+}
+:root:not([data-appearance="luxe"]) .field-workspace .field-next .is-due {
+  color: #ffe0b2;
+  background: #51391f;
+  border-color: #886744;
+}
+:root:not([data-appearance="luxe"]) :is(.field-next, .desk-bookings .crm-kpi)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: min(55%, 310px);
+  height: auto;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: repeating-radial-gradient(ellipse at 90% -35%, transparent 0 16px, #b8d4ff26 17px, transparent 18px 22px);
+  mask-image: radial-gradient(ellipse at 100% 5%, #000 8%, transparent 73%);
+}
+:root:not([data-appearance="luxe"]) .field-reports .desk-bookings .crm-kpi-title > svg { color: var(--atlas-feature-action); }
+:root:not([data-appearance="luxe"]) .field-reports .desk-bookings .crm-kpi-caption .text-emerald-600 { color: #b4e3cc; }
+:root:not([data-appearance="luxe"]) .field-reports .desk-bookings .crm-kpi-caption .text-rose-600 { color: #ffd1d5; }
+
+:root:not([data-appearance="luxe"]) :is(.lead-workspace .crm-lead-toolbar, .lead-record .lead-identity-card) {
+  background: var(--atlas-feature-wash);
+  border-color: var(--atlas-feature-wash-edge);
+}
+:root:not([data-appearance="luxe"]) .field-workspace .field-progress {
+  background: var(--atlas-task-surface);
+  border-color: var(--atlas-feature-wash-edge);
+}
+:root:not([data-appearance="luxe"]) .field-workspace .field-progress::before { display: none; }
+@media (forced-colors: active) {
+  :root:not([data-appearance="luxe"]) :is(.field-next, .desk-bookings .crm-kpi)::before { display: none; }
+}
