@@ -457,6 +457,11 @@ const SessionLeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const updateLeadStatus = async (id: string, status: LeadStatus, customLog?: string, expectedStatus?: LeadStatus) => {
     const currentLead = internalLeads.find(l => l.id === id);
     const oldStatus = currentLead?.status;
+
+    if (oldStatus === 'Won' && status !== 'Won') {
+        if (!window.confirm(`Move this lead from Won to ${status}?`)) return;
+    }
+
     const newTimestamp = new Date().toISOString();
 
     // Moving a deal to Won is a sales-attribution event — confirm which month it'll be
