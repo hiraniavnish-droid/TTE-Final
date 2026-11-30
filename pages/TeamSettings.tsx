@@ -10,7 +10,7 @@ import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { supabase } from '../lib/supabase';
+import { staffAuthorization, supabase } from '../lib/supabase';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
@@ -306,6 +306,11 @@ export const TeamSettings = () => {
   const [newPasscode, setNewPasscode] = useState('');
   const [editPasscode, setEditPasscode] = useState('');
   const [editPhone, setEditPhone] = useState('');
+  const [shownPasscode, setShownPasscode] = useState<string | null>(null);
+  const [revealState, setRevealState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const revealRequest = React.useRef<AbortController | null>(null);
+
+  useEffect(() => () => revealRequest.current?.abort(), []);
 
   // Protect the route logic (Optional strictly here since Layout handles it, but good practice)
   if (user?.role !== 'admin') {
@@ -319,6 +324,41 @@ export const TeamSettings = () => {
           setNewName('');
           setNewPasscode('');
           setIsAddModalOpen(false);
+      }
+  };
+
+  const closeEditModal = () => {
+      revealRequest.current?.abort();
+      setShownPasscode(null);
+      setRevealState('idle');
+      setEditPasscode('');
+      setIsEditModalOpen(false);
+  };
+
+  const revealPasscode = async () => {
+      if (!selectedUser || revealState === 'loading') return;
+      if (shownPasscode !== null) {
+          setShownPasscode(null);
+          return;
+      }
+      const request = new AbortController();
+      revealRequest.current = request;
+      setRevealState('loading');
+      try {
+          const response = await fetch('/api/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...staffAuthorization() },
+              body: JSON.stringify({ action: 'reveal_employee_passcode', employeeId: selectedUser.id }),
+              signal: request.signal,
+          });
+          if (!response.ok) throw new Error('Could not reveal passcode');
+          const data = await response.json();
+          if (!request.signal.aborted) {
+              setShownPasscode(String(data.passcode ?? ''));
+              setRevealState('idle');
+          }
+      } catch {
+          if (!request.signal.aborted) setRevealState('error');
       }
   };
 
@@ -336,7 +376,7 @@ export const TeamSettings = () => {
           if ((selectedUser.phone || '') !== editPhone.trim()) {
               updateUserPhone(selectedUser.id, editPhone.trim());
           }
-          setIsEditModalOpen(false);
+          closeEditModal();
           setSelectedUser(null);
       }
   };
@@ -501,12 +541,19 @@ export const TeamSettings = () => {
         </Modal>
 
         {/* Edit Passcode Modal */}
-        <Modal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} title="Update employee">
+        <Modal isOpen={isEditModalOpen} onClose={closeEditModal} title="Update employee">
             <form onSubmit={handleUpdatePasscode} className="space-y-5">
                 <p className={cn("text-sm opacity-70", getTextColor())}>
                     Update the details for <span className="font-bold">{selectedUser?.name}</span>. Leave the passcode blank to keep it.
                 </p>
 
+                <div className="flex flex-wrap items-center gap-3">
+                    <Button type="button" variant="secondary" size="sm" onClick={() => void revealPasscode()} disabled={revealState === 'loading'}>
+                        {shownPasscode !== null ? 'Hide passcode' : 'Show current passcode'}
+                    </Button>
+                    {shownPasscode !== null && <span className="font-mono break-all">{shownPasscode || 'No passcode set'}</span>}
+                    {revealState === 'error' && <span role="alert">Could not show the passcode. Sign in again and retry.</span>}
+                </div>
                 <div className="space-y-1.5">
                     <label className={cn("text-xs font-bold uppercase opacity-60", getTextColor())}>New Passcode</label>
                     <input
