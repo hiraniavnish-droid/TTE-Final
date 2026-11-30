@@ -18,7 +18,7 @@ import { TabPanel, WorkspaceTabs } from '../components/ui/WorkspaceControls';
 import { User, Shield, Key, Trash2, Plus, UserPlus, LogOut, UserCog, Check } from 'lucide-react';
 import { cn } from '../utils/helpers';
 import { User as UserType } from '../types';
-import { UserAvatar } from '../components/ui/UserAvatar';
+import { StaffAvatar } from '../components/ui/UserAvatar';
 
 const TeamInsights = lazy(() => import('../components/dashboard/TeamInsights').then(module => ({default:module.TeamInsights})));
 
@@ -447,7 +447,7 @@ export const TeamSettings = () => {
                             {users.map((u) => (
                                 <tr key={u.id} className={cn("group transition-colors", theme === 'light' ? 'hover:bg-slate-50' : 'hover:bg-white/5')}>
                                     <td data-label="Name" className="p-5 font-bold flex items-center gap-3">
-                                        <UserAvatar name={u.name} size={32} />
+                                        <StaffAvatar name={u.name} size={32} />
                                         {u.name}
                                         {u.id === user.id && <span className="text-[10px] px-2 py-0.5 rounded-full crm-tint-success border border-emerald-500/20 ml-2">You</span>}
                                     </td>

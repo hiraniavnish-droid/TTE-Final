@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Lead } from '../../types';
 import { Portrait, leadPortraitId } from './Portrait';
+import { loginProfiles } from '../../lib/staffProfiles';
 import { UserRound } from 'lucide-react';
 
 interface UserAvatarProps {
@@ -29,4 +30,11 @@ export function UserAvatar({name, size = 32, className = '', seed = name, select
 export function LeadAvatar({ lead, size, className }: { lead: Lead; size?: number; className?: string }) {
   return <UserAvatar name={lead.name} seed={lead.id} size={size} className={className}
     selectedPortrait={leadPortraitId(lead.id, lead.contact?.portraitId)}/>;
+}
+
+
+export function StaffAvatar({ name, size, className }: Pick<UserAvatarProps, 'name' | 'size' | 'className'>) {
+  const profile = loginProfiles.find(({ name: account }) => account.toLowerCase() === name.trim().toLowerCase());
+  return <UserAvatar name={name} size={size} className={className}
+    selectedPortrait={profile?.placeholderPortrait} imageSrc={profile?.portraitSrc} />;
 }

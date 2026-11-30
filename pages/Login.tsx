@@ -8,7 +8,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { BrandLogo, BrandMotif } from '../components/ui/BrandLogo';
 import { AtlasArt } from '../components/ui/AtlasArt';
 import { UserAvatar } from '../components/ui/UserAvatar';
-import { loginProfiles } from './login-profiles';
+import { loginProfiles } from '../lib/staffProfiles';
 import './login.css';
 
 const appearanceIcons = { light: Sun, dark: Moon, luxe: Diamond, system: Monitor };
