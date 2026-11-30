@@ -1,4 +1,3 @@
-import { verifyAttendanceSession } from './attendance';
 // ============================================================
 // Vercel Serverless Function — passcode login
 // POST /api/login { passcode, accountName? } → { user, token }
@@ -15,6 +14,22 @@ const SUPABASE_URL = process.env.SUPABASE_URL || '';
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const JWT_SECRET = process.env.SUPABASE_JWT_SECRET || '';
 const SESSION_DAYS = 30;
+
+function verifyAdminSession(header: string | undefined, secret: string) {
+  try {
+    if (!secret || !/^Bearer /i.test(header || '')) return null;
+    const parts = header!.slice(7).trim().split('.');
+    if (parts.length !== 3) return null;
+    const [head, body, signature] = parts;
+    if (JSON.parse(Buffer.from(head, 'base64url').toString()).alg !== 'HS256') return null;
+    const expected = crypto.createHmac('sha256', secret).update(`${head}.${body}`).digest();
+    const received = Buffer.from(signature, 'base64url');
+    if (received.length !== expected.length || !crypto.timingSafeEqual(received, expected)) return null;
+    const claims = JSON.parse(Buffer.from(body, 'base64url').toString());
+    if (!Number.isFinite(claims.exp) || claims.exp * 1000 <= Date.now() || !claims.app_user_id || claims.app_role !== 'admin' || !Number.isInteger(claims.session_version)) return null;
+    return { id: String(claims.app_user_id), version: claims.session_version };
+  } catch { return null; }
+}
 
 function corsOrigin(origin: string): string | null {
   if (!origin) return null;
@@ -66,7 +81,7 @@ export default async function handler(req: any, res: any) {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
     if (body.action === 'reveal_employee_passcode') {
-      const session = verifyAttendanceSession(req.headers?.authorization, JWT_SECRET);
+      const session = verifyAdminSession(req.headers?.authorization, JWT_SECRET);
       if (!session) return res.status(401).json({ error: 'Sign in again to view a passcode.' });
       const id = typeof body.employeeId === 'string' ? body.employeeId : '';
       if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) return res.status(400).json({ error: 'Invalid employee.' });

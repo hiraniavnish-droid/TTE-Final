@@ -110,27 +110,24 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, [user]);
 
   const login = async (passcode: string, accountName?: string): Promise<boolean> => {
-    try {
-      const res = await fetchWithTimeout(`${API_BASE}/api/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passcode, accountName }),
-      }, 20_000);
-      if (!res.ok) return false;
-      const { user: u, token } = await res.json();
-      if (!u || !token) return false;
+    const res = await fetchWithTimeout(`${API_BASE}/api/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passcode, accountName }),
+    }, 20_000);
+    if (res.status >= 500) throw new Error('Sign-in service unavailable');
+    if (!res.ok) return false;
+    const { user: u, token } = await res.json();
+    if (!u || !token) return false;
 
-      const matchedUser: User = { id: u.id, name: u.name, role: u.role, passcode: '' };
-      const expiryTime = new Date().getTime() + 30 * 24 * 60 * 60 * 1000;
-      localStorage.setItem(TTE_TOKEN_KEY, token);
-      localStorage.setItem('voyageos_user', JSON.stringify(matchedUser));
-      localStorage.setItem('is_authenticated', 'true');
-      localStorage.setItem('auth_expiry', expiryTime.toString());
-      reopenSession('#/');
-      return true;
-    } catch {
-      return false;
-    }
+    const matchedUser: User = { id: u.id, name: u.name, role: u.role, passcode: '' };
+    const expiryTime = new Date().getTime() + 30 * 24 * 60 * 60 * 1000;
+    localStorage.setItem(TTE_TOKEN_KEY, token);
+    localStorage.setItem('voyageos_user', JSON.stringify(matchedUser));
+    localStorage.setItem('is_authenticated', 'true');
+    localStorage.setItem('auth_expiry', expiryTime.toString());
+    reopenSession('#/');
+    return true;
   };
 
   const logout = () => {
