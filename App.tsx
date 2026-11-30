@@ -43,6 +43,9 @@ const ProtectedRoute = () => {
   return <Outlet />;
 };
 
+const AdminRoute = () => useAuth().user?.role === 'admin' ? <Outlet /> : <Navigate to="/" replace />;
+const AttendanceRoute = () => useAuth().user?.role === 'finance' ? <Navigate to="/" replace /> : <Attendance />;
+
 function App() {
   return (
     <AppErrorBoundary>
@@ -78,13 +81,13 @@ function App() {
                       <Route path="rajarshi-builder/packages" element={<RajarshiReadyPackages />} />
                       <Route path="inland-builder" element={<InlandBuilder />} />
                       <Route path="availability" element={<Availability />} />
-                      <Route path="attendance" element={<Attendance />} />
+                      <Route path="attendance" element={<AttendanceRoute />} />
                       <Route path="payments" element={<Payments />} />
                       <Route path="blocked-rates" element={<BlockedRates />} />
                       <Route path="suppliers" element={<Suppliers />} />
                       <Route path="customers" element={<Customers />} />
                       <Route path="reminders" element={<Reminders />} />
-                      <Route path="team-settings" element={<TeamSettings />} />
+                      <Route element={<AdminRoute />}><Route path="team-settings" element={<TeamSettings />} /></Route>
                       <Route path="quote-trainer" element={<QuoteTrainerPractice />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Route>

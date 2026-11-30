@@ -11,6 +11,15 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 // apikey. No token (logged out) → anon, which RLS blocks — but the login screen
 // makes no data calls, so that's fine.
 export const TTE_TOKEN_KEY = 'tte_token';
+export function staffAuthorization(): Record<string, string> {
+  try {
+    const token = localStorage.getItem(TTE_TOKEN_KEY);
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
 const storedToken = (() => {
   try { return localStorage.getItem(TTE_TOKEN_KEY) || null; } catch { return null; }
 })();

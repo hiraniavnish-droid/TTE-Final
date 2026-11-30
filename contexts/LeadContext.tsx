@@ -255,7 +255,7 @@ const SessionLeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   const visibleLeads = useMemo(() => {
       if (!user) return [];
-      if (user.role === 'admin') return internalLeads;
+      if (user.role === 'admin' || user.role === 'finance') return internalLeads;
       return internalLeads.filter(l => l.assignedTo === user.name);
   }, [user, internalLeads]);
 

@@ -1,3 +1,4 @@
+import { staffAuthorization } from '../lib/supabase';
 import { fetchWithTimeout } from '../lib/fetchWithTimeout';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -28,7 +29,7 @@ export interface RawPaymentRecord {
 // for cash-basis (paid-date-scoped) reporting on the Dashboard.
 let pendingSummary: Promise<any> | null = null;
 function fetchSummary() {
-  if (!pendingSummary) pendingSummary = fetchWithTimeout(`${API_BASE}/api/razorpay-link?skipRefresh=1`, {}, 20_000)
+  if (!pendingSummary) pendingSummary = fetchWithTimeout(`${API_BASE}/api/razorpay-link?skipRefresh=1`, { headers: staffAuthorization() }, 20_000)
     .then(response => { if (!response.ok) throw new Error('Payment summary unavailable'); return response.json(); })
     .finally(() => { pendingSummary = null; });
   return pendingSummary;

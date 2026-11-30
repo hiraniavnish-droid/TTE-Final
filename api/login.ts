@@ -1,3 +1,4 @@
+import { verifyAttendanceSession } from './attendance';
 // ============================================================
 // Vercel Serverless Function — passcode login
 // POST /api/login { passcode, accountName? } → { user, token }
@@ -52,8 +53,9 @@ export default async function handler(req: any, res: any) {
   const allowed = corsOrigin(req.headers?.origin || '');
   if (allowed) res.setHeader('Access-Control-Allow-Origin', allowed);
   res.setHeader('Vary', 'Origin');
+  res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Access-Control-Allow-Methods', 'POST,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed.' });
 
@@ -63,6 +65,25 @@ export default async function handler(req: any, res: any) {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    if (body.action === 'reveal_employee_passcode') {
+      const session = verifyAttendanceSession(req.headers?.authorization, JWT_SECRET);
+      if (!session) return res.status(401).json({ error: 'Sign in again to view a passcode.' });
+      const id = typeof body.employeeId === 'string' ? body.employeeId : '';
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) return res.status(400).json({ error: 'Invalid employee.' });
+      const headers = { apikey: SUPABASE_SERVICE_KEY, Authorization: `Bearer ${SUPABASE_SERVICE_KEY}` };
+      const actorResponse = await fetch(`${SUPABASE_URL}/rest/v1/users?id=eq.${encodeURIComponent(session.id)}&select=role,session_version&limit=1`, { headers });
+      if (!actorResponse.ok) return res.status(503).json({ error: 'Could not check your access.' });
+      const [actor] = await actorResponse.json();
+      if (actor?.role !== 'admin' || Number(actor.session_version) !== session.version) {
+        return res.status(403).json({ error: 'Only an administrator can view passcodes.' });
+      }
+      const employeeResponse = await fetch(`${SUPABASE_URL}/rest/v1/users?id=eq.${encodeURIComponent(id)}&select=passcode&limit=1`, { headers });
+      if (!employeeResponse.ok) return res.status(503).json({ error: 'Could not load the passcode.' });
+      const [employee] = await employeeResponse.json();
+      if (!employee) return res.status(404).json({ error: 'Employee not found.' });
+      return res.status(200).json({ passcode: employee.passcode });
+    }
+
     const passcode = String(body.passcode || '');
     if (!passcode) return res.status(400).json({ error: 'Passcode required.' });
     const accountName = typeof body.accountName === 'string' ? body.accountName.trim().toLowerCase() : '';

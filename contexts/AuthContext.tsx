@@ -25,11 +25,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 // In `vite dev` there is no local serverless runtime, so hit the deployed API.
 const API_BASE = (import.meta as any).env?.DEV ? 'https://ttecrm.vercel.app' : '';
 
-const DEFAULT_USERS: User[] = [
-  { id: '1', name: 'Admin', role: 'admin', passcode: 'admin999' },
-  { id: '2', name: 'Sonali', role: 'agent', passcode: 'sonali123' },
-  { id: '3', name: 'Vraj', role: 'agent', passcode: 'vraj123' },
-];
+
 
 // Read-only decode of a JWT's payload — no signature check (Supabase already validates that
 // server-side on every request); this is purely for the client to read its own claims.
@@ -52,7 +48,7 @@ const getStoredUser = (): User | null => {
     const claims = token ? decodeJwtPayload(token) : null;
     if (token && claims?.exp && claims.exp * 1000 > now && isAuth && storedUser && expiry && parseInt(expiry) > now) {
       const parsed = JSON.parse(storedUser);
-      return parsed && typeof parsed.id === 'string' && typeof parsed.name === 'string' && ['admin', 'agent'].includes(parsed.role) ? parsed : null;
+      return parsed && typeof parsed.id === 'string' && typeof parsed.name === 'string' && ['admin', 'agent', 'finance'].includes(parsed.role) ? { ...parsed, passcode: '' } : null;
     }
   } catch {}
   return null;
@@ -60,7 +56,10 @@ const getStoredUser = (): User | null => {
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user] = useState<User | null>(getStoredUser);
-  const [users, setUsers] = useState<User[]>(DEFAULT_USERS);
+  const [users, setUsers] = useState<User[]>([]);
+  useEffect(() => {
+    if (user) localStore.setItem('voyageos_user', JSON.stringify(user));
+  }, [user]);
 
   // Load the team list — only when authenticated (RLS blocks anonymous reads).
   useEffect(() => {
@@ -68,10 +67,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     const init = async () => {
       const { data, error } = await supabase
         .from('users')
-        .select('*')
+        .select('id,name,role,phone')
         .order('created_at', { ascending: true });
       if (!error && data && data.length > 0) {
-        setUsers(data.map((u: any) => ({ id: u.id, name: u.name, role: u.role, passcode: u.passcode, phone: u.phone || '' })));
+        setUsers(data.map((u: any) => ({ id: u.id, name: u.name, role: u.role, passcode: '', phone: u.phone || '' })));
       }
     };
     init();
@@ -121,7 +120,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       const { user: u, token } = await res.json();
       if (!u || !token) return false;
 
-      const matchedUser: User = { id: u.id, name: u.name, role: u.role, passcode };
+      const matchedUser: User = { id: u.id, name: u.name, role: u.role, passcode: '' };
       const expiryTime = new Date().getTime() + 30 * 24 * 60 * 60 * 1000;
       localStorage.setItem(TTE_TOKEN_KEY, token);
       localStorage.setItem('voyageos_user', JSON.stringify(matchedUser));

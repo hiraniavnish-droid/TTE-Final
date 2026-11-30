@@ -52,7 +52,7 @@ export const Layout = () => {
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => localStore.getItem('tte:sidebar-collapsed') === 'true');
   useReminderNotifications();
-  const navItems = navigation.filter(item => !item.admin || user?.role === 'admin');
+  const navItems = navigation.filter(item => (!item.admin || user?.role === 'admin') && (item.path !== '/attendance' || user?.role !== 'finance'));
   const active = (path: string) => path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
   const current = navItems.find(item => active(item.path));
   const pageTitle = location.pathname.startsWith('/leads/') ? 'Lead details' : current?.label || 'Quotation workspace';
@@ -124,7 +124,7 @@ export const Layout = () => {
         <div className="crm-sidebar-footer">
           <button className="travel-rail-account" onClick={openWorkspaceMenu} aria-label="Open account and workspace menu" aria-haspopup="dialog" aria-expanded={menuOpen} title="Account and workspace menu">
             <UserAvatar name={user?.name || 'Expert'} size={29}/>{!collapsed && <span className="travel-rail-account-copy">
-              <strong>{user?.name}</strong><small>{user?.role === 'admin' ? 'Administrator' : 'Travel consultant'}</small>
+              <strong>{user?.name}</strong><small>{user?.role === 'admin' ? 'Administrator' : user?.role === 'finance' ? 'Finance' : 'Travel consultant'}</small>
             </span>}
           </button>
           <button type="button" className="crm-icon-button" onClick={openAppearance} aria-label="Choose appearance" title="Choose appearance" aria-haspopup="dialog" aria-expanded={appearanceOpen}><ThemeIcon size={17} aria-hidden="true"/></button>
@@ -169,7 +169,7 @@ export const Layout = () => {
         <AppearanceControl showLabel={false}/>
       </Modal>
       <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title="Your workspace">
-        <div className="crm-menu-account"><UserAvatar name={user?.name || 'Expert'} size={40}/><div><strong>{user?.name}</strong><p>{user?.role === 'admin' ? 'Administrator' : 'Travel consultant'}</p></div></div>
+        <div className="crm-menu-account"><UserAvatar name={user?.name || 'Expert'} size={40}/><div><strong>{user?.name}</strong><p>{user?.role === 'admin' ? 'Administrator' : user?.role === 'finance' ? 'Finance' : 'Travel consultant'}</p></div></div>
         <nav className="crm-menu-sections" aria-label="All workspace sections">
           {['Workspace', 'Sales tools', 'Operations'].map(group => <section key={group}>
             <h3>{group}</h3>

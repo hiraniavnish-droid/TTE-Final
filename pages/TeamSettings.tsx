@@ -10,12 +10,12 @@ import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { supabase } from '../lib/supabase';
+import { staffAuthorization, supabase } from '../lib/supabase';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { TabPanel, WorkspaceTabs } from '../components/ui/WorkspaceControls';
-import { User, Shield, Key, Trash2, Plus, Eye, EyeOff, UserPlus, LogOut, UserCog, Check } from 'lucide-react';
+import { User, Shield, Key, Trash2, Plus, UserPlus, LogOut, UserCog, Check } from 'lucide-react';
 import { cn } from '../utils/helpers';
 import { User as UserType } from '../types';
 import { UserAvatar } from '../components/ui/UserAvatar';
@@ -300,25 +300,22 @@ export const TeamSettings = () => {
   
   // State for actions
   const [selectedUser, setSelectedUser] = useState<UserType | null>(null);
-  const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
   
   // Form States
   const [newName, setNewName] = useState('');
   const [newPasscode, setNewPasscode] = useState('');
   const [editPasscode, setEditPasscode] = useState('');
   const [editPhone, setEditPhone] = useState('');
+  const [shownPasscode, setShownPasscode] = useState<string | null>(null);
+  const [revealState, setRevealState] = useState<'idle' | 'loading' | 'error'>('idle');
+  const revealRequest = React.useRef<AbortController | null>(null);
+
+  useEffect(() => () => revealRequest.current?.abort(), []);
 
   // Protect the route logic (Optional strictly here since Layout handles it, but good practice)
   if (user?.role !== 'admin') {
       return <div className="p-8 text-center opacity-50">Access Denied</div>;
   }
-
-  const togglePasswordVisibility = (id: string) => {
-      setVisiblePasswords(prev => ({
-          ...prev,
-          [id]: !prev[id]
-      }));
-  };
 
   const handleAddUser = (e: React.FormEvent) => {
       e.preventDefault();
@@ -330,21 +327,56 @@ export const TeamSettings = () => {
       }
   };
 
+  const closeEditModal = () => {
+      revealRequest.current?.abort();
+      setShownPasscode(null);
+      setRevealState('idle');
+      setEditPasscode('');
+      setIsEditModalOpen(false);
+  };
+
+  const revealPasscode = async () => {
+      if (!selectedUser || revealState === 'loading') return;
+      if (shownPasscode !== null) {
+          setShownPasscode(null);
+          return;
+      }
+      const request = new AbortController();
+      revealRequest.current = request;
+      setRevealState('loading');
+      try {
+          const response = await fetch('/api/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', ...staffAuthorization() },
+              body: JSON.stringify({ action: 'reveal_employee_passcode', employeeId: selectedUser.id }),
+              signal: request.signal,
+          });
+          if (!response.ok) throw new Error('Could not reveal passcode');
+          const data = await response.json();
+          if (!request.signal.aborted) {
+              setShownPasscode(String(data.passcode ?? ''));
+              setRevealState('idle');
+          }
+      } catch {
+          if (!request.signal.aborted) setRevealState('error');
+      }
+  };
+
   const openEditModal = (u: UserType) => {
       setSelectedUser(u);
-      setEditPasscode(u.passcode);
+      setEditPasscode('');
       setEditPhone(u.phone || '');
       setIsEditModalOpen(true);
   };
 
   const handleUpdatePasscode = (e: React.FormEvent) => {
       e.preventDefault();
-      if (selectedUser && editPasscode) {
-          updateUserPasscode(selectedUser.id, editPasscode);
+      if (selectedUser) {
+          if (editPasscode.trim()) updateUserPasscode(selectedUser.id, editPasscode);
           if ((selectedUser.phone || '') !== editPhone.trim()) {
               updateUserPhone(selectedUser.id, editPhone.trim());
           }
-          setIsEditModalOpen(false);
+          closeEditModal();
           setSelectedUser(null);
       }
   };
@@ -407,7 +439,6 @@ export const TeamSettings = () => {
                             <tr className={cn("text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)] border-b", theme === 'light' ? 'border-slate-200 bg-slate-50' : 'border-white/10 bg-white/5')}>
                                 <th className="p-5">Name</th>
                                 <th className="p-5">Role</th>
-                                <th className="p-5">Passcode</th>
                                 <th className="p-5">WhatsApp Alerts</th>
                                 <th className="p-5 text-right">Actions</th>
                             </tr>
@@ -430,20 +461,6 @@ export const TeamSettings = () => {
                                             {u.role === 'admin' ? <Shield size={12} strokeWidth={2.5} /> : <User size={12} strokeWidth={2.5} />}
                                             {u.role}
                                         </span>
-                                    </td>
-                                    <td data-label="Passcode" className="p-5 font-mono text-sm">
-                                        <div className="flex items-center gap-2">
-                                            <span className={visiblePasswords[u.id] ? "" : "blur-sm select-none"}>
-                                                {visiblePasswords[u.id] ? u.passcode : '••••••'}
-                                            </span>
-                                            <button
-                                                aria-label={`${visiblePasswords[u.id] ? 'Hide' : 'Show'} passcode for ${u.name}`}
-                                                onClick={() => togglePasswordVisibility(u.id)}
-                                                className="rounded-md p-2 text-[color:var(--crm-muted)] hover:text-[color:var(--crm-accent)] transition-colors"
-                                            >
-                                                {visiblePasswords[u.id] ? <EyeOff size={14} /> : <Eye size={14} />}
-                                            </button>
-                                        </div>
                                     </td>
                                     <td data-label="WhatsApp alerts" className="p-5 text-sm">
                                         {u.phone
@@ -524,18 +541,26 @@ export const TeamSettings = () => {
         </Modal>
 
         {/* Edit Passcode Modal */}
-        <Modal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} title="Update Passcode">
+        <Modal isOpen={isEditModalOpen} onClose={closeEditModal} title="Update employee">
             <form onSubmit={handleUpdatePasscode} className="space-y-5">
                 <p className={cn("text-sm opacity-70", getTextColor())}>
-                    Enter a new passcode for <span className="font-bold">{selectedUser?.name}</span>. They will need this to log in next time.
+                    Update the details for <span className="font-bold">{selectedUser?.name}</span>. Leave the passcode blank to keep it.
                 </p>
 
+                <div className="flex flex-wrap items-center gap-3">
+                    <Button type="button" variant="secondary" size="sm" onClick={() => void revealPasscode()} disabled={revealState === 'loading'}>
+                        {shownPasscode !== null ? 'Hide passcode' : 'Show current passcode'}
+                    </Button>
+                    {shownPasscode !== null && <span className="font-mono break-all">{shownPasscode || 'No passcode set'}</span>}
+                    {revealState === 'error' && <span role="alert">Could not show the passcode. Sign in again and retry.</span>}
+                </div>
                 <div className="space-y-1.5">
                     <label className={cn("text-xs font-bold uppercase opacity-60", getTextColor())}>New Passcode</label>
                     <input
                         value={editPasscode}
                         onChange={(e) => setEditPasscode(e.target.value)}
-                        required
+                        autoComplete="new-password"
+                        type="password"
                         className={cn("w-full rounded-lg p-3 outline-none border transition-all font-mono", getInputClass())}
                     />
                 </div>

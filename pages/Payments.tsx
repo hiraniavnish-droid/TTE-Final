@@ -1,3 +1,4 @@
+import { staffAuthorization } from '../lib/supabase';
 import { PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
 import { SegmentedControl, SearchSelect, TableToolbar } from '../components/ui/WorkspaceControls';
@@ -82,14 +83,14 @@ export const Payments = () => {
     return leads.find(l => l.id === id)?.name || null;
   }, [leads]);
 
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = user?.role === 'admin' || user?.role === 'finance';
 
   const fetchRecords = useCallback(async (silent = false) => {
     silent ? setRefreshing(true) : setLoading(true);
     try {
       // Agents see only their own payments; admin sees all.
       const q = !isAdmin && user?.name ? `?createdBy=${encodeURIComponent(user.name)}` : '';
-      const res = await fetch(`${API_BASE}/api/razorpay-link${q}`);
+      const res = await fetch(`${API_BASE}/api/razorpay-link${q}`, { headers: staffAuthorization() });
       const data = await res.json();
       if (res.ok) setRecords(data.records || []);
     } catch { /* ignore */ }
@@ -141,7 +142,7 @@ export const Payments = () => {
     try {
       const linked = leads.find(l => l.id === linkLeadId);
       const res = await fetch(`${API_BASE}/api/razorpay-link`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json', ...staffAuthorization() },
         body: JSON.stringify({
           leadId: linkLeadId || undefined,
           leadName: linked?.name || undefined,
@@ -171,7 +172,7 @@ export const Payments = () => {
     const linked = leads.find(l => l.id === newLeadId);
     try {
       const res = await fetch(`${API_BASE}/api/razorpay-link`, {
-        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', ...staffAuthorization() },
         body: JSON.stringify({ id: rec.id, leadId: newLeadId || undefined, leadName: linked?.name || undefined }),
       });
       const data = await res.json();

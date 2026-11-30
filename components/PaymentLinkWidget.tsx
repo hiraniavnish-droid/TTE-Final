@@ -241,7 +241,7 @@ export const PaymentLinkWidget: React.FC<PaymentLinkWidgetProps> = ({ lead }) =>
     if (!silent) setLoading(true);
     else setRefreshing(true);
     try {
-      const res = await fetch(`${API_BASE}/api/razorpay-link?leadId=${encodeURIComponent(lead.id)}`);
+      const res = await fetch(`${API_BASE}/api/razorpay-link?leadId=${encodeURIComponent(lead.id)}`, { headers: authHeaders() });
       const data = await res.json();
       if (res.ok) setRecords(data.records || []);
     } catch {
@@ -303,7 +303,7 @@ export const PaymentLinkWidget: React.FC<PaymentLinkWidgetProps> = ({ lead }) =>
     try {
       const res = await fetch(`${API_BASE}/api/razorpay-link`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({
           leadId: lead.id,
           leadName: lead.name,
