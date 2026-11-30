@@ -5,7 +5,7 @@ export type LeadStatus = 'New' | 'Contacted' | 'Proposal Sent' | 'Discussion' | 
 export type LeadTemperature = 'Hot' | 'Warm' | 'Cold';
 export type LeadSource = 'Instagram' | 'Walk-in' | 'Referral' | 'Website' | 'WhatsApp' | 'Other';
 
-export type UserRole = 'admin' | 'agent';
+export type UserRole = 'admin' | 'agent' | 'finance';
 
 export interface User {
   name: string;

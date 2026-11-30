@@ -1018,7 +1018,7 @@ export const Leads = () => {
   const { leads, addLead, addLeads, updateLeadStatus, updateLead, isLoading, loadError, retryLoad } = useLeads();
   const isDesktop = useDesktopLayout();
   const { user, users } = useAuth();
-  const isAdmin = user?.role === 'admin';
+  const canFilterOwners = user?.role === 'admin' || user?.role === 'finance';
   const { theme, getTextColor, getInputClass, getBorderClass, getSecondaryTextColor } = useTheme();
   const { paymentSummary, paymentSummaryLoaded } = usePaymentSummary();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1402,7 +1402,7 @@ export const Leads = () => {
       <section aria-label="Lead filters" className={cn('crm-lead-filters shrink-0 rounded-xl border shadow-sm',moreFilters && 'is-expanded', theme==='light'?'bg-white/95 border-slate-200/80':'bg-slate-900 border-slate-700')}>
         <div className="lead-filter-row flex flex-wrap items-end gap-3 p-3 md:p-4">
           <div className="crm-filter-search flex-1 min-w-0 sm:min-w-[220px] space-y-1.5"><span className={filterLabelClass} title="Press / to search leads">Find a lead</span><TableToolbar label="Leads" search={search} onSearch={value=>changeQuery({q:value,mobile:''})} placeholder={isDesktop ? "Name, phone or lead ID…" : "Search leads…"}/></div>
-          {isAdmin && <div className="crm-filter-owner w-full sm:w-[168px] space-y-1.5"><span className={filterLabelClass}>Lead owner</span><SearchSelect label="Employee" value={filters.assignedTo} onChange={value=>changeQuery({agent:value})} placeholder="All employees" options={[{value:'Unassigned',label:'Unassigned'},...users.map(u=>({value:u.name,label:u.name}))]}/></div>}
+          {canFilterOwners && <div className="crm-filter-owner w-full sm:w-[168px] space-y-1.5"><span className={filterLabelClass}>Lead owner</span><SearchSelect label="Employee" value={filters.assignedTo} onChange={value=>changeQuery({agent:value})} placeholder="All employees" options={[{value:'Unassigned',label:'Unassigned'},...users.map(u=>({value:u.name,label:u.name}))]}/></div>}
           <div className="crm-filter-period space-y-1.5 max-w-full"><span className={filterLabelClass}>{financialReport ? 'Won date' : 'Created date'}</span><div className={cn('flex items-center gap-1 p-1 rounded-xl h-10 border',theme==='light'?'bg-slate-100/80 border-slate-200/60':'bg-slate-800 border-slate-700')} role="group" aria-label={financialReport ? 'Lead won period' : 'Lead creation period'}>
             {['This Month','Last Month','Custom','All Time'].map(label=>{const selected=label==='Custom'?customDates || activeTimePreset==='Custom':!customDates && activeTimePreset===label;return <button key={label} aria-pressed={selected} onClick={()=>label==='Custom'?setCustomDates(true):applyTimePreset(label)} className={cn('px-2.5 md:px-3 h-8 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500',selected?(theme==='light'?'bg-white text-indigo-600 shadow-sm ring-1 ring-slate-200/60':'bg-indigo-600 text-white shadow-sm'):(theme==='light'?'text-slate-500 hover:text-slate-800 hover:bg-white/50':'text-slate-400 hover:text-white'))}>{label}</button>})}
           </div></div>

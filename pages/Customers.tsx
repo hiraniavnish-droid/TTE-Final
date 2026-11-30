@@ -308,7 +308,7 @@ export const Customers = () => {
     {key:'collected',label:'Collected',align:'right',sortValue:r=>r.collected,render:r=>paymentSummaryLoaded ? fmtAmt(r.collected) : '—'},
     {key:'paid',label:'Vendor paid',align:'right',sortValue:r=>r.vendor.paid,render:r=><div className="customer-vendor-payment">{fmtAmt(r.vendor.paid)}{r.vendor.owed>0&&<small className="crm-text-warning">{fmtAmt(r.vendor.owed)} owed</small>}</div>},
     {key:'vendors',label:'Vendors',render:r=><span className="customer-cell-text" title={r.vendorNames}>{r.vendorNames || '—'}</span>},
-    ...(user?.role === 'admin' ? [{key:'agent',label:'Agent',render:(r:AccountRow)=>r.lead.assignedTo || 'Unassigned'}] : []),
+    ...((user?.role === 'admin' || user?.role === 'finance') ? [{key:'agent',label:'Agent',render:(r:AccountRow)=>r.lead.assignedTo || 'Unassigned'}] : []),
     {key:'open',label:'Booking',render:r=><button type="button" className="customer-booking-action crm-button text-xs font-semibold text-[color:var(--crm-accent)] py-2" aria-label={`View booking ${r.lead.leadCode || r.lead.name}`} onClick={()=>setSelectedLead(r.lead.id)}>View booking <ArrowUpRight size={13} aria-hidden="true"/></button>},
   ];
   const vendorColumns: TableColumn<VendorBalance & {bookings:Set<string>}>[] = [
@@ -342,7 +342,7 @@ export const Customers = () => {
         <label className="space-y-1"><span className={labelCls}>Customer collection</span><select aria-label="Customer collection" disabled={!paymentSummaryLoaded} value={collectionFilter} onChange={e => setCollectionFilter(e.target.value)} className={selectCls}><option value="">All collections</option><option value="pending">Collection pending</option><option value="uncollected">Nothing collected</option><option value="partial">Partially collected</option><option value="collected">Fully collected</option></select></label>
         <div className="ui-booking-date space-y-1"><span className={labelCls}>Booking done from</span><DateField label="Booking done from" value={from} onValueChange={setFrom} max={to || undefined}/></div>
         <div className="ui-booking-date space-y-1"><span className={labelCls}>Booking done to</span><DateField label="Booking done to" value={to} onValueChange={setTo} min={from || undefined}/></div>
-        {user?.role === 'admin' && <div className="space-y-1"><span className={labelCls}>Agent</span><SearchSelect label="Agent" value={agentFilter} onChange={setAgentFilter} options={[{value:'__unassigned',label:'Unassigned'},...agentOptions.map(a => ({value:a,label:a}))]} placeholder="All agents"/></div>}
+        {(user?.role === 'admin' || user?.role === 'finance') && <div className="space-y-1"><span className={labelCls}>Agent</span><SearchSelect label="Agent" value={agentFilter} onChange={setAgentFilter} options={[{value:'__unassigned',label:'Unassigned'},...agentOptions.map(a => ({value:a,label:a}))]} placeholder="All agents"/></div>}
         <label className="space-y-1"><span className={labelCls}>Stage</span><select aria-label="Stage" value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className={selectCls}><option value="">All stages</option>{STATUS_COLUMNS.map(s => <option key={s}>{s}</option>)}</select></label>
       </div>
       <div className="booking-view-controls flex items-center justify-between flex-wrap gap-3 border-t border-slate-500/10 pt-3">

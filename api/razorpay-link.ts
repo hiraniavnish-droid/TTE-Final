@@ -32,7 +32,7 @@ const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const INTERAKT_API_KEY = process.env.INTERAKT_API_KEY || '';
 
 // Corrections require a current staff session; gateway-owned entries are read-only.
-async function paymentEditor(auth: string): Promise<{ name: string } | null> {
+async function paymentEditor(auth: string): Promise<{ name: string; role: 'admin' | 'agent' | 'finance' } | null> {
   try {
     const secret = process.env.SUPABASE_JWT_SECRET;
     if (!secret || !/^Bearer /i.test(auth)) return null;
@@ -47,8 +47,8 @@ async function paymentEditor(auth: string): Promise<{ name: string } | null> {
     const res = await sb(`users?id=eq.${encodeURIComponent(claims.app_user_id)}&select=name,role,session_version&limit=1`);
     const rows = await res.json();
     const user = rows[0];
-    if (!res.ok || !user || !['admin','agent'].includes(user.role) || Number(user.session_version) !== Number(claims.session_version)) return null;
-    return { name: user.name };
+    if (!res.ok || !user || !['admin','agent','finance'].includes(user.role) || Number(user.session_version) !== Number(claims.session_version)) return null;
+    return { name: user.name, role: user.role };
   } catch { return null; }
 }
 
@@ -206,12 +206,17 @@ async function insertRecord(rec: PaymentRecord): Promise<PaymentRecord> {
 }
 
 async function listRecords(opts: { leadId?: string; createdBy?: string } = {}): Promise<PaymentRecord[]> {
-  const clauses = ['select=*', 'order=created_at.desc'];
-  if (opts.leadId) clauses.push(`lead_id=eq.${encodeURIComponent(opts.leadId)}`);
-  const res = await sb(`payments?${clauses.join('&')}`);
-  const rows = await res.json().catch(() => []);
-  if (!Array.isArray(rows)) return [];
-  const out = rows.map(rowToRecord);
+  const params = new URLSearchParams({ select: '*', order: 'created_at.desc,id.desc', limit: '500' });
+  if (opts.leadId) params.set('lead_id', `eq.${opts.leadId}`);
+  const out: PaymentRecord[] = [];
+  for (let offset = 0;; offset += 500) {
+    params.set('offset', String(offset));
+    const result = await sb(`payments?${params}`);
+    if (!result.ok) throw new Error('Unable to load payments.');
+    const rows = await result.json();
+    out.push(...rows.map(rowToRecord));
+    if (rows.length < 500) break;
+  }
   // Per-user visibility is a case-insensitive match, which PostgREST can't express
   // on a plain column filter — do it here rather than risk an index-less ilike.
   return opts.createdBy
@@ -358,6 +363,20 @@ async function createManualPayment(body: any): Promise<PaymentRecord> {
   return saved;
 }
 
+type PaymentActor = NonNullable<Awaited<ReturnType<typeof paymentEditor>>>;
+
+async function canAccessLead(actor: PaymentActor, leadId: string): Promise<boolean> {
+  if (actor.role !== 'agent') return true;
+  const params = new URLSearchParams({ id: `eq.${leadId}`, assigned_to: `eq.${actor.name}`, select: 'id', limit: '1' });
+  const result = await sb(`leads?${params}`);
+  return result.ok && (await result.json()).length === 1;
+}
+
+async function canAccessPayment(actor: PaymentActor, row: { created_by?: string; lead_id?: string }): Promise<boolean> {
+  return actor.role !== 'agent' || row.created_by === actor.name ||
+    Boolean(row.lead_id && await canAccessLead(actor, row.lead_id));
+}
+
 // ─── Handler ───────────────────────────────────────────────────
 export default async function handler(req: any, res: any) {
   const allowed = corsOrigin(req.headers?.origin || '');
@@ -372,11 +391,17 @@ export default async function handler(req: any, res: any) {
       return res.status(500).json({ error: 'Supabase storage is not configured on the server.' });
     }
 
+    if (!['GET', 'POST', 'PATCH'].includes(req.method)) return res.status(405).json({ error: 'Method not allowed.' });
+    const editor = await paymentEditor(String(req.headers.authorization || ''));
+    if (!editor) return res.status(401).json({ error: 'Sign in again to access payments.' });
+
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
       if (body.leadId && !LEAD_ID_RE.test(String(body.leadId))) {
         return res.status(400).json({ error: 'Invalid lead reference.' });
       }
+      if (body.leadId && !await canAccessLead(editor, String(body.leadId))) return res.status(403).json({ error: 'You cannot access that lead.' });
+      body.createdBy = editor.name;
       const amt = Number(body.amount);
       if (!(amt >= 1) || amt > MAX_AMOUNT) {
         return res.status(400).json({ error: `Amount must be between ₹1 and ₹${MAX_AMOUNT.toLocaleString('en-IN')}.` });
@@ -414,14 +439,11 @@ export default async function handler(req: any, res: any) {
     if (req.method === 'PATCH') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
       if (!body.id) return res.status(400).json({ error: 'Missing payment id.' });
+      const read = await sb(`payments?id=eq.${encodeURIComponent(String(body.id))}&select=*&limit=1`);
+      if (!read.ok) return res.status(500).json({ error: 'Could not load payment.' });
+      const [current] = await read.json();
+      if (!current || !await canAccessPayment(editor, current)) return res.status(404).json({ error: 'Payment not found.' });
       if (body.action === 'edit_manual') {
-        const editor = await paymentEditor(String(req.headers.authorization || ''));
-        if (!editor) return res.status(401).json({ error: 'Sign in again before editing a payment.' });
-        const read = await sb(`payments?id=eq.${encodeURIComponent(String(body.id))}&select=*&limit=1`);
-        if (!read.ok) return res.status(500).json({ error: 'Could not load payment.' });
-        const rows = await read.json();
-        const current = rows[0];
-        if (!current) return res.status(404).json({ error: 'Payment not found.' });
         if (current.source !== 'manual') return res.status(400).json({ error: 'Gateway payments cannot be edited here.' });
         const amount = Number(body.amount);
         if (!Number.isFinite(amount) || amount < 1 || amount > MAX_AMOUNT || Math.abs(amount * 100 - Math.round(amount * 100)) > 0.00001) return res.status(400).json({ error: 'Enter a valid payment amount with at most two decimals.' });
@@ -455,6 +477,8 @@ export default async function handler(req: any, res: any) {
       const leadId: string | null = body.leadId && LEAD_ID_RE.test(String(body.leadId)) ? String(body.leadId) : null;
       if (body.leadId && !leadId) return res.status(400).json({ error: 'Invalid lead reference.' });
 
+      if (leadId && !await canAccessLead(editor, leadId)) return res.status(403).json({ error: 'You cannot access that lead.' });
+
       // Targeted UPDATE of just this row — reassigning one payment can no longer
       // revert a different payment someone else is reassigning at the same time.
       const patch: any = { lead_id: leadId };
@@ -485,14 +509,26 @@ export default async function handler(req: any, res: any) {
 
       if (leadId) {
         if (!LEAD_ID_RE.test(String(leadId))) return res.status(400).json({ error: 'Invalid lead reference.' });
+        if (!await canAccessLead(editor, String(leadId))) return res.status(403).json({ error: 'You cannot access that lead.' });
         const records = await listRecords({ leadId: String(leadId) });
         if (!skipRefresh) await refreshStatuses(records, String(leadId));
         return res.status(200).json({ records });
       }
 
-      // Per-user visibility: when a createdBy is supplied (non-admin), return only
-      // that agent's payments. Admin omits the param and sees everything.
-      const records = await listRecords({ createdBy: createdBy ? String(createdBy) : undefined });
+      let records = await listRecords({ createdBy: editor.role === 'agent' && !skipRefresh
+        ? editor.name : editor.role !== 'agent' && createdBy ? String(createdBy) : undefined });
+      if (editor.role === 'agent' && skipRefresh) {
+        const owned = new Set<string>();
+        for (let offset = 0;; offset += 500) {
+          const query = new URLSearchParams({ assigned_to: `eq.${editor.name}`, select: 'id', order: 'id', offset: String(offset), limit: '500' });
+          const reply = await sb(`leads?${query}`);
+          if (!reply.ok) throw new Error('Unable to load accessible lead payments.');
+          const rows = await reply.json();
+          for (const row of rows) owned.add(row.id);
+          if (rows.length < 500) break;
+        }
+        records = records.filter(record => record.created_by === editor.name || (record.leadId && owned.has(record.leadId)));
+      }
       if (!skipRefresh) await refreshStatuses(records);
       return res.status(200).json({ records });
     }
