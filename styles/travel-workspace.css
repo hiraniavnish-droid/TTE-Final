@@ -279,3 +279,18 @@
   .travel-rail-account-copy strong { color: var(--rail-detail-text); font-size: 12px; }
   .travel-rail-account-copy small { color: var(--rail-detail-muted); font-size: 10px; font-weight: 520; }
 }
+
+.travel-account-avatar {
+  flex: none;
+  box-shadow: 0 0 0 1px var(--crm-accent), 0 3px 9px var(--crm-elevation);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .travel-rail-account .travel-account-avatar {
+    transition: transform .16s ease;
+  }
+
+  .travel-rail-account:is(:hover, :focus-visible) .travel-account-avatar {
+    transform: scale(1.05);
+  }
+}

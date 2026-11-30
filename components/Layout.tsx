@@ -13,7 +13,7 @@ import { PageLoader, NavigationBar } from './ui/PageLoader';
 const AddLeadModal = React.lazy(() => import('./AddLeadModal').then(module => ({ default: module.AddLeadModal })));
 import { GlobalSearch } from './GlobalSearch';
 import { BrandLogo } from './ui/BrandLogo';
-import { UserAvatar } from './ui/UserAvatar';
+import { StaffAvatar } from './ui/UserAvatar';
 import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
 import { AppearanceControl } from './ui/AppearanceControl';
@@ -123,7 +123,7 @@ export const Layout = () => {
         </nav>
         <div className="crm-sidebar-footer">
           <button className="travel-rail-account" onClick={openWorkspaceMenu} aria-label="Open account and workspace menu" aria-haspopup="dialog" aria-expanded={menuOpen} title="Account and workspace menu">
-            <UserAvatar name={user?.name || 'Expert'} size={29}/>{!collapsed && <span className="travel-rail-account-copy">
+            <StaffAvatar name={user?.name || 'Expert'} size={collapsed ? 36 : 42} className="travel-account-avatar"/>{!collapsed && <span className="travel-rail-account-copy">
               <strong>{user?.name}</strong><small>{user?.role === 'admin' ? 'Administrator' : user?.role === 'finance' ? 'Finance' : 'Travel consultant'}</small>
             </span>}
           </button>
@@ -144,7 +144,7 @@ export const Layout = () => {
             <Button onClick={() => setAddLeadModalOpen(true)} className="crm-new-lead" aria-label="New lead"><Plus size={16}/><span>New lead</span></Button>
             <button type="button" className="crm-icon-button crm-shell-theme" onClick={openAppearance} aria-label="Choose appearance" title="Choose appearance" aria-haspopup="dialog" aria-expanded={appearanceOpen}><ThemeIcon size={18} aria-hidden="true"/></button>
             <button className="crm-icon-button crm-shell-profile" onClick={openWorkspaceMenu} aria-label="Open account and workspace menu" aria-haspopup="dialog" aria-expanded={menuOpen}>
-              <UserAvatar name={user?.name || 'Expert'} size={30}/>
+              <StaffAvatar name={user?.name || 'Expert'} size={32}/>
             </button>
           </div>
         </header>
@@ -169,7 +169,7 @@ export const Layout = () => {
         <AppearanceControl showLabel={false}/>
       </Modal>
       <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title="Your workspace">
-        <div className="crm-menu-account"><UserAvatar name={user?.name || 'Expert'} size={40}/><div><strong>{user?.name}</strong><p>{user?.role === 'admin' ? 'Administrator' : user?.role === 'finance' ? 'Finance' : 'Travel consultant'}</p></div></div>
+        <div className="crm-menu-account"><StaffAvatar name={user?.name || 'Expert'} size={46} className="travel-account-avatar"/><div><strong>{user?.name}</strong><p>{user?.role === 'admin' ? 'Administrator' : user?.role === 'finance' ? 'Finance' : 'Travel consultant'}</p></div></div>
         <nav className="crm-menu-sections" aria-label="All workspace sections">
           {['Workspace', 'Sales tools', 'Operations'].map(group => <section key={group}>
             <h3>{group}</h3>
