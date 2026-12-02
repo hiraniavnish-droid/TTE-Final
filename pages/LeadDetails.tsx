@@ -24,7 +24,7 @@ import { DocumentsPanel } from '../components/leads/DocumentsPanel';
 import { LeadCodeChip } from '../components/ui/LeadCodeChip';
 import { PaymentLinkWidget } from '../components/PaymentLinkWidget';
 import { WhatsAppChatWidget } from '../components/WhatsAppChatWidget';
-import { InteractionType, Interaction, Reminder, LeadStatus, Commercials, Lead, VendorDetail, VendorPayment, Sentiment } from '../types';
+import { InteractionType, Interaction, Reminder, LeadStatus, Commercials, Lead, VendorDetail, Sentiment } from '../types';
 import { formatCurrency, formatDate, generateId, cn } from '../utils/helpers';
 import { triggerConfetti } from '../utils/celebration';
 import toast from 'react-hot-toast';
@@ -124,17 +124,9 @@ interface CommercialsViewProps {
 
 const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, onEdit, onSaveVendor, onLogNote }) => {
     const { theme, getTextColor, getSecondaryTextColor } = useTheme();
-    const { updateLead } = useLeads();
-    const [payingVendor, setPayingVendor] = useState<VendorDetail | null>(null);
-
-    const handleSaveVendorPayment = (vendorId: string, payments: VendorPayment[]) => {
-        const updatedVendors = (lead.vendors || []).map(v =>
-            v.id === vendorId ? { ...v, payments } : v
-        );
-        updateLead(lead.id, { vendors: updatedVendors });
-        // Keep the open modal's snapshot in sync so edits/deletes reflect immediately.
-        setPayingVendor(prev => prev && prev.id === vendorId ? { ...prev, payments } : prev);
-    };
+    const { saveVendorPayment } = useLeads();
+    const [payingVendorId, setPayingVendorId] = useState<string | null>(null);
+    const payingVendor = lead.vendors?.find(vendor => vendor.id === payingVendorId) ?? null;
 
     const totalVendorPaid = (lead.vendors || []).reduce(
         (sum, v) => sum + (v.payments || []).reduce((s, p) => s + p.amount, 0), 0
@@ -215,7 +207,7 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
                                                 {payStatus === 'paid' ? 'Vendor Paid' : payStatus === 'partial' ? `Partial · ${vendorCurrency.format(paid)} of ${vendorCurrency.format(v.cost)}` : 'Vendor Unpaid'}
                                             </span>
                                             <button
-                                                onClick={() => setPayingVendor(v)}
+                                                onClick={() => setPayingVendorId(v.id)}
                                                 className="text-[10px] font-bold underline opacity-70 hover:opacity-100"
                                             >
                                                 Record Payment
@@ -293,9 +285,9 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
 
             <VendorPaymentModal
                 isOpen={!!payingVendor}
-                onClose={() => setPayingVendor(null)}
+                onClose={() => setPayingVendorId(null)}
                 vendor={payingVendor}
-                onSave={handleSaveVendorPayment}
+                onSave={(vendor, change) => saveVendorPayment(lead.id, vendor, change)}
             />
         </div>
     );

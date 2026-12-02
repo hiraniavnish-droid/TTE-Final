@@ -1,6 +1,6 @@
   
 import React, { createContext, useContext, useState, ReactNode, useMemo, useEffect, useCallback } from 'react';
-import { Lead, Interaction, Reminder, LeadStatus, Supplier, ActivityLog } from '../types';
+import { Lead, Interaction, Reminder, LeadStatus, Supplier, ActivityLog, VendorDetail, VendorPaymentChange } from '../types';
 import { generateId } from '../utils/helpers';
 import { readWorkspacePages } from '../lib/workspacePages';
 import { useAuth } from './AuthContext';
@@ -26,6 +26,7 @@ interface LeadContextType {
   addLead: (lead: Lead) => Promise<void>;
   addLeads: (leads: Lead[]) => Promise<void>;
   updateLead: (id: string, updates: Partial<Lead>, options?: { throwOnError?: boolean }) => Promise<void>;
+  saveVendorPayment: (id: string, vendor: VendorDetail, change: VendorPaymentChange) => Promise<void>;
   updateLeadStatus: (id: string, status: LeadStatus, customLog?: string, expectedStatus?: LeadStatus) => Promise<void>;
   deleteLead: (id: string) => Promise<void>;
   addInteraction: (interaction: Interaction) => void;
@@ -454,6 +455,26 @@ const SessionLeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const saveVendorPayment = async (id: string, vendor: VendorDetail, change: VendorPaymentChange) => {
+    const { data, error } = await supabase.rpc('crm_save_vendor_payment', {
+      p_lead_id: id,
+      p_vendor_id: vendor.id,
+      p_expected: vendor.payments ?? [],
+      p_payment_id: change.id,
+      p_action: change.action,
+      p_details: change.action === 'delete' ? null : change.details,
+    });
+
+    if (error) {
+      if (error.code === '40001') {
+        throw new Error('Vendor payments changed. Refresh the lead and try again.');
+      }
+      throw new Error('Could not save the vendor payment. Check the details and try again.');
+    }
+
+    setInternalLeads(prev => prev.map(lead => lead.id === id ? { ...lead, vendors: data } : lead));
+  };
+
   const updateLeadStatus = async (id: string, status: LeadStatus, customLog?: string, expectedStatus?: LeadStatus) => {
     const currentLead = internalLeads.find(l => l.id === id);
     const oldStatus = currentLead?.status;
@@ -684,6 +705,7 @@ const SessionLeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       addLead,
       addLeads,
       updateLead,
+      saveVendorPayment,
       updateLeadStatus,
       deleteLead,
       addInteraction,

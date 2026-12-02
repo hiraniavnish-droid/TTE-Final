@@ -57,6 +57,12 @@ export interface VendorPayment {
   recordedAt: string; // ISO timestamp
 }
 
+export type VendorPaymentChange = {
+  action: 'add' | 'edit';
+  id: string;
+  details: Omit<VendorPayment, 'id' | 'recordedBy' | 'recordedAt'>;
+} | { action: 'delete'; id: string };
+
 export interface VendorDetail {
   id: string;
   name: string; // Mandatory

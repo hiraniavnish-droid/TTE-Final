@@ -3,7 +3,7 @@ import { Modal } from './ui/Modal';
 import { Button } from './ui/Button';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
-import { VendorDetail, VendorPayment } from '../types';
+import { VendorDetail, VendorPayment, VendorPaymentChange } from '../types';
 import { cn, formatCurrency, generateId } from '../utils/helpers';
 import { IndianRupee, Loader2, Banknote, AlertTriangle, Pencil, Trash2, Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -14,7 +14,7 @@ interface VendorPaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
   vendor: VendorDetail | null;
-  onSave: (vendorId: string, payments: VendorPayment[]) => void;
+  onSave: (vendor: VendorDetail, change: VendorPaymentChange) => Promise<void>;
 }
 
 const fmtDate = (iso: string) => {
@@ -37,6 +37,7 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
   const [reference, setReference] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [expectedVendor, setExpectedVendor] = useState<VendorDetail | null>(null);
 
   const payments = vendor?.payments || [];
   const paidSoFar = payments.reduce((s, p) => s + p.amount, 0);
@@ -56,17 +57,20 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
       // Open straight into the add-payment form only if nothing's been paid yet;
       // otherwise show the history first so existing entries aren't hidden behind the form.
       setFormOpen(payments.length === 0);
+      setExpectedVendor(vendor);
       resetForNew();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, vendor?.id]);
 
   const openAddForm = () => {
+    setExpectedVendor(vendor);
     resetForNew();
     setFormOpen(true);
   };
 
   const openEditForm = (p: VendorPayment) => {
+    setExpectedVendor(vendor);
     setEditingId(p.id);
     setAmount(String(p.amount));
     setMethod(p.method);
@@ -76,48 +80,48 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
     setFormOpen(true);
   };
 
-  const handleDelete = (id: string) => {
-    if (!vendor) return;
-    if (!window.confirm('Delete this payment entry? This cannot be undone.')) return;
-    onSave(vendor.id, payments.filter(p => p.id !== id));
-    toast.success('Payment entry deleted.');
+  const handleDelete = async (id: string) => {
+    if (!vendor || saving || !window.confirm('Delete this payment entry? This cannot be undone.')) return;
+    setSaving(true);
+    try {
+      await onSave(vendor, { action: 'delete', id });
+      toast.success('Payment entry deleted.');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not delete this payment.');
+    } finally {
+      setSaving(false);
+    }
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     const amt = Number(amount);
-    if (!vendor || !(amt > 0)) {
-      toast.error('Enter a valid amount.');
+    if (!expectedVendor || saving) return;
+    if (!Number.isFinite(amt) || amt <= 0 || !date) {
+      toast.error('Enter a valid amount and payment date.');
       return;
     }
+
     setSaving(true);
-    if (editingId) {
-      const updated: VendorPayment = {
-        ...(payments.find(p => p.id === editingId) as VendorPayment),
-        amount: amt,
-        method,
-        date,
-        reference: reference.trim() || undefined,
-        notes: notes.trim() || undefined,
-      };
-      onSave(vendor.id, payments.map(p => p.id === editingId ? updated : p));
-      toast.success('Payment entry updated.');
-    } else {
-      const payment: VendorPayment = {
-        id: generateId(),
-        amount: amt,
-        method,
-        date,
-        reference: reference.trim() || undefined,
-        notes: notes.trim() || undefined,
-        recordedBy: user?.name || 'Agent',
-        recordedAt: new Date().toISOString(),
-      };
-      onSave(vendor.id, [...payments, payment]);
-      toast.success('Vendor payment recorded.');
+    try {
+      await onSave(expectedVendor, {
+        action: editingId ? 'edit' : 'add',
+        id: editingId ?? generateId(),
+        details: {
+          amount: amt,
+          method,
+          date,
+          reference: reference.trim() || undefined,
+          notes: notes.trim() || undefined,
+        },
+      });
+      toast.success(editingId ? 'Payment entry updated.' : 'Vendor payment recorded.');
+      setFormOpen(false);
+      setEditingId(null);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not save this payment.');
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
-    setFormOpen(false);
-    setEditingId(null);
   };
 
   return (
@@ -142,12 +146,12 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <button onClick={() => openEditForm(p)} className="p-1.5 rounded-md opacity-60 hover:opacity-100 hover:bg-black/5 transition">
+                  <button disabled={saving} onClick={() => openEditForm(p)} className="p-1.5 rounded-md opacity-60 hover:opacity-100 hover:bg-black/5 transition">
                     <Pencil size={13} />
                   </button>
-                  <button onClick={() => handleDelete(p.id)} className="p-1.5 rounded-md text-rose-500 opacity-60 hover:opacity-100 hover:bg-rose-50 transition">
+                  {user?.role !== 'finance' && <button disabled={saving} onClick={() => handleDelete(p.id)} className="p-1.5 rounded-md text-rose-500 opacity-60 hover:opacity-100 hover:bg-rose-50 transition">
                     <Trash2 size={13} />
-                  </button>
+                  </button>}
                 </div>
               </div>
             ))}
