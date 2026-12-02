@@ -25,7 +25,7 @@ import { LeadCodeChip } from '../components/ui/LeadCodeChip';
 import { PaymentLinkWidget } from '../components/PaymentLinkWidget';
 import { WhatsAppChatWidget } from '../components/WhatsAppChatWidget';
 import { InteractionType, Interaction, Reminder, LeadStatus, Commercials, Lead, VendorDetail, VendorPayment, Sentiment } from '../types';
-import { formatCurrency, formatCompactCurrency, formatDate, generateId, cn } from '../utils/helpers';
+import { formatCurrency, formatDate, generateId, cn } from '../utils/helpers';
 import { triggerConfetti } from '../utils/celebration';
 import toast from 'react-hot-toast';
 import type { Icon } from '@phosphor-icons/react';
@@ -73,6 +73,13 @@ import {
   ChevronRight,
   ChevronDown
 } from 'lucide-react';
+
+const vendorCurrency = new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+});
 
 const WORKFLOW_ORDER: LeadStatus[] = ['New', 'Contacted', 'Proposal Sent', 'Discussion', 'Won'];
 
@@ -192,20 +199,20 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
                                     "px-3 py-2.5 rounded-lg border",
                                     theme === 'light' ? 'bg-slate-50 border-slate-100' : 'bg-white/5 border-white/10'
                                 )}>
-                                    <div className="flex justify-between items-center text-sm">
-                                        <div className="min-w-0 flex-1 pr-3">
+                                    <div className="flex flex-wrap justify-between items-center gap-y-1 text-sm">
+                                        <div className="min-w-0 flex-1 basis-32 pr-3">
                                             <span className={cn("font-semibold", getTextColor())}>{v.name}</span>
                                             {v.serviceDetails && <p className={cn("text-xs mt-0.5 whitespace-pre-wrap break-words", getSecondaryTextColor())}>{v.serviceDetails}</p>}
                                         </div>
-                                        <div className="flex gap-4 font-mono text-xs">
-                                            <span className={cn(getSecondaryTextColor())}>Buy: {formatCompactCurrency(v.cost)}</span>
-                                            <span className={cn("font-bold", getTextColor())}>Sell: {formatCompactCurrency(v.price)}</span>
+                                        <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs tabular-nums">
+                                            <span className={cn(getSecondaryTextColor())}>Buy: {vendorCurrency.format(v.cost)}</span>
+                                            <span className={cn("font-bold", getTextColor())}>Sell: {vendorCurrency.format(v.price)}</span>
                                         </div>
                                     </div>
                                     {payStatus && (
                                         <div className="flex items-center justify-between gap-2 mt-2 pt-2 border-t border-gray-500/10">
                                             <span className={cn('inline-flex items-center gap-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full border', payChip)}>
-                                                {payStatus === 'paid' ? 'Vendor Paid' : payStatus === 'partial' ? `Partial · ${formatCompactCurrency(paid)} of ${formatCompactCurrency(v.cost)}` : 'Vendor Unpaid'}
+                                                {payStatus === 'paid' ? 'Vendor Paid' : payStatus === 'partial' ? `Partial · ${vendorCurrency.format(paid)} of ${vendorCurrency.format(v.cost)}` : 'Vendor Unpaid'}
                                             </span>
                                             <button
                                                 onClick={() => setPayingVendor(v)}
@@ -221,7 +228,7 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
                             {totalVendorOwed > 0 && (
                                 <div className={cn("flex justify-between items-center text-xs font-semibold px-1 pt-1", getSecondaryTextColor())}>
                                     <span>Vendor Payments</span>
-                                    <span className="font-mono">₹{totalVendorPaid.toLocaleString('en-IN')} paid of {formatCurrency(totalVendorOwed)} owed</span>
+                                    <span className="font-mono">{vendorCurrency.format(totalVendorPaid)} paid of {vendorCurrency.format(totalVendorOwed)} owed</span>
                                 </div>
                             )}
                         </div>
@@ -237,7 +244,7 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
                                 Total Selling Price
                             </label>
                             <div className={cn("text-2xl font-mono font-bold", getTextColor())}>
-                                {formatCurrency(sellingPrice)}
+                                {vendorCurrency.format(sellingPrice)}
                             </div>
                         </div>
 
@@ -246,7 +253,7 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
                                 Total Net Cost
                             </label>
                             <div className={cn("text-2xl font-mono font-medium opacity-70", getTextColor())}>
-                                {formatCurrency(netCost)}
+                                {vendorCurrency.format(netCost)}
                             </div>
                         </div>
                     </div>
@@ -265,7 +272,7 @@ const CommercialsView: React.FC<CommercialsViewProps> = ({ lead, commercials, on
                     <div>
                         <p className={cn("text-xs font-bold uppercase tracking-wider mb-1", getTextColor())}>Gross Profit</p>
                         <div className={cn("text-4xl font-bold font-mono tracking-tight", marginColor)}>
-                            {formatCurrency(grossProfit)}
+                            {vendorCurrency.format(grossProfit)}
                         </div>
                         {grossProfit < 0 && (
                             <div className="flex items-center gap-1 text-red-500 text-xs font-bold mt-2">
