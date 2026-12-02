@@ -21,7 +21,7 @@ export function UserAvatar({name, size = 32, className = '', seed = name, select
   return (
     <span className={('crm-initials ' + className).trim()} aria-hidden="true"
       style={{position:'relative',overflow:'hidden',width:size,height:size,fontSize:Math.max(9,Math.round(size * .34))}}>
-      {initials || <UserRound size={Math.round(size * .55)} />}
+      <span className="crm-avatar-fallback">{initials || <UserRound size={Math.round(size * .55)} />}</span>
       {name && <Portrait seed={seed} selected={selectedPortrait} source={imageSrc}/>}
     </span>
   );
