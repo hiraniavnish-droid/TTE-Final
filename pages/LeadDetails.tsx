@@ -529,7 +529,15 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
       if (!formData || profileSaving) return;
       if (!formData.name.trim()) { setProfileError('Please enter the client name.'); return; }
       setProfileSaving(true); setProfileError('');
-      try { await updateLead(lead.id, formData, { throwOnError: true }); setIsEditing(false); toast.success('Lead changes saved'); }
+      try {
+          const { name, contact, tripDetails, preferences, assignedTo } = formData;
+          await updateLead(lead.id, {
+              name, contact, tripDetails, preferences,
+              ...(user?.role === 'admin' ? { assignedTo } : {}),
+          }, { throwOnError: true });
+          setIsEditing(false);
+          toast.success('Lead changes saved');
+      }
       catch (error: any) { setProfileError(error?.message || 'Changes could not be saved. Your edits are still here.'); }
       finally { setProfileSaving(false); }
   };
