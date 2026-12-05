@@ -1,6 +1,7 @@
 import { localStore } from '../lib/browserStorage';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Card } from './ui/Card';
+import { BookingAdjustments } from './BookingAdjustments';
 import { Button } from './ui/Button';
 import { Modal } from './ui/Modal';
 import { useTheme } from '../contexts/ThemeContext';
@@ -169,6 +170,7 @@ export const PaymentLinkWidget: React.FC<PaymentLinkWidgetProps> = ({ lead }) =>
   const { user } = useAuth();
 
   const [records, setRecords] = useState<PaymentRecord[]>([]);
+  const [paymentRecordsAvailable, setPaymentRecordsAvailable] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -244,8 +246,9 @@ export const PaymentLinkWidget: React.FC<PaymentLinkWidgetProps> = ({ lead }) =>
       const res = await fetch(`${API_BASE}/api/razorpay-link?leadId=${encodeURIComponent(lead.id)}`, { headers: authHeaders() });
       const data = await res.json();
       if (res.ok) setRecords(data.records || []);
+      setPaymentRecordsAvailable(res.ok);
     } catch {
-      /* offline / dev without API — leave as-is */
+      setPaymentRecordsAvailable(false);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -659,6 +662,9 @@ export const PaymentLinkWidget: React.FC<PaymentLinkWidgetProps> = ({ lead }) =>
           )}
         </div>
       </Card>
+      <BookingAdjustments lead={lead}
+        collected={paymentRecordsAvailable && !records.some(record => record.status === 'partially_paid') ? collected : null} />
+
 
       {/* ─── Create Modal (with confirmation) ─── */}
       <Modal isOpen={createOpen} onClose={() => !creating && setCreateOpen(false)} title="Generate Payment Link">
