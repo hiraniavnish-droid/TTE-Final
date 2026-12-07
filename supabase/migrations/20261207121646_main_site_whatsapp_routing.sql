@@ -1,0 +1,97 @@
+create table public.crm_main_whatsapp_requests (
+  request_id text primary key,
+  phone text not null,
+  name text not null,
+  result jsonb not null
+);
+alter table public.crm_main_whatsapp_requests enable row level security;
+revoke all on public.crm_main_whatsapp_requests from public, anon, authenticated;
+grant select, insert on public.crm_main_whatsapp_requests to service_role;
+
+create function public.crm_route_main_whatsapp(
+  p_request_id text, p_phone text, p_lead jsonb, p_destinations jsonb
+) returns jsonb
+language plpgsql security invoker set search_path = '' as $$
+declare
+  settings public.app_settings%rowtype;
+  previous public.crm_main_whatsapp_requests%rowtype;
+  lead public.leads%rowtype;
+  owner_id text;
+  owner_name text;
+  destination text;
+  response jsonb;
+  reused boolean;
+  failure text;
+begin
+  if p_request_id is null or p_request_id !~ '^[A-Za-z0-9._:-]{1,128}$'
+     or p_phone is null or p_phone !~ '^[6-9][0-9]{9}$'
+     or nullif(btrim(p_lead->>'name'), '') is null then
+    return jsonb_build_object('error','invalid_request');
+  end if;
+
+  -- Use the same lock and turn as the ordinary main-site insert trigger.
+  select * into settings from public.app_settings where id = true for update;
+  if not found then return jsonb_build_object('error','routing_disabled'); end if;
+
+  select * into previous from public.crm_main_whatsapp_requests where request_id = p_request_id;
+  if found then
+    if previous.phone <> p_phone or previous.name <> p_lead->>'name' then
+      return jsonb_build_object('error','request_conflict');
+    end if;
+    return previous.result;
+  end if;
+
+  if not settings.rannutsav_round_robin_enabled then
+    return jsonb_build_object('error','routing_disabled');
+  end if;
+
+  select * into lead from public.leads
+  where tags @> array['rannutsav.in']::text[]
+    and regexp_replace(phone,'[^0-9]','','g') in (p_phone,'91'||p_phone)
+  order by created_at desc, id desc limit 1 for update;
+  reused := found;
+
+  -- If the owner has no destination, undo the insert and the consumed turn.
+  begin
+    if not reused then
+      lead := jsonb_populate_record(null::public.leads, p_lead);
+      insert into public.leads (name, phone, email, status, temperature, source, destination, pax,
+        travel_date, budget, trip_details, preferences, vendors, tags, interested_services, notes)
+      values (lead.name, '+91'||p_phone, lead.email, lead.status, lead.temperature,
+        'WhatsApp Click - rannutsav.in', lead.destination, lead.pax, lead.travel_date,
+        lead.budget, lead.trip_details, lead.preferences, lead.vendors,
+        array['tte_whatsapp_click','rannutsav.in'], lead.interested_services, lead.notes)
+      returning * into lead;
+    end if;
+
+    owner_name := nullif(btrim(lead.assigned_to),'');
+    if lower(owner_name) = 'unassigned' then owner_name := null; end if;
+    if owner_name is not null then
+      select min(id) into owner_id from public.users
+      where role = 'agent' and lower(btrim(name)) = lower(owner_name)
+      having count(*) = 1;
+      if owner_id is null then
+        raise sqlstate 'PT901' using message = 'owner_unavailable';
+      end if;
+    end if;
+
+    destination := p_destinations->>coalesce(owner_id, 'shared');
+    if destination is null or destination !~ '^91[6-9][0-9]{9}$' then
+      raise sqlstate 'PT901' using message = 'destination_unconfigured';
+    end if;
+  exception when sqlstate 'PT901' then
+    get stacked diagnostics failure = message_text;
+    return jsonb_build_object('error',failure);
+  end;
+
+  response := jsonb_build_object('ok',true,'leadId',lead.id,'created',not reused,
+    'assignment',jsonb_build_object('kind',case when owner_id is null then 'shared' else 'employee' end,
+      'whatsappNumber',destination));
+  insert into public.crm_main_whatsapp_requests (request_id, phone, name, result)
+    values (p_request_id,p_phone,p_lead->>'name',response);
+  return response;
+end;
+$$;
+
+revoke all on function public.crm_route_main_whatsapp(text,text,jsonb,jsonb) from public, anon, authenticated;
+grant execute on function public.crm_route_main_whatsapp(text,text,jsonb,jsonb) to service_role;

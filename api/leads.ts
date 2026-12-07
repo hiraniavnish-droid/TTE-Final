@@ -317,15 +317,21 @@ export default async function handler(req: any, res: any) {
   // Website builders vary between `whatsapp_click`, `WhatsApp Click`, and
   // `whatsapp-click`. Route all of those forms through one stable key.
   const { sourceKey, source, tags: sourceTags } = getWebsiteAttribution(body.source || '', body.website);
-  const timed = sourceKey === 'whatsapp_click' && sourceTags.includes('rannutsavtickets.in') &&
+  const ticketsHandoff = sourceKey === 'whatsapp_click' && sourceTags.includes('rannutsavtickets.in') &&
     req.body?.website === 'rannutsavtickets.in' &&
     Object.prototype.hasOwnProperty.call(req.body || {}, 'requestId');
+  const mainHandoff = sourceKey === 'tte_whatsapp_click' && req.body?.website === 'rannutsav.in' &&
+    Object.prototype.hasOwnProperty.call(req.body || {}, 'requestId');
+  const timed = ticketsHandoff || mainHandoff;
+  const handoffSecret = mainHandoff
+    ? (WEBSITE_WEBHOOK_SECRET !== WEBHOOK_SECRET ? WEBSITE_WEBHOOK_SECRET : '')
+    : WEBHOOK_SECRET;
   const requestId = req.body?.requestId;
-  if (timed && (!WEBHOOK_SECRET || !auth.toLowerCase().startsWith('bearer ') || token !== WEBHOOK_SECRET)) {
+  if (timed && (!handoffSecret || !auth.toLowerCase().startsWith('bearer ') || token !== handoffSecret)) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
   if (timed && (typeof requestId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(requestId) ||
-      !/^[+0-9 ()-]+$/.test(body.phone || '') || !/^(91)?[6-9][0-9]{9}$/.test(phoneDigits) || !body.name?.trim() || body.name.length > 120)) {
+      !/^[+0-9 ()-]+$/.test(body.phone || '') || !/^(91)?[6-9][0-9]{9}$/.test(phoneDigits) || typeof body.name !== 'string' || !body.name.trim() || body.name.length > 120)) {
     return res.status(400).json({ ok: false, error: 'Invalid timed routing enquiry' });
   }
   const destination = String(body.destination || DESTINATION).trim() || DESTINATION;
@@ -369,9 +375,16 @@ export default async function handler(req: any, res: any) {
 
     if (timed) {
       let destinations: unknown;
-      try { destinations = JSON.parse(process.env.TICKETS_WHATSAPP_DESTINATIONS || '{}'); }
+      try {
+        const configured = mainHandoff ? process.env.MAIN_WHATSAPP_DESTINATIONS : process.env.TICKETS_WHATSAPP_DESTINATIONS;
+        destinations = JSON.parse(configured || '{}');
+        if (mainHandoff && (!destinations || typeof destinations !== 'object' || Array.isArray(destinations) ||
+          !Object.values(destinations).some(value => typeof value === 'string' && /^91[6-9][0-9]{9}$/.test(value)))) {
+          return res.status(503).json({ ok: false, error: 'destination_unconfigured' });
+        }
+      }
       catch { return res.status(503).json({ ok: false, error: 'destination_unconfigured' }); }
-      const result = await sb('rpc/crm_route_tickets_whatsapp', {
+      const result = await sb(mainHandoff ? 'rpc/crm_route_main_whatsapp' : 'rpc/crm_route_tickets_whatsapp', {
         method: 'POST',
         body: JSON.stringify({ p_request_id: requestId, p_phone: phone10, p_lead: row, p_destinations: destinations }),
       });
