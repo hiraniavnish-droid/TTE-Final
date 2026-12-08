@@ -5,6 +5,7 @@ import TeamRannWebhookSettings from '../components/TeamRannWebhookSettings';
 import SonaliWebhookSettings from '../components/SonaliWebhookSettings';
 import GoogleContactsSettings from '../components/GoogleContactsSettings';
 import MaxAutomationSettings from '../components/MaxAutomationSettings';
+import { WordPressLandingConnection } from '../components/WordPressLandingConnection';
 
 import React, { lazy, Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -423,6 +424,7 @@ export const TeamSettings = () => {
         </TabPanel>
         <TabPanel id="team-settings" value="integrations" active={section}>
             <div className="space-y-4">
+                {section === 'integrations' && <WordPressLandingConnection />}
                 <GoogleContactsSettings />
                 <MaxAutomationSettings />
                 <SonaliWebhookSettings />

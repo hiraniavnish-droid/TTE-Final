@@ -20,6 +20,8 @@
 // interrupt inbound leads.
 // ============================================================
 
+import { createHash, timingSafeEqual } from 'node:crypto';
+
 const SUPABASE_URL = process.env.SUPABASE_URL || '';
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const WEBHOOK_SECRET = process.env.LEADS_WEBHOOK_SECRET || '';
@@ -28,6 +30,7 @@ const WEBHOOK_SECRET = process.env.LEADS_WEBHOOK_SECRET || '';
 const WEBSITE_WEBHOOK_SECRET = process.env.WEBSITE_LEADS_WEBHOOK_SECRET || '';
 
 const DESTINATION = 'Rann Utsav';
+const WORDPRESS_PAGE_ID = 15047;
 
 const SOURCE_LABEL: Record<string, string> = {
   website_form: 'Website - rannutsavtickets.in',
@@ -302,8 +305,31 @@ export default async function handler(req: any, res: any) {
   // form builders such as Elementor's native Webhook action, which only
   // exposes a webhook URL and cannot attach custom headers.
   const token = auth.toLowerCase().startsWith('bearer ') ? auth.slice(7).trim() : String(req.headers['x-lead-webhook-key'] || req.query?.key || '');
-  if (!token || ![WEBHOOK_SECRET, WEBSITE_WEBHOOK_SECRET].filter(Boolean).includes(token)) {
-    return res.status(401).json({ ok: false, error: 'Unauthorized' });
+  const legacyAuthorized = !!token && [WEBHOOK_SECRET, WEBSITE_WEBHOOK_SECRET].filter(Boolean).includes(token);
+  let wordpressAuthorized = false;
+  if (!legacyAuthorized) {
+    const payload = req.body;
+    const check = payload?.action === 'check_connection';
+    const intake = payload?.action === undefined && Object.prototype.hasOwnProperty.call(payload || {}, 'requestId');
+    if (!auth.toLowerCase().startsWith('bearer ') || !/^tte_wp_[0-9a-f]{64}$/.test(token) ||
+      payload?.website !== 'rannutsav.in' || payload?.source !== 'tte_whatsapp_click' ||
+      payload?.pageId !== WORDPRESS_PAGE_ID || (!check && !intake)) {
+      return res.status(401).json({ ok: false, error: 'Unauthorized' });
+    }
+
+    try {
+      const lookup = await sb('crm_wordpress_landing_connection?page_id=eq.15047&select=fingerprint&limit=1');
+      if (!lookup.ok) return res.status(503).json({ ok: false, error: 'routing_unavailable' });
+      const fingerprint = (await lookup.json())?.[0]?.fingerprint;
+      if (typeof fingerprint !== 'string' || !/^[0-9a-f]{64}$/.test(fingerprint) ||
+        !timingSafeEqual(createHash('sha256').update(token, 'utf8').digest(), Buffer.from(fingerprint, 'hex'))) {
+        return res.status(401).json({ ok: false, error: 'Unauthorized' });
+      }
+      if (check) return res.status(200).json({ ok: true, connected: true });
+      wordpressAuthorized = true;
+    } catch {
+      return res.status(503).json({ ok: false, error: 'routing_unavailable' });
+    }
   }
 
   const body = normalizeWebsitePayload(req.body || {}, req.query || {});
@@ -327,7 +353,8 @@ export default async function handler(req: any, res: any) {
     ? (WEBSITE_WEBHOOK_SECRET !== WEBHOOK_SECRET ? WEBSITE_WEBHOOK_SECRET : '')
     : WEBHOOK_SECRET;
   const requestId = req.body?.requestId;
-  if (timed && (!handoffSecret || !auth.toLowerCase().startsWith('bearer ') || token !== handoffSecret)) {
+  if ((wordpressAuthorized && !mainHandoff) ||
+    (timed && !wordpressAuthorized && (!handoffSecret || !auth.toLowerCase().startsWith('bearer ') || token !== handoffSecret))) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
   // The main site supplies an explicit international prefix. Tickets preserves its Indian input contract.
