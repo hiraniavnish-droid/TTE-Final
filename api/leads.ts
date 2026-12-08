@@ -330,8 +330,12 @@ export default async function handler(req: any, res: any) {
   if (timed && (!handoffSecret || !auth.toLowerCase().startsWith('bearer ') || token !== handoffSecret)) {
     return res.status(401).json({ ok: false, error: 'Unauthorized' });
   }
+  // The main site supplies an explicit international prefix. Tickets preserves its Indian input contract.
+  const mainPhoneValid = /^[+][1-9][0-9]{6,14}$/.test(body.phone || '') &&
+    (!(body.phone || '').startsWith('+91') || /^[+]91[6-9][0-9]{9}$/.test(body.phone || ''));
+  const ticketsPhoneValid = /^[+0-9 ()-]+$/.test(body.phone || '') && /^(91)?[6-9][0-9]{9}$/.test(phoneDigits);
   if (timed && (typeof requestId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(requestId) ||
-      !/^[+0-9 ()-]+$/.test(body.phone || '') || !/^(91)?[6-9][0-9]{9}$/.test(phoneDigits) || typeof body.name !== 'string' || !body.name.trim() || body.name.length > 120)) {
+      !(mainHandoff ? mainPhoneValid : ticketsPhoneValid) || typeof body.name !== 'string' || !body.name.trim() || body.name.length > 120)) {
     return res.status(400).json({ ok: false, error: 'Invalid timed routing enquiry' });
   }
   const destination = String(body.destination || DESTINATION).trim() || DESTINATION;
@@ -386,7 +390,7 @@ export default async function handler(req: any, res: any) {
       catch { return res.status(503).json({ ok: false, error: 'destination_unconfigured' }); }
       const result = await sb(mainHandoff ? 'rpc/crm_route_main_whatsapp' : 'rpc/crm_route_tickets_whatsapp', {
         method: 'POST',
-        body: JSON.stringify({ p_request_id: requestId, p_phone: phone10, p_lead: row, p_destinations: destinations }),
+        body: JSON.stringify({ p_request_id: requestId, p_phone: mainHandoff ? body.phone : phone10, p_lead: row, p_destinations: destinations }),
       });
       if (!result.ok) return res.status(503).json({ ok: false, error: 'routing_unavailable' });
       const outcome = await result.json();
