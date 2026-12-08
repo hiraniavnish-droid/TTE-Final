@@ -22,3 +22,27 @@ Configure Vercel's server-only `MAIN_WHATSAPP_DESTINATIONS` as a JSON object key
 Rollback by switching off the WordPress integration. Existing lead forms and Tickets can continue independently. Keep saved request records for retries.
 
 Older Indian records saved with ten digits or the 91 prefix are recognized. An ambiguous historic number that looks like a bare Indian mobile is never reused for an international enquiry without a verified full number.
+
+## Dedicated WordPress connection
+
+For page 15047, WordPress can generate a server-only token using `'tte_wp_' . bin2hex(random_bytes(32))`.
+Keep the token in a non-autoloaded server option or host secret. Show only the lowercase 64-character
+SHA-256 hash of the **entire** token, including its prefix, to the WordPress administrator. An authorized
+CRM administrator can approve this fingerprint in **Team settings → Integrations → Rann Utsav WordPress**.
+Approval gives the matching key access to the intake and no-write connection check for this landing page.
+Replacing or revoking the fingerprint immediately invalidates the earlier dedicated key.
+
+Send the token as an HTTPS Bearer header. For intake, send the normal main-site handoff JSON and add the
+numeric field `"pageId":15047`. For a no-write connection check, send only the following JSON:
+
+```json
+{"website":"rannutsav.in","source":"tte_whatsapp_click","pageId":15047,"action":"check_connection"}
+```
+
+A valid connection returns HTTP 200 with `{"ok":true,"connected":true}`. This confirms the dedicated
+credential and page scope. It does not test destinations, submit a lead, or turn on the popup.
+The original main-site key and legacy form contracts are separate.
+
+If the CRM returns `owner_unavailable` for a returning caller, display a clear message and offer an
+existing manual contact route. Keep the lead owner intact and avoid opening WhatsApp automatically
+with a substituted number. The existing main-site round robin advances per new enquiry.
