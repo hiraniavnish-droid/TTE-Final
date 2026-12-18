@@ -141,7 +141,7 @@ export const MOCK_REMINDERS: Reminder[] = [
   {
     id: '202',
     leadId: '3',
-    task: 'Send final invoice',
+    task: 'Send payment receipt',
     dueDate: new Date().toISOString(), // Today
     isCompleted: false,
   },

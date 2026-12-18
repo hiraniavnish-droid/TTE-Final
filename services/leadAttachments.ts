@@ -15,14 +15,10 @@
 import { supabase } from '../lib/supabase';
 
 // Supplier Voucher — what the hotel/supplier sends TTE confirming the booking.
-// Client Invoice   — the bill/GST invoice TTE sends the client (a different,
-//                     freeform-upload concept from the sequential `documents`
-//                     table's auto-generated invoices — see migration 010's
-//                     header comment).
 // Booking Voucher   — the confirmation voucher TTE hands the client, not a
 //                     bill (multiple allowed, e.g. one per hotel on a trip).
 // ID Proof          — passport/Aadhaar/etc., also frequently multiple.
-export const DOC_TYPES = ['Supplier Voucher', 'Client Invoice', 'Booking Voucher', 'ID Proof', 'Other'] as const;
+export const DOC_TYPES = ['Supplier Voucher', 'Booking Voucher', 'ID Proof', 'Other'] as const;
 export type DocType = typeof DOC_TYPES[number];
 
 export interface LeadAttachment {

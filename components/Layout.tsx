@@ -1,7 +1,7 @@
 import '../styles/travel-workspace.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Users, CalendarCheck, CalendarRange, Diamond, Monitor, Moon, Sun, BookUser, Handshake, CreditCard, LogOut, ShieldCheck, Map, Building2, Search, ChevronLeft, ChevronRight, GraduationCap, Plus, Menu, Bell, ArrowUpRight } from 'lucide-react';
+import { LayoutDashboard, ClipboardCheck, Users, CalendarCheck, CalendarRange, Diamond, Monitor, Moon, Sun, BookUser, Handshake, CreditCard, LogOut, ShieldCheck, Map, Building2, Search, ChevronLeft, ChevronRight, GraduationCap, Plus, Menu, Bell, ArrowUpRight } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useLeads } from '../contexts/LeadContext';
@@ -28,6 +28,7 @@ const navigation = [
   { path: '/availability', label: 'Availability', icon: CalendarRange, group: 'Sales tools' },
   { path: '/blocked-rates', label: 'Blocked rates', icon: Building2, group: 'Sales tools' },
   { path: '/payments', label: 'Payments', icon: CreditCard, group: 'Operations' },
+  { path: '/approvals', label: 'Approvals', icon: ClipboardCheck, group: 'Operations' },
   { path: '/suppliers', label: 'Suppliers', icon: Handshake, group: 'Operations' },
   { path: '/attendance', label: 'Attendance', icon: CalendarCheck, group: 'Operations' },
   { path: '/quote-trainer', label: 'Quote trainer', icon: GraduationCap, group: 'Operations' },

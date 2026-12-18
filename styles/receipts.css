@@ -1,0 +1,28 @@
+.approval-desk,.receipt-confirm,.receipt-actions {color:var(--crm-text);font-size:14px;overflow-wrap:anywhere}
+.receipt-confirm {display:grid;gap:16px;line-height:1.55}
+.receipt-confirm textarea,.receipt-tools label {background:var(--crm-surface);color:var(--crm-text);border:1px solid var(--crm-border);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:8px}
+.receipt-confirm textarea {width:100%;margin-top:6px}
+.receipt-confirm [role=alert] {font-weight:600;border-left:3px solid #e88652;padding-left:12px}
+.receipt-preview {padding:20px;border-radius:18px;display:grid;gap:4px;color:white;background:radial-gradient(#b4d7ff21 1px,transparent 1.5px) 0 0 / 12px 12px,linear-gradient(120deg,#102846 28%,#264f87)}
+.receipt-preview>div {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.receipt-preview b {border:1px solid #ffffff52;background:#ffffff12;border-radius:9px;padding:4px 9px;font-size:13px}
+.receipt-preview strong {font-size:clamp(18px,5vw,26px);letter-spacing:-.04em}
+.receipt-preview span {font-size:16px;font-weight:650}
+.receipt-preview small {color:#dceaff;font-size:13px}
+.receipt-actions,.receipt-tools,.receipt-tools>div,.receipt-pill {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.receipt-actions {justify-content:flex-end}
+.receipt-actions small {flex:1 1 120px}
+.receipt-pill,.receipt-tools button {font-size:13px;color:var(--crm-accent);background:var(--crm-accent-soft);padding:8px 12px;border-radius:12px;font-weight:650}
+.receipt-tools {justify-content:space-between;margin:20px 0}
+.receipt-tools input {background:transparent;outline:none;min-width:0;flex:1}
+.receipt-tools label {flex:1 1 225px;max-width:330px}
+.receipt-tools label:focus-within {outline:2px solid var(--crm-accent)}
+.receipt-tools button {text-transform:capitalize;transition:background .18s}
+.receipt-tools button b {margin-left:6px}
+.receipt-tools button[aria-pressed=false] {color:var(--crm-muted);background:transparent}
+.approval-desk .receipt-row {display:grid;align-items:center;grid-template-columns:1fr 1.1fr 1fr auto;gap:14px;margin-top:10px}
+.receipt-row a,.approval-desk a {color:var(--crm-accent);display:inline-flex;align-items:center;font-size:13px;font-weight:700}
+.receipt-row h2 {font-size:16px;font-weight:700}
+.approval-desk p {color:var(--crm-muted);font-size:13px;margin-top:3px}
+@media(max-width:1140px){.approval-desk .receipt-row{grid-template-columns:1fr 1fr}}
+@media(max-width:570px){.receipt-tools>div{display:grid;grid-template-columns:1fr 1fr;width:100%}.receipt-tools label{max-width:none}.receipt-row .receipt-actions{grid-column:1/-1}.receipt-row>div:nth-child(3){grid-column:1/-1;border-top:1px solid var(--crm-border);padding-top:8px}.receipt-actions button{flex:auto}}

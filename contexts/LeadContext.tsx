@@ -566,7 +566,7 @@ const SessionLeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         // simply nothing happens.
         if (err?.code === '23503') {
             const what = String(err?.details || err?.message || '').includes('documents')
-                ? 'an issued invoice/receipt'
+                ? 'a payment receipt'
                 : 'recorded payments';
             throw new Error(`This lead can't be deleted because it has ${what} attached. Remove or reassign those first — deleting it would break your financial audit trail.`);
         }

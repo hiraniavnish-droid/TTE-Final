@@ -546,7 +546,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
       if (!window.confirm("Are you sure? This cannot be undone.")) return;
       try {
           // Must await: migration 007's ON DELETE RESTRICT can legitimately refuse
-          // this (lead has payments or an issued invoice). Navigating away first
+          // this (lead has payments or an issued receipt). Navigating away first
           // would show the user a success-looking redirect on a failed delete.
           await deleteLead(lead.id);
           if(embedded) onClose?.(); else navigate('/leads');

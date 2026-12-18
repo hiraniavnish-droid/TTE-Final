@@ -1,3 +1,5 @@
+import { money } from '../lib/receipts';
+import { useReceiptActions } from '../components/ReceiptActions';
 import { staffAuthorization } from '../lib/supabase';
 import { PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
@@ -54,6 +56,7 @@ export const Payments = () => {
   const { theme, getTextColor, getSecondaryTextColor, getInputClass } = useTheme();
   const { user } = useAuth();
   const { leads } = useLeads();
+  const receipts = useReceiptActions();
 
   const [records, setRecords] = useState<PaymentRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -201,6 +204,7 @@ export const Payments = () => {
 
   return (
     <div className="animate-in fade-in duration-500 max-w-6xl mx-auto pb-20">
+      {receipts.modals}
       {/* Header toolbar */}
       <div className="work-heading atlas-heading payments-heading flex flex-col md:flex-row md:items-center gap-3 mb-6">
         <div className="atlas-title-line">
@@ -223,7 +227,7 @@ export const Payments = () => {
         <div className="flex-1" />
         <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={() => fetchRecords(true)}
+            onClick={() => { fetchRecords(true); receipts.refresh(); }}
             className={cn('flex items-center gap-1.5 text-xs font-bold px-3 h-10 rounded-lg border transition-all active:scale-[0.97]',
               theme === 'light' ? 'bg-white border-slate-200 text-slate-600 hover:border-slate-400' : 'bg-white/5 border-white/10 text-white/70')}
           >
@@ -257,7 +261,7 @@ export const Payments = () => {
             const displayLeadName = leadName(rec.leadId) || rec.leadName;
             return (
               <Card key={rec.id} noPadding className="p-3.5 md:p-4">
-                <div className="flex flex-col md:flex-row md:items-center gap-3">
+                <div className="flex flex-col xl:flex-row xl:items-center gap-3">
                   {/* Left: status + customer + amount */}
                   <div className="flex items-center gap-3 min-w-0 flex-1">
                     <span className={cn('w-2.5 h-2.5 rounded-full shrink-0', m.dot)} />
@@ -276,10 +280,10 @@ export const Payments = () => {
 
                   {/* Amount — realized (paid) shown bold & full-size, unrealized smaller & faded */}
                   <div className={cn(
-                    'font-mono shrink-0 md:text-right md:w-28',
+                    'font-mono shrink-0 md:text-right md:min-w-28',
                     rec.status === 'paid' ? cn('font-bold text-lg', getTextColor()) : 'font-semibold text-sm opacity-45'
                   )}>
-                    {formatCurrency(rec.amount)}
+                    {money(rec.amount)}
                   </div>
 
                   {/* Link-to-customer — read-only chip, click to open confirm picker */}
@@ -301,8 +305,10 @@ export const Payments = () => {
                     </button>
                   </div>
 
+                  {rec.status === 'paid' && (rec.leadId ? receipts.actions(rec.id,undefined,true) :
+                    <small className="text-[color:var(--crm-muted)]">Link a customer for a receipt</small>)}
                   {/* Actions */}
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  {rec.short_url && <div className="flex items-center gap-1.5 shrink-0">
                     <a href={waHref(rec)} target="_blank" rel="noreferrer" title="WhatsApp"
                       className="w-9 h-9 flex items-center justify-center rounded-lg border bg-emerald-50 border-emerald-200 text-emerald-600 hover:bg-emerald-100 transition-colors active:scale-[0.95]">
                       <MessageCircle size={15} />
@@ -317,7 +323,7 @@ export const Payments = () => {
                         theme === 'light' ? 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50' : 'bg-white/5 border-white/10 text-white/70')}>
                       <ExternalLink size={15} />
                     </a>
-                  </div>
+                  </div>}
                 </div>
               </Card>
             );

@@ -26,6 +26,7 @@ const SouTentCityBuilder = React.lazy(() => import('./pages/SouTentCityBuilder')
 const SouHotelsBuilder = React.lazy(() => import('./pages/SouHotelsBuilder').then(module => ({ default: module.SouHotelsBuilder })));
 const RajarshiBuilder = React.lazy(() => import('./pages/RajarshiBuilder').then(module => ({ default: module.RajarshiBuilder })));
 const InlandBuilder = React.lazy(() => import('./pages/InlandBuilder').then(module => ({ default: module.InlandBuilder })));
+const Approvals = React.lazy(() => import('./pages/Approvals'));
 const Payments = React.lazy(() => import('./pages/Payments').then(module => ({ default: module.Payments })));
 const QuoteTrainerPractice = React.lazy(() => import('./pages/QuoteTrainerPractice').then(module => ({ default: module.QuoteTrainerPractice })));
 
@@ -82,6 +83,7 @@ function App() {
                       <Route path="inland-builder" element={<InlandBuilder />} />
                       <Route path="availability" element={<Availability />} />
                       <Route path="attendance" element={<AttendanceRoute />} />
+                      <Route path="approvals" element={<Approvals />} />
                       <Route path="payments" element={<Payments />} />
                       <Route path="blocked-rates" element={<BlockedRates />} />
                       <Route path="suppliers" element={<Suppliers />} />
