@@ -88,6 +88,7 @@ export function useReceiptActions(leadId?: string) {
     setError('');
     try {
       const {document}=await saveReceipt(action,snapshot,record?.id,reason.trim());
+      window.dispatchEvent(new Event('tte:receipt-change'));
       sequence.current++;
       setRecords(prev=>[document,...prev.filter(r=>r.id!==document.id)]);
       setDialog(null);

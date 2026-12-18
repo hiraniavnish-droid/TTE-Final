@@ -2,6 +2,7 @@ import '../styles/travel-workspace.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { LayoutDashboard, ClipboardCheck, Users, CalendarCheck, CalendarRange, Diamond, Monitor, Moon, Sun, BookUser, Handshake, CreditCard, LogOut, ShieldCheck, Map, Building2, Search, ChevronLeft, ChevronRight, GraduationCap, Plus, Menu, Bell, ArrowUpRight } from 'lucide-react';
+import { canIssue, listReceipts } from '../lib/receipts';
 import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useLeads } from '../contexts/LeadContext';
@@ -53,6 +54,21 @@ export const Layout = () => {
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(() => localStore.getItem('tte:sidebar-collapsed') === 'true');
   useReminderNotifications();
+  const [approvalCount,setApprovalCount]=useState(0);
+  useEffect(()=>{
+    if(!canIssue(user))return;
+    let active=true;
+    const refresh=()=>{
+      if(!document.hidden)listReceipts().then(({documents})=>{
+        if(active)setApprovalCount(documents.filter(r=>r.status==='pending').length);
+      }).catch(()=>{});
+    };
+    refresh();
+    const timer=setInterval(refresh,60000);
+    window.addEventListener('focus',refresh);
+    window.addEventListener('tte:receipt-change',refresh);
+    return ()=>{active=false;clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('tte:receipt-change',refresh);};
+  },[user?.id,user?.role]);
   const navItems = navigation.filter(item => (!item.admin || user?.role === 'admin') && (item.path !== '/attendance' || user?.role !== 'finance'));
   const active = (path: string) => path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
   const current = navItems.find(item => active(item.path));
@@ -94,6 +110,7 @@ export const Layout = () => {
       aria-label={item.label} title={!mobile && collapsed ? item.label : undefined} onClick={() => setMenuOpen(false)}>
       <item.icon size={19} strokeWidth={1.8} aria-hidden="true" />
       {(mobile || !collapsed) && <span>{item.label}</span>}
+      {item.path === '/approvals' && canIssue(user) && approvalCount > 0 && <span className="crm-count">{approvalCount}</span>}
       {item.path === '/reminders' && taskCount > 0 && <span className="crm-count">{taskCount > 99 ? '99+' : taskCount}</span>}
     </Link>
   );

@@ -131,6 +131,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   const logout = () => {
+    localStore.removeItem('receipt-device');
+    if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistration('/receipt-alerts/')
+      .then(reg=>reg?.pushManager.getSubscription()).then(sub=>sub?.unsubscribe()).catch(()=>{});
     localStore.removeItem(TTE_TOKEN_KEY);
     localStore.removeItem('voyageos_user');
     localStore.removeItem('is_authenticated');
