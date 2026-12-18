@@ -1,7 +1,7 @@
 // ============================================================
 // Lead detail page — Documents panel. Upload/view/download/share/delete
 // files attached to a lead, grouped into fixed sections (Supplier Voucher,
-// Client Invoice, Booking Voucher, ID Proof, Other) so it reads as a
+// Booking Voucher, ID Proof, Other) so it reads as a
 // checklist rather than a flat pile. Stored in Cloudflare R2 via
 // services/leadAttachments.ts — all rate/margin figures live elsewhere,
 // this panel only ever deals with file metadata.
@@ -131,7 +131,7 @@ export const DocumentsPanel: React.FC<{ leadId: string; uploadedBy: string }> = 
     }
   };
 
-  const byType = (t: DocType) => docs.filter(d => d.docType === t);
+  const byType = (t: DocType) => docs.filter(d => d.docType === t || (t === 'Other' && d.docType === 'Client Invoice'));
 
   return (
     <div className={cn('rounded-2xl border overflow-hidden', theme === 'light' ? 'bg-white border-slate-200' : 'bg-white/5 border-white/10')}>
