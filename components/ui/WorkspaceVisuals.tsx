@@ -1,3 +1,4 @@
+import { useTheme } from "../../contexts/ThemeContext";
 import { EmptyState } from "./EmptyState";
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { animate, useReducedMotion } from "framer-motion";
@@ -34,7 +35,8 @@ export function AnimatedNumber({
   value: number;
   format?: (value: number) => string;
 }) {
-  const reduced = useReducedMotion();
+  const { quiet } = useTheme();
+  const reduced = useReducedMotion() || quiet;
   const [display, setDisplay] = useState(value);
   const previous = useRef(value);
   useEffect(() => {
@@ -111,7 +113,8 @@ export function TrendChart({
   format?: (value: number) => string;
 }) {
   const id = useId().replace(/:/g, "");
-  const reduced = useReducedMotion();
+  const { quiet } = useTheme();
+  const reduced = useReducedMotion() || quiet;
   return (
     <div className="ui-trend">
       <div className="ui-section-heading">
@@ -142,7 +145,7 @@ export function TrendChart({
                     <stop
                       offset="0%"
                       stopColor="var(--crm-accent)"
-                      stopOpacity={0.12}
+                      stopOpacity={0.31}
                     />
                     <stop
                       offset="100%"
@@ -183,7 +186,7 @@ export function TrendChart({
                   dataKey="value"
                   name={valueLabel}
                   stroke="var(--crm-accent)"
-                  strokeWidth={2}
+                  strokeWidth={2.6}
                   activeDot={{ r: 4, fill: "var(--crm-accent)", stroke: "var(--crm-surface)", strokeWidth: 2 }}
                   fill={`url(#fill-${id})`}
                   isAnimationActive={!reduced}

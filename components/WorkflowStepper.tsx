@@ -1,5 +1,5 @@
 import React from 'react';
-import { RotateCcw, XCircle, RefreshCw } from 'lucide-react';
+import { Check, RotateCcw, XCircle, RefreshCw } from 'lucide-react';
 import { cn } from '../utils/helpers';
 import { LeadStatus } from '../types';
 interface WorkflowStepperProps {currentStatus:LeadStatus;onStepClick:(status:LeadStatus,stepName:string,isRevert:boolean)=>void;}
@@ -21,7 +21,7 @@ export const WorkflowStepper: React.FC<WorkflowStepperProps> = ({currentStatus,o
           title={`${completed?'Undo step':'Move to'}: ${step.label}`}
           onClick={()=>onStepClick(step.status,step.label,completed)}
           className={cn('crm-workflow-step',completed&&'is-complete',current&&'is-current')}>
-          <span className="crm-workflow-number">{completed?<RotateCcw size={12} aria-hidden="true"/>:i+1}</span>
+          <span className="crm-workflow-number">{completed?<Check size={14} aria-hidden="true"/>:i+1}</span>
           <span><small>STEP {i+1}{completed && <span className="inline-flex items-center gap-1 ml-2"><RotateCcw size={10}/>Undo</span>}</small><strong>{step.shortLabel || step.label}</strong></span>
         </button>;
       })}

@@ -1,0 +1,80 @@
+/* Keep stage and urgency colors as the strongest signals in Day and Night. */
+:root:not([data-appearance="luxe"]) :is(
+  .lead-workspace .crm-lead-toolbar,
+  .lead-record .lead-identity-card,
+  .travel-customers .work-heading,
+  .payments-heading
+) {
+  box-shadow: var(--crm-depth-inset), var(--crm-depth-shadow);
+}
+
+:root:not([data-appearance="luxe"]) :is(
+  .lead-workspace .crm-lead-filters, .lead-workspace .lead-list-summary,
+  .lead-record .lead-follow-up, .lead-record .lead-profile-summary,
+  .lead-record .lead-website-enquiry,
+  .travel-customers .booking-filters, .travel-customers > .crm-card:has(.ui-data-table)
+) {
+  background: var(--crm-depth-panel);
+  border-color: var(--crm-depth-rim);
+  box-shadow: var(--crm-depth-inset), var(--crm-depth-shadow);
+}
+
+:root:not([data-appearance="luxe"]) .lead-workspace .lead-stage-lane[data-drag-over="false"] > div {
+  background: var(--crm-recess);
+  box-shadow: inset 0 2px 8px var(--crm-elevation);
+}
+
+:root:not([data-appearance="luxe"]) .lead-workspace .lead-stage-heading {
+  box-shadow: var(--crm-depth-inset), 0 1px 3px var(--crm-elevation);
+}
+
+/* Paint the card face so the original payment ring survives on the outer shell. */
+:root:not([data-appearance="luxe"]) .lead-workspace :is(
+  .lead-board-card > div, .lead-list-card, .mobile-enquiry
+) {
+  background: var(--crm-depth-panel);
+  box-shadow: var(--crm-depth-inset), 0 2px 5px var(--crm-elevation);
+}
+
+:root:not([data-appearance="luxe"]) .lead-workspace .lead-stage-empty {
+  color: var(--crm-muted);
+}
+
+:root:not([data-appearance="luxe"]) .crm-lead-panel .lead-panel-bar,
+:root:not([data-appearance="luxe"]) .lead-record .lead-section-nav {
+  background: var(--crm-depth-panel);
+  box-shadow: var(--crm-depth-inset), 0 4px 9px -5px var(--crm-elevation);
+}
+
+:root:not([data-appearance="luxe"]) .lead-record :is(.lead-activity-launcher, .crm-workflow-step:not(.is-current)) {
+  background: var(--crm-depth-panel);
+  box-shadow: var(--crm-depth-inset);
+}
+
+:root:not([data-appearance="luxe"]) .lead-record :is(.lead-activity-launcher, .crm-workflow-step:not(.is-current)):focus-visible {
+  border-color: var(--crm-control-border);
+}
+
+:root:not([data-appearance="luxe"]) .travel-customers .customer-totals .ui-metric {
+  box-shadow: var(--crm-depth-inset), var(--crm-depth-shadow);
+}
+
+:root:not([data-appearance="luxe"]) .travel-customers .customer-totals .ui-metric:not(.is-featured) {
+  background: var(--crm-depth-panel);
+}
+
+:root:not([data-appearance="luxe"]) .travel-customers .ui-data-table th,
+:root:not([data-appearance="luxe"]) .travel-customers .ui-table-mobile article {
+  box-shadow: var(--crm-depth-inset);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root:not([data-appearance="luxe"]) .lead-workspace :is(.lead-board-card > div, .lead-list-card):hover {
+    box-shadow: var(--crm-depth-inset), var(--crm-depth-hover-shadow);
+  }
+
+  :root:not([data-appearance="luxe"]) .lead-record :is(.lead-activity-launcher, .crm-workflow-step:not(.is-current)):hover {
+    background: var(--crm-muted-surface);
+    border-color: var(--crm-control-border);
+  }
+}

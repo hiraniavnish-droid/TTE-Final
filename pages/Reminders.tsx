@@ -530,9 +530,10 @@ export const Reminders = () => {
         {/* Task List */}
         <div className={cn('task-list flex-1 overflow-y-auto custom-scrollbar space-y-6 pr-2', selectedTask && 'max-w-[520px]')}>
           {filteredTasks.length === 0 && (
-            <div className={cn('flex flex-col items-center justify-center h-40 opacity-40')}>
-              <CheckCircle2 size={32} className="mb-2" />
-              <p className="text-sm font-medium">No tasks here</p>
+            <div className="hz-empty">
+              <img src="/atlas-art/checklist.webp" alt=""/>
+              <strong>No tasks in this view</strong>
+              {isAdmin && <button onClick={()=>setShowCreate(true)}><Plus size={16}/> Assign task</button>}
             </div>
           )}
 

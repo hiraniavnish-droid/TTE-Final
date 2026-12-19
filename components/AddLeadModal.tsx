@@ -212,7 +212,7 @@ export const AddLeadModal = () => {
       )}
 
       <Modal isOpen={isAddLeadModalOpen} onClose={() => setAddLeadModalOpen(false)} title="Create New Lead">
-        <form onSubmit={handleAddLead} className="space-y-6">
+        <form onSubmit={handleAddLead} className="hz-enquiry space-y-6">
 
             {/* ── Section 1: Service Requirements ── Violet */}
             <div className={cn("space-y-2.5 pl-3", 'border-l-2 border-[var(--crm-border)]')}>
@@ -240,7 +240,7 @@ export const AddLeadModal = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
                         <label htmlFor="create-lead-name" className={cn("text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)]")}>Client Name</label>
-                        <input id="create-lead-name" aria-label="Client name" name="name" required className={inputClasses} placeholder="John Doe" />
+                        <input data-autofocus id="create-lead-name" aria-label="Client name" name="name" required className={inputClasses} placeholder="John Doe" />
                     </div>
                     <div className="space-y-1.5">
                         <label htmlFor="create-lead-source" className={cn("text-xs font-bold uppercase tracking-wider text-[color:var(--crm-muted)]")}>Source</label>

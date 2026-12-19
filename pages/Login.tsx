@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Check, Diamond, Eye, EyeOff, KeyRound, Monitor, Moon, Sun } from 'lucide-react';
+import { ArrowRight, Check, MapPin, Diamond, Eye, EyeOff, KeyRound, Monitor, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
 import { AppearanceControl } from '../components/ui/AppearanceControl';
 import { useTheme } from '../contexts/ThemeContext';
-import { BrandLogo, BrandMotif } from '../components/ui/BrandLogo';
-import { AtlasArt } from '../components/ui/AtlasArt';
+import { BrandLogo } from '../components/ui/BrandLogo';
+import { Horizon } from '../components/ui/Horizon';
 import { UserAvatar } from '../components/ui/UserAvatar';
 import { loginProfiles } from '../lib/staffProfiles';
 import './login.css';
@@ -53,13 +53,11 @@ export const Login = () => {
     }
   }
 
-  return <main className="entry-workspace">
+  return <main className="entry-workspace hz-entry">
     <div className="entry-spread">
       <figure className="entry-atlas">
-        <img src="/quotation-assets/rann-aerial-sunset.jpg" width="900" height="600" fetchPriority="high" alt=""/>
-        <BrandMotif className="entry-brand-motif"/>
-        <AtlasArt object="compass" size={220} className="entry-atlas-object"/>
-        <figcaption className="entry-caption"><strong>The White Rann</strong><span>Kutch, Gujarat</span></figcaption>
+        <Horizon/>
+        <figcaption className="entry-caption"><span><MapPin size={15}/>Kutch, Gujarat</span><strong>The White Rann</strong></figcaption>
       </figure>
       <section className="entry-form" aria-labelledby="sign-in-title">
         <div className="entry-form-heading">
@@ -68,7 +66,7 @@ export const Login = () => {
         </div>
         <div className="entry-fields">
           <h1 id="sign-in-title">Welcome back.</h1>
-          <p>Choose your profile to sign in.</p>
+          <p>Select your profile to sign in.</p>
           <fieldset className="entry-team" disabled={loading}>
             <legend className="sr-only">Team profiles</legend>
             <div className="entry-team-grid">
@@ -107,7 +105,7 @@ export const Login = () => {
                 disabled={loading || (!account && !codeOnly)} value={passcode}
                 onChange={event => { setPasscode(event.target.value); setError(''); }}
                 required aria-invalid={!!error} aria-describedby={error ? 'login-error' : undefined}
-                placeholder={account || codeOnly ? 'Enter your password' : 'Choose your profile first'} />
+                placeholder={account || codeOnly ? 'Enter your password' : 'Select a profile'} />
               <button type="button" disabled={loading || (!account && !codeOnly)} aria-label={visible ? 'Hide password' : 'Show password'}
                 onClick={() => setVisible(value => !value)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
             </div>
@@ -115,7 +113,7 @@ export const Login = () => {
             <Button type="submit" className="entry-submit" disabled={loading || !passcode.trim()} size="lg">{loading ? 'Signing in…' : 'Sign in'}<ArrowRight size={18} aria-hidden="true" /></Button>
           </form>
         </div>
-        <p className="entry-help">Need help signing in? Ask your team administrator.</p>
+        <p className="entry-help">{import.meta.env.VITE_HORIZON_TRIAL === 'true' ? 'Design preview · Changes here update live CRM records.' : 'Need help signing in? Ask your team administrator.'}</p>
       </section>
     </div>
     <Modal title="Appearance" isOpen={appearanceOpen} onClose={() => setAppearanceOpen(false)}>

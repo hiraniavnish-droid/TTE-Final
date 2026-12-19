@@ -1,0 +1,226 @@
+/* The pipeline uses champagne for interaction and softer, distinct stage colours. */
+:root[data-appearance="luxe"] :is(.lead-workspace, .lead-record) {
+  --lead-brass-seam: color-mix(in srgb, var(--crm-accent) 34%, var(--crm-border));
+  --lead-brass-light: color-mix(in srgb, var(--crm-accent) 15%, transparent);
+  --lead-ebony-panel: linear-gradient(152deg, var(--crm-muted-surface), var(--crm-surface) 82%);
+  --lead-ink-panel: linear-gradient(155deg, var(--crm-surface), var(--crm-recess) 90%);
+  --lead-inset-light: inset 0 1px var(--crm-edge-light);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .crm-lead-toolbar,
+:root[data-appearance="luxe"] .lead-record .lead-identity-card.travel-lead-header {
+  border-color: var(--lead-brass-seam);
+  background:
+    radial-gradient(ellipse at 100% 0%, var(--lead-brass-light), transparent 62%),
+    var(--lead-ebony-panel);
+  box-shadow: var(--lead-inset-light), 0 12px 24px -18px var(--crm-elevation);
+}
+
+:root[data-appearance="luxe"] :is(.crm-lead-toolbar, .lead-identity-card)::before {
+  width: min(50%, 380px);
+  opacity: .7;
+  background: repeating-radial-gradient(ellipse at 100% -25%,
+    transparent 0 17px, var(--crm-detail-line) 18px 19px, transparent 20px 28px);
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+
+:root[data-appearance="luxe"] :is(.lead-inbox-title, .lead-identity-name) h1 {
+  font-family: var(--luxe-display-font, Georgia, serif);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -.035em;
+}
+
+:root[data-appearance="luxe"] .lead-inbox-title > div > span {
+  letter-spacing: .045em;
+}
+
+:root[data-appearance="luxe"] .lead-workspace :is(.atlas-page-mark, .traveller-avatar),
+:root[data-appearance="luxe"] .lead-record .lead-identity > .crm-initials {
+  background: linear-gradient(145deg, var(--crm-accent-soft), var(--crm-recess));
+  box-shadow: inset 0 0 0 1px var(--lead-brass-light), var(--lead-inset-light);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .crm-lead-filters {
+  background: var(--lead-ink-panel);
+  box-shadow: var(--lead-inset-light);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-filter-row :is(.ui-search, .ui-select-trigger, .lead-attention),
+:root[data-appearance="luxe"] .lead-workspace .crm-saved-views :is(select, button) {
+  background: var(--crm-recess);
+  color: var(--crm-text);
+  border-color: var(--crm-border);
+  box-shadow: var(--lead-inset-light);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-filter-row :is(.ui-search:focus-within, .lead-attention[aria-pressed="true"]),
+:root[data-appearance="luxe"] .lead-workspace .crm-saved-views button:is(:hover, :focus-visible) {
+  border-color: var(--lead-brass-seam);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-attention[aria-pressed="true"] {
+  background: var(--crm-danger-soft);
+  color: var(--guide-danger);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-lane:has(.lead-stage-band.from-blue-400),
+:root[data-appearance="luxe"] :is(.mobile-enquiry-stage, .lead-identity-stage)[data-stage="New"] { --lead-stage-ink: #a2bdd2; }
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-lane:has(.lead-stage-band.from-amber-400),
+:root[data-appearance="luxe"] :is(.mobile-enquiry-stage, .lead-identity-stage)[data-stage="Contacted"] { --lead-stage-ink: var(--crm-warning); }
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-lane:has(.lead-stage-band.from-purple-400),
+:root[data-appearance="luxe"] :is(.mobile-enquiry-stage, .lead-identity-stage)[data-stage="Proposal Sent"] { --lead-stage-ink: #c2afd6; }
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-lane:has(.lead-stage-band.from-indigo-400),
+:root[data-appearance="luxe"] :is(.mobile-enquiry-stage, .lead-identity-stage)[data-stage="Discussion"] { --lead-stage-ink: #aeb4da; }
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-lane:has(.lead-stage-band.from-emerald-400),
+:root[data-appearance="luxe"] :is(.mobile-enquiry-stage, .lead-identity-stage)[data-stage="Won"] { --lead-stage-ink: var(--crm-success); }
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-lane:has(.lead-stage-band.from-rose-400),
+:root[data-appearance="luxe"] :is(.mobile-enquiry-stage, .lead-identity-stage)[data-stage="Lost"] { --lead-stage-ink: var(--guide-danger); }
+
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-lane {
+  --lead-stage-tint: color-mix(in srgb, var(--lead-stage-ink, var(--crm-accent)) 12%, var(--crm-surface));
+  background: var(--lead-ink-panel);
+  box-shadow: var(--lead-inset-light);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-lane[data-drag-over="true"] {
+  border-color: var(--crm-accent);
+  background: var(--crm-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--crm-accent);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-band {
+  background: linear-gradient(90deg, var(--lead-stage-ink, var(--crm-accent)), transparent 90%);
+  opacity: .63;
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-heading {
+  background: linear-gradient(105deg, var(--lead-stage-tint), var(--crm-surface) 84%);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-heading > div > .rounded-full {
+  background: var(--lead-stage-ink, var(--crm-accent));
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-stage-count {
+  color: var(--lead-stage-ink, var(--crm-accent));
+  background: var(--lead-stage-tint);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 21%, transparent);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-board-card { border-radius: 12px; }
+
+:root[data-appearance="luxe"] .lead-workspace :is(.lead-board-card > div, .mobile-enquiry, .lead-list-card) {
+  background: var(--lead-ebony-panel);
+  box-shadow: var(--lead-inset-light), 0 4px 10px -6px var(--crm-elevation);
+}
+
+:root[data-appearance="luxe"] .lead-workspace :is(.lead-board-card > div, .mobile-enquiry, .lead-list-card):not([data-urgency]) {
+  border-inline-start-color: var(--crm-border);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-board-card > div:is(:hover, :focus-within),
+:root[data-appearance="luxe"] .lead-workspace :is(.mobile-enquiry, .lead-list-card):focus-within {
+  background: linear-gradient(150deg, var(--crm-accent-soft), var(--crm-surface) 78%);
+  border-block-color: var(--lead-brass-seam);
+  border-inline-end-color: var(--lead-brass-seam);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-board-meta b {
+  color: color-mix(in srgb, var(--crm-accent) 48%, var(--crm-muted));
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-board-owner {
+  color: var(--crm-accent);
+  background: var(--crm-accent-soft);
+}
+
+:root[data-appearance="luxe"] :is(.lead-workspace .mobile-enquiry-stage, .lead-record .lead-identity-stage) {
+  color: var(--lead-stage-ink, var(--crm-accent));
+}
+
+:root[data-appearance="luxe"] .lead-workspace .mobile-enquiry-stage::before,
+:root[data-appearance="luxe"] .lead-record .lead-identity-stage {
+  background: color-mix(in srgb, var(--lead-stage-ink, var(--crm-accent)) 14%, var(--crm-recess));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-list-desk {
+  background: var(--crm-bg);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-list-stage-controls {
+  background: var(--lead-ink-panel);
+  border-block-end: 1px solid var(--crm-border);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-list-stage-controls button {
+  color: var(--crm-muted);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-list-stage-controls button > span {
+  background: var(--crm-muted-surface);
+  color: var(--crm-text);
+}
+
+:root[data-appearance="luxe"] .lead-workspace .lead-list-stage-controls button[class~="bg-white/20"] {
+  color: var(--crm-accent);
+  background: var(--crm-accent-soft);
+  border-color: var(--lead-brass-seam);
+}
+
+:root[data-appearance="luxe"] .lead-record :is(.lead-section-nav, .lead-profile-summary, .lead-website-enquiry, .lead-activity-launcher, .lead-follow-up) {
+  background: var(--lead-ink-panel);
+  box-shadow: var(--lead-inset-light);
+}
+
+:root[data-appearance="luxe"] .lead-record .lead-section-nav { border-color: var(--lead-brass-seam); }
+
+:root[data-appearance="luxe"] .lead-record .lead-quick-actions > .lead-call {
+  background: var(--luxe-metal, var(--crm-primary));
+  box-shadow: var(--lead-inset-light);
+}
+
+:root[data-appearance="luxe"] .lead-record .lead-quick-actions > .lead-call:hover {
+  background: var(--luxe-metal-hover, var(--crm-primary-hover));
+}
+
+:root[data-appearance="luxe"] .lead-record .lead-record-icon {
+  background: linear-gradient(155deg, var(--crm-accent-soft), var(--crm-recess));
+  box-shadow: inset 0 0 0 1px var(--lead-brass-light), var(--lead-inset-light);
+}
+
+:root[data-appearance="luxe"] .lead-record .lead-record-icon.lead-whatsapp-icon {
+  background: var(--crm-success-soft);
+}
+
+:root[data-appearance="luxe"] .lead-record .lead-activity-launcher:hover,
+:root[data-appearance="luxe"] .lead-record .lead-website-message[open] {
+  border-color: var(--lead-brass-seam);
+}
+
+:root[data-appearance="luxe"] .lead-record .crm-workflow-step {
+  background: var(--lead-ink-panel);
+  box-shadow: var(--lead-inset-light);
+}
+
+:root[data-appearance="luxe"] .lead-record .crm-workflow-step.is-current {
+  border-color: var(--lead-brass-seam);
+  background: linear-gradient(150deg, var(--crm-accent-soft), var(--crm-surface));
+}
+
+:root[data-appearance="luxe"] :is(.lead-workspace .lead-panel-bar, .travel-customers .lead-panel-bar) {
+  background: linear-gradient(105deg, var(--crm-accent-soft), var(--crm-surface) 38%);
+  box-shadow: inset 0 1px var(--crm-edge-light);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root[data-appearance="luxe"] .lead-workspace :is(.lead-board-card > div, .lead-list-card),
+  :root[data-appearance="luxe"] .lead-record :is(.lead-activity-launcher, .crm-workflow-step) {
+    transition: border-color .16s var(--luxe-ease), box-shadow .16s var(--luxe-ease);
+  }
+
+  :root[data-appearance="luxe"] .lead-record .crm-workflow-step:not(:disabled):hover {
+    border-color: var(--lead-brass-seam);
+  }
+}

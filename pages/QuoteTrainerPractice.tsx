@@ -309,13 +309,10 @@ export const QuoteTrainerPractice: React.FC = () => {
   if (phase === 'setup') {
     return (
       <div className={cn(pageCls, 'max-w-3xl mx-auto space-y-5')}>
-        <div className="work-heading atlas-heading">
-          <div className="atlas-title-line"><PageArt object="quotation"/><h1 className={cn('text-xl font-bold', getTextColor())}>Quotation Trainer — Statue of Unity</h1></div>
+        <div className="work-heading atlas-heading hz-trainer">
+          <div className="atlas-title-line"><PageArt object="statue"/><h1 className={cn('text-xl font-bold', getTextColor())}>Statue of Unity quote trainer</h1></div>
           <p className={cn('text-sm mt-1', getSecondaryTextColor())}>
-            Practice tool. Each round gives you a bare customer enquiry — dates, party size, budget,
-            sightseeing wishlist — and 3-4 named hotels to price, all at MAP (breakfast + dinner). Find
-            the rates yourself and enter the numbers below. Graded against the real Kevadiya rate engine,
-            ±₹10 / ±0.1% tolerance.
+            Price a guest’s trip across 3–4 hotels with breakfast and dinner. Your quotes are checked against Kevadiya rates with a tolerance of ±₹10 or ±0.1%.
           </p>
         </div>
         <StatsPanel />
@@ -327,7 +324,7 @@ export const QuoteTrainerPractice: React.FC = () => {
                 <div className={cn('text-[10px] font-semibold uppercase tracking-wider mb-1.5', getSecondaryTextColor())}>{group}</div>
                 <div className="flex flex-wrap gap-2">
                   {CHALLENGES.filter(c => c.group === group).map(c => (
-                    <button key={c.id} type="button" onClick={() => setMode(c.id)}
+                    <button key={c.id} type="button" aria-pressed={mode===c.id} data-challenge={c.id} onClick={() => setMode(c.id)}
                       className={cn('flex-1 min-w-[120px] rounded-xl border px-3 py-3 text-sm font-semibold transition',
                         mode === c.id
                           ? (light ? 'border-slate-900 bg-slate-900 text-white' : 'border-white bg-white text-slate-900')

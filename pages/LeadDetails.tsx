@@ -1,3 +1,4 @@
+import {useRememberGuest} from '../components/QuickDesk';
 import './lead-detail.css';
 import { LeadAvatar } from '../components/ui/UserAvatar';
 import { LeadAvatarPicker } from '../components/leads/LeadAvatarPicker';
@@ -356,6 +357,9 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
   const jumpToSection = (key: LeadSectionKey) => {
     const section = document.getElementById(sectionId(key));
     if (!section) return;
+    if (document.documentElement.dataset.motion === 'full' && typeof section.animate === 'function') {
+      section.animate([{boxShadow:'0 0 0 2px var(--crm-accent)'},{boxShadow:'0 0 0 5px transparent'}],{duration:720,easing:'ease-out'});
+    }
     section.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true });
     section.scrollIntoView({ block: 'start' });
     const sidebar = section.parentElement;
@@ -376,6 +380,7 @@ export const LeadDetails = ({ leadId, embedded = false, onClose, onDirtyChange }
   const [profileError, setProfileError] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const lead = leads.find(l => l.id === id);
+  useRememberGuest(lead?.id);
   const [formData, setFormData] = useState<Lead | undefined>(lead);
 
   useEffect(() => {

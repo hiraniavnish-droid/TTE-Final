@@ -1,11 +1,12 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { LeadAvatar } from "./ui/UserAvatar";
 import { useNavigate } from "react-router-dom";
 import { useLeads } from "../contexts/LeadContext";
 import { useTheme } from "../contexts/ThemeContext";
 import { Modal } from "./ui/Modal";
 import { EmptyState } from "./ui/EmptyState";
 import {
-  Search,
+  CalendarRange, CreditCard, Search,
   X,
   ArrowRight,
   Users,
@@ -70,7 +71,7 @@ export const GlobalSearch: React.FC = () => {
       )
       .slice(0, term ? 7 : 3)
       .map((lead) => ({
-        id: lead.id,
+        lead, id: lead.id,
         group:
           lead.status === "Won"
             ? "Customers"
@@ -85,6 +86,9 @@ export const GlobalSearch: React.FC = () => {
         action: () => navigateTo(`/leads/${lead.id}`),
       }));
     const actions = [
+      {id:"approvals",label:"Receipt approvals",description:"Requests and issued PDFs",icon:CreditCard,action:()=>navigateTo("/approvals")},
+      {id:"rann",label:"Rann Utsav quotation",description:"Choose dates and tent type",icon:Map,action:()=>navigateTo("/rann-utsav-builder")},
+      {id:"performance",label:"Performance",description:"Sales and activity",icon:LayoutDashboard,action:()=>navigateTo("/?view=performance")},
       {
         id: "dashboard",
         label: "Go to Dashboard",
@@ -112,6 +116,14 @@ export const GlobalSearch: React.FC = () => {
         description: "Bookings and vendor balances",
         icon: BookUser,
         action: () => navigateTo("/customers"),
+      },
+      {
+        id: "availability", label: "Check availability", description: "Room inventory and holds",
+        icon: CalendarRange, action: () => navigateTo("/availability"),
+      },
+      {
+        id: "payments", label: "Go to Payments", description: "Collections and balances",
+        icon: CreditCard, action: () => navigateTo("/payments"),
       },
       {
         id: "suppliers",
@@ -277,9 +289,9 @@ export const GlobalSearch: React.FC = () => {
                     onMouseMove={() => setActive(index)}
                     onClick={result.action}
                   >
-                    <span className="ui-command-icon">
+                    {"lead" in result ? <LeadAvatar lead={result.lead} size={36}/> : <span className="ui-command-icon">
                       <Icon size={17} />
-                    </span>
+                    </span>}
                     <span>
                       <strong>{result.label}</strong>
                       <small>{result.description}</small>

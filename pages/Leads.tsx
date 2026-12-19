@@ -1,3 +1,4 @@
+import {QuickButton} from '../components/QuickDesk';
 import './mobile-leads.css';
 import { PageArt } from '../components/ui/AtlasArt';
 import { LeadAvatar } from '../components/ui/UserAvatar';
@@ -220,7 +221,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
   const collected = payment?.collected || 0;
   const payState = getPayState(lead, payment, !!paymentLoaded);
   const payRingClass = payState === 'unpaid'
-    ? 'ring-2 ring-rose-400 animate-pulse'
+    ? 'ring-2 ring-rose-400'
     : payState === 'partial'
     ? 'ring-2 ring-amber-400'
     : '';
@@ -289,7 +290,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
               )}
               {payState && (
                 <span className={cn('lead-board-payment flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-md w-fit',
-                  payState === 'unpaid' ? 'bg-rose-100 text-rose-700 animate-pulse'
+                  payState === 'unpaid' ? 'bg-rose-100 text-rose-700'
                   : payState === 'partial' ? 'bg-amber-100 text-amber-700'
                   : 'bg-emerald-100 text-emerald-700')}>
                   <IndianRupee size={9} />
@@ -330,11 +331,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
 
       {/* Hover actions (hidden when compact) */}
       {!compact && (
-        <div className={cn(
-          'overflow-hidden transition-all duration-200 max-h-0 opacity-0 mt-0',
-          'group-hover:max-h-12 group-hover:opacity-100 group-hover:mt-2 group-hover:pt-2 group-focus-within:max-h-12 group-focus-within:opacity-100 group-focus-within:mt-2 group-focus-within:pt-2',
-          theme === 'light' ? 'group-hover:border-t group-hover:border-slate-100' : 'group-hover:border-t group-hover:border-white/10'
-        )}>
+        <div className="hz-card-actions" onPointerDown={event=>event.stopPropagation()}>
           <div className="flex gap-1.5">
             <a
               href={`tel:${lead.contact.phone}`}
@@ -366,7 +363,7 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
               )}
             >
               <ClipboardList size={10} /> Quote
-            </button>
+            </button><QuickButton lead={lead}/>
           </div>
         </div>
       )}
@@ -436,7 +433,7 @@ const MobileLeadCard: React.FC<MobileLeadCardProps> = ({ lead, onStatusChange })
             {urgency && <span className="mobile-enquiry-urgency" aria-label="Follow up" title={tooltip}><AlertOctagon size={12} aria-hidden="true"/></span>}
           </div>
         </div>
-        {digits && <div className="mobile-enquiry-actions">
+        {digits && <div className="mobile-enquiry-actions"><QuickButton lead={lead}/>
           <a href={`tel:${phone}`} aria-label={`Call ${lead.name}`} title="Call"><Phone size={17} aria-hidden="true"/></a>
           <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${lead.name}`} title="WhatsApp"><MessageCircle size={18} aria-hidden="true"/></a>
         </div>}
@@ -516,7 +513,7 @@ const DroppableColumn: React.FC<{ status: string; children: React.ReactNode; tot
               : 'bg-gradient-to-b from-slate-200/60 to-slate-100/20 shadow-[0_4px_20px_-4px_rgba(15,23,42,0.06),0_1px_4px_rgba(15,23,42,0.03)]'
           )
         : cn('border border-white/10', isOver ? 'bg-white/10' : 'bg-black/20')
-    )} data-drag-over={isOver}>
+    )} data-stage={status} data-drag-over={isOver}>
     {/* ── Inner core ──────────────────────────────────────────────────────── */}
     <div ref={setNodeRef} className={cn(
       'h-full rounded-[calc(1.375rem-1.5px)] flex flex-col overflow-hidden motion-safe:transition-shadow motion-safe:duration-150',
@@ -626,7 +623,7 @@ function OverviewLeadCard({ lead, onSelect }: { lead: Lead; onSelect: React.Mous
       {profit !== null && <span title="Estimated profit">{profit < 0 ? '−' : ''}{formatCompactCurrency(Math.abs(profit)) || '₹0'} profit</span>}
       <span className="lead-list-source" title={metadata}>{metadata}</span>
     </div>
-    <div className="lead-list-actions">
+    <div className="lead-list-actions"><QuickButton lead={lead}/>
       {digits && <>
         <a href={`tel:${phone}`} aria-label={`Call ${lead.name}`}><Phone size={14} aria-hidden="true"/>Call</a>
         <a href={`https://wa.me/${digits}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${lead.name}`}><MessageCircle size={14} aria-hidden="true"/>WhatsApp</a>
@@ -1412,7 +1409,7 @@ export const Leads = () => {
             onClick={() => changeQuery({attention:needsAttention ? '' : '1',mobile:''})}>
             <AlertOctagon size={15} aria-hidden="true"/><span className="lead-attention-label">Needs attention</span><b>{attentionLeads.length.toLocaleString('en-IN')}</b>
           </button>
-          <Button variant="secondary" className="crm-lead-export" disabled={isLoading || !!loadError} onClick={() => setShowExport(true)}><Download size={15}/>Export</Button>
+          <Button variant="secondary" className="crm-lead-export" aria-label="Export" title="Export" disabled={isLoading || !!loadError} onClick={() => setShowExport(true)}><Download size={15}/><span>Export</span></Button>
 
         </div>
         {(customDates || activeTimePreset==='Custom') && <div className={cn('mx-3 md:mx-4 mb-3 rounded-xl px-3 py-2.5 flex flex-wrap items-center gap-3 text-xs',theme==='light'?'bg-indigo-50/60 text-slate-600':'bg-slate-800 text-slate-300')}><Calendar size={16} className="text-indigo-500"/><span className="font-semibold">{financialReport ? 'Custom won dates' : 'Custom creation dates'}</span><label className="flex items-center gap-2">From<DateField label="Lead start date" value={createdFrom} onValueChange={value=>changeQuery({from:value,to:createdTo && value>createdTo?value:createdTo})} max={createdTo || undefined}/></label><label className="flex items-center gap-2">To<DateField label="Lead end date" value={createdTo} onValueChange={value=>changeQuery({to:value,from:createdFrom && value<createdFrom?value:createdFrom})} min={createdFrom || undefined}/></label></div>}

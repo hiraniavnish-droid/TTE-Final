@@ -1,3 +1,5 @@
+import {QuickDesk} from './QuickDesk';
+import {motion} from 'framer-motion';
 import '../styles/travel-workspace.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
@@ -108,6 +110,7 @@ export const Layout = () => {
     <Link key={item.path} to={item.path} aria-current={active(item.path) ? 'page' : undefined}
       className={cn('crm-nav-link', active(item.path) && 'is-active', collapsed && !mobile && 'is-collapsed')}
       aria-label={item.label} title={!mobile && collapsed ? item.label : undefined} onClick={() => setMenuOpen(false)}>
+      {!mobile && active(item.path) && <motion.i className="voy-active" layoutId="voy-active" transition={{duration:document.documentElement.dataset.motion==='quiet'?0:0.23}}/>}
       <item.icon size={19} strokeWidth={1.8} aria-hidden="true" />
       {(mobile || !collapsed) && <span>{item.label}</span>}
       {item.path === '/approvals' && canIssue(user) && approvalCount > 0 && <span className="crm-count">{approvalCount}</span>}
@@ -121,7 +124,7 @@ export const Layout = () => {
       {(isAddLeadModalOpen || leadFormVisited) && <React.Suspense fallback={<NavigationBar />}>
         <AddLeadModal />
       </React.Suspense>}
-      <GlobalSearch />
+      <GlobalSearch /><QuickDesk/>
       <aside className={cn('crm-sidebar', collapsed && 'is-collapsed')} aria-label="Main navigation">
         <div className="travel-rail-head">
           <Link to="/" className="travel-rail-brand" aria-label="The Tourism Experts home" title="The Tourism Experts">

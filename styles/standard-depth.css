@@ -1,0 +1,187 @@
+/* Elevation for Day and Night. System uses the resolved palette. */
+:root:not([data-appearance="luxe"]) {
+  --crm-depth-panel: linear-gradient(155deg, var(--crm-surface) 35%, #f5f8fd);
+  --crm-depth-rim: #cbd9eb;
+  --crm-depth-inset: inset 0 1px 0 #fff;
+  --crm-depth-shadow: 0 2px 4px #193b6010, 0 15px 28px -19px #214b775b;
+  --crm-depth-hover-shadow: 0 4px 10px #25477215, 0 18px 30px -17px #214b7770;
+  --crm-depth-overlay-shadow: 0 24px 50px -18px #162c5c6e, 0 3px 10px #14253d22;
+  --crm-depth-recess-shadow: inset 0 1px 3px #17386219;
+  --crm-depth-stage: radial-gradient(ellipse 85% 350px at 45% 0, #e4efff 0%, transparent 100%);
+  --crm-depth-rail: radial-gradient(ellipse 145% 330px at 15% 0, #294b76a8, transparent 90%),
+    linear-gradient(165deg, #172e4e, #11243f 72%);
+  --crm-depth-topbar: linear-gradient(160deg, #fff 42%, #edf4fe);
+  --crm-depth-dock: linear-gradient(180deg, #fdfefe, #f1f6fd);
+  --crm-depth-active: linear-gradient(160deg, #e8f2ff, #dbe8fa);
+  --crm-depth-action: linear-gradient(145deg, #326dca, var(--crm-primary) 64%, #1e4d9d);
+  --crm-depth-rail-action: linear-gradient(145deg, #d2e5ff, #accdfb 76%);
+}
+
+:root[data-theme="dark"]:not([data-appearance="luxe"]) {
+  --crm-depth-panel: linear-gradient(150deg, #1a2d49, var(--crm-surface) 67%, #111d32);
+  --crm-depth-rim: #385171;
+  --crm-depth-inset: inset 0 1px 0 #b9d4ff23;
+  --crm-depth-shadow: 0 2px 4px #03091350, 0 16px 26px -18px #02060cc4;
+  --crm-depth-hover-shadow: 0 4px 10px #03091372, 0 18px 30px -15px #030812cb;
+  --crm-depth-overlay-shadow: 0 28px 64px -16px #01050ce4, 0 4px 12px #03091367;
+  --crm-depth-recess-shadow: inset 0 2px 5px #02081356;
+  --crm-depth-stage: radial-gradient(ellipse 85% 380px at 65% 0, #1a315383 0%, transparent 100%);
+  --crm-depth-rail: radial-gradient(ellipse 120% 340px at 12% 0, #203a5d, transparent 100%),
+    linear-gradient(165deg, #132540, #0e1c31 68%);
+  --crm-depth-topbar: linear-gradient(152deg, #1a2f4b, #13223a 72%);
+  --crm-depth-dock: linear-gradient(180deg, #192b45, #111e35);
+  --crm-depth-active: linear-gradient(156deg, #2b4c77, #20395c 72%);
+  --crm-depth-action: linear-gradient(145deg, #c7deff, var(--crm-primary) 70%, #90b5f6);
+  --crm-depth-rail-action: linear-gradient(145deg, #c4ddff, #9fc3ff 78%);
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .crm-main {
+  background: var(--crm-depth-stage), var(--crm-bg);
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .crm-sidebar {
+  background: var(--crm-depth-rail);
+  box-shadow: inset -1px 0 #bbd4ff14;
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .crm-sidebar .crm-nav-link.is-active {
+  background: linear-gradient(108deg, #315889, #233f67 86%);
+  box-shadow: inset 2px 0 #a7cbff, inset 0 0 0 1px #a2c7fa42;
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .crm-sidebar .crm-nav-link.is-active > svg {
+  box-shadow: inset 0 1px #c6ddff36;
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .travel-rail-search {
+  background: #0d1e35b3;
+  box-shadow: inset 0 1px 5px #050e1e77;
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .travel-rail-create {
+  background: var(--crm-depth-rail-action);
+  box-shadow: inset 0 1px #f5f9ffc7, 0 3px 10px -3px #071528cf;
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .travel-rail-create:hover {
+  background: #d6e7ff;
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .crm-topbar {
+  background: var(--crm-depth-topbar);
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .crm-bottom-nav {
+  background: var(--crm-depth-dock);
+  box-shadow: var(--crm-depth-inset), 0 -8px 22px -16px var(--crm-elevation);
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .crm-dock-indicator {
+  background: var(--crm-depth-active);
+  box-shadow: inset 0 0 0 1px var(--crm-depth-rim), var(--crm-depth-inset);
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .crm-topbar .crm-new-lead,
+:root:not([data-appearance="luxe"]) .entry-submit:not(:disabled) {
+  background: var(--crm-depth-action);
+  box-shadow: inset 0 1px #e2eeff64, 0 5px 12px -7px var(--crm-primary);
+}
+
+:root:not([data-appearance="luxe"]) .crm-app .crm-topbar .crm-new-lead:hover,
+:root:not([data-appearance="luxe"]) .entry-submit:hover:not(:disabled) {
+  background: var(--crm-primary-hover);
+}
+
+:root:not([data-appearance="luxe"]) :is(.crm-dialog, .ui-select-menu, .entry-profile-popover) {
+  background-color: var(--crm-surface);
+  box-shadow: var(--crm-depth-inset), var(--crm-depth-overlay-shadow);
+}
+
+:root:not([data-appearance="luxe"]) .crm-dialog-header {
+  background: var(--crm-depth-panel);
+}
+
+:root:not([data-appearance="luxe"]) .crm-menu-grid .crm-nav-link {
+  background: var(--crm-depth-panel);
+  box-shadow: var(--crm-depth-inset);
+}
+
+:root:not([data-appearance="luxe"]) .crm-menu-grid .crm-nav-link:is(.is-active, :hover) {
+  background: var(--crm-accent-soft);
+}
+
+:root:not([data-appearance="luxe"]) .entry-workspace {
+  background: var(--crm-depth-stage), var(--crm-bg);
+}
+
+:root:not([data-appearance="luxe"]) .entry-spread {
+  background: var(--crm-depth-panel);
+  border-color: var(--crm-depth-rim);
+  box-shadow: var(--crm-depth-inset), var(--crm-depth-overlay-shadow);
+}
+
+@media (min-width: 720px) {
+  :root:not([data-appearance="luxe"]) .entry-atlas .entry-atlas-object {
+    bottom: 17%;
+  }
+}
+
+:root:not([data-appearance="luxe"]) :is(.entry-profile, .entry-theme-button) {
+  background: var(--crm-depth-panel);
+  box-shadow: var(--crm-depth-inset), var(--crm-depth-shadow);
+}
+
+:root:not([data-appearance="luxe"]) .entry-profile[aria-pressed="true"] {
+  background: var(--crm-depth-active);
+  box-shadow: inset 0 0 0 1px var(--crm-accent), var(--crm-depth-inset);
+}
+
+:root:not([data-appearance="luxe"]) :is(.entry-profile, .entry-theme-button):is(:hover, :focus-visible) {
+  border-color: var(--crm-accent);
+}
+
+:root:not([data-appearance="luxe"]) .entry-field {
+  background: var(--crm-recess);
+  box-shadow: var(--crm-depth-recess-shadow);
+}
+
+:root:not([data-appearance="luxe"]) .entry-submit > svg {
+  color: currentColor;
+}
+
+:root:not([data-appearance="luxe"]) .itinerary-desk :is(.itinerary-feature, .itinerary-link) {
+  background: var(--crm-depth-panel);
+  border-color: var(--crm-depth-rim);
+  box-shadow: var(--crm-depth-inset), var(--crm-depth-shadow);
+}
+
+:root:not([data-appearance="luxe"]) .itinerary-postcard {
+  border-radius: 18px 18px 7px 7px;
+  box-shadow: 0 6px 12px -7px var(--crm-elevation);
+}
+
+:root:not([data-appearance="luxe"]) .itinerary-postcard::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #b4cff277, inset 0 -15px 24px -14px #0a1e4690;
+  pointer-events: none;
+}
+
+:root:not([data-appearance="luxe"]) .itinerary-desk .itinerary-arrow {
+  color: var(--crm-accent);
+  background: var(--crm-recess);
+  box-shadow: var(--crm-depth-inset);
+}
+
+:root:not([data-appearance="luxe"]) .itinerary-desk :is(.itinerary-feature, .itinerary-link):is(:hover, :focus-visible) {
+  border-color: var(--crm-accent);
+  box-shadow: var(--crm-depth-inset), var(--crm-depth-hover-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-appearance="luxe"]) .itinerary-desk :is(.itinerary-feature, .itinerary-link) {
+    transition: box-shadow .18s ease, border-color .18s ease;
+  }
+}

@@ -29,7 +29,7 @@ interface LeadContextType {
   saveVendorPayment: (id: string, vendor: VendorDetail, change: VendorPaymentChange) => Promise<void>;
   updateLeadStatus: (id: string, status: LeadStatus, customLog?: string, expectedStatus?: LeadStatus) => Promise<void>;
   deleteLead: (id: string) => Promise<void>;
-  addInteraction: (interaction: Interaction) => void;
+  addInteraction: (interaction: Interaction) => Promise<boolean>;
   addReminder: (reminder: Reminder) => void;
   updateReminder: (id: string, updates: Partial<Reminder>) => void;
   toggleReminder: (id: string) => void;
@@ -576,23 +576,27 @@ const SessionLeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // --- Interaction Actions (Supabase-backed) ---
 
-  const addInteraction = (interaction: Interaction) => {
+  const addInteraction = async (interaction: Interaction) => {
     // Optimistic update
     setInteractions(prev => {
       if (prev.some(i => i.id === interaction.id)) return prev;
       return [interaction, ...prev];
     });
-    // Persist to Supabase (fire-and-forget)
-    supabase.from('interactions').insert([{
+    try {
+    const {error}=await supabase.from('interactions').insert([{
         id: interaction.id,
         lead_id: interaction.leadId,
         type: interaction.type,
         content: interaction.content,
         sentiment: interaction.sentiment || null,
         timestamp: interaction.timestamp,
-    }]).then(({ error }) => {
-        if (error) console.error('Failed to persist interaction:', error);
-    });
+    }]);
+    if(error)throw error;
+    return true;
+    }catch{
+      setInteractions(prev=>prev.filter(i=>i.id!==interaction.id));
+      return false;
+    }
   };
 
   // --- Reminder Actions (Supabase-backed) ---

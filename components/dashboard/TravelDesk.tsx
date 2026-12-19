@@ -1,7 +1,9 @@
+import {QuickButton,ResumeGuests} from '../QuickDesk';
 import { PageArt } from '../ui/AtlasArt';
 import { LeadAvatar } from '../ui/UserAvatar';
 import React, { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { ArrowRight, ArrowUpRight, Check } from 'lucide-react';
+import { PipelineRing } from './PipelineRing';
+import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Phone, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useLeads } from '../../contexts/LeadContext';
@@ -25,6 +27,7 @@ export function TravelDesk() {
   const { tasks: teamTasks } = useTasks();
   const { leads, reminders, isLoading, remindersReady, loadError, supportingLoadError } = useLeads();
   const [now, setNow] = useState(Date.now);
+  const [selectedTask, selectTask] = useState<string>();
   const [moreAttention, setMoreAttention] = useState(false);
   const [moreDepartures, setMoreDepartures] = useState(false);
   useEffect(() => {
@@ -44,17 +47,19 @@ export function TravelDesk() {
     const leadById = new Map(leads.map(lead => [lead.id, lead]));
     const tasks = reminders.filter(task => Number.isFinite(Date.parse(task.dueDate)));
 
-    const next = tasks.filter(task => !task.isCompleted && leadById.has(task.leadId)).sort((a, b) => Date.parse(a.dueDate) - Date.parse(b.dueDate))[0];
-    const nextLead = next && leadById.get(next.leadId);
+    const queue = tasks.filter(task => !task.isCompleted && leadById.has(task.leadId)).sort((a, b) => Date.parse(a.dueDate) - Date.parse(b.dueDate));
     const fallback = waiting[0] || open[0];
     const startOfToday = Date.parse(today + 'T00:00:00+05:30');
     const enquiriesToday = leads.reduce((count, lead) => {
       const created = Date.parse(lead.createdAt);
       return count + Number(created >= startOfToday && created < startOfToday + day);
     }, 0);
-    return { waiting, departures, next, nextLead, fallback, enquiriesToday };
+    return { waiting, departures, queue, leadById, fallback, enquiriesToday };
   }, [now, today, leads, reminders]);
-  const { waiting, departures, next, nextLead, fallback } = queues;
+  const { waiting, departures, queue, leadById, fallback } = queues;
+  const position = Math.max(0, queue.findIndex(item=>item.id===selectedTask));
+  const next = queue[position];
+  const nextLead = next && leadById.get(next.leadId);
   const dueToday = teamTasks.filter(task => {
     const visible = user?.role === 'admin' || task.assignedTo === user?.name || task.assignedBy === user?.name;
     return visible && task.dueDate?.slice(0, 10) === today;
@@ -65,6 +70,7 @@ export function TravelDesk() {
   const queueIncomplete = !nextReady && Boolean(loadError || supportingLoadError);
   const overdue = next && Date.parse(next.dueDate) < now;
   const actionLead = next ? nextLead : fallback;
+  const phone = actionLead?.contact?.phone?.replace(/[^+0-9]/g,'');
   const date = new Date(now);
   const firstName = user?.name?.trim().split(/\s+/)[0] || 'there';
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Kolkata', hour:'2-digit', hourCycle:'h23' }).format(date));
@@ -74,18 +80,31 @@ export function TravelDesk() {
     <DeskBrief date={today} dateLabel={fullDate.format(date)} greeting={greeting} name={firstName}
       enquiries={leadsReady ? queues.enquiriesToday : null} departures={leadsReady ? departures.length : null} unavailable={!!loadError}/>
 
-    <div className="field-action-row">
+    <ResumeGuests/><div className="field-action-row">
       <section className="field-next" aria-busy={!nextReady && !queueIncomplete} aria-label="Next action">
         <div className="field-next-status"><PageArt object="bell" size={42}/><h2>{next || !nextReady ? 'Next follow-up' : fallback ? 'Next enquiry' : 'Follow-ups'}</h2>
           {nextReady && next && <span className={'field-due'+(overdue?' is-due':'')}>{overdue ? 'Overdue' : businessDate(new Date(next.dueDate)) === today ? 'Today' : 'Scheduled'}</span>}
         </div>
         {!nextReady ? <p className="field-pending">{queueIncomplete ? 'Follow-up data is incomplete.' : 'Loading your work queue…'}</p> : <>
-          <h3>{next?.task || fallback?.name || 'Your queue is clear.'}</h3>
+          <div className="hz-follow" key={next?.id || fallback?.id}>
+          <h3 title={next?.task || fallback?.name}>{next?.task || fallback?.name || 'Your queue is clear.'}</h3>
           {(next || fallback) && <p>{next && nextLead && <span>{nextLead.name}</span>}{next && <span>{dateLabel.format(new Date(next.dueDate))} · {timeLabel.format(new Date(next.dueDate))}</span>}{!next && fallback && <span>{fallback.tripDetails.destination || fallback.status}</span>}</p>}
+          </div>
+          <div className="hz-follow-tools">
           <Link className="field-primary" to={actionLead ? leadLink(actionLead) : next ? '/reminders' : '/leads'}>{actionLead ? 'Open lead' : next ? 'Open tasks' : 'Browse leads'}<ArrowRight size={16}/></Link>
+          {phone && <><a href={'tel:'+phone} aria-label="Call guest" title="Call guest"><Phone size={16}/></a>
+            <a href={'https://wa.me/'+phone.replace(/\D/g,'')} target="_blank" rel="noreferrer" aria-label="WhatsApp guest" title="WhatsApp guest"><MessageCircle size={17}/></a></>}
+          {actionLead && <QuickButton lead={actionLead}/>}
+          {queue.length > 1 && <div className="hz-pager">
+            <button disabled={!position} aria-label="Previous follow-up" onClick={()=>selectTask(queue[position-1].id)}><ChevronLeft size={15}/></button>
+            <span aria-live="polite">{position+1} / {queue.length}</span>
+            <button disabled={position===queue.length-1} aria-label="Next follow-up" onClick={()=>selectTask(queue[position+1].id)}><ChevronRight size={15}/></button>
+          </div>}
+          </div>
         </>}
       </section>
 
+      <PipelineRing leads={leads} ready={leadsReady} error={!!loadError}/>
       <section className={'field-progress' + (allTasksDone ? ' is-complete' : '')}>
         <header><PageArt object="checklist" size={42}/><h2>Today’s tasks</h2><Link to="/reminders" className="field-route-arrow" aria-label="View all tasks"><ArrowUpRight size={17} aria-hidden="true"/></Link></header>
         {dueToday.length ? <>
@@ -95,7 +114,9 @@ export function TravelDesk() {
             <PageArt object="trophy" size={42}/>
             <span>All tasks due today are complete.</span>
           </div> : <p>{dueToday.length - done} remaining today</p>}
-        </> : <p className="field-clear-tasks"><Check size={16}/>No tasks due today.</p>}
+        </> : <Link to="/reminders" className="hz-clear">
+          <img src="/atlas-art/trophy.webp" alt=""/><span>No tasks due today<small>View all tasks <ArrowRight size={13}/></small></span>
+        </Link>}
       </section>
     </div>
 
@@ -105,7 +126,7 @@ export function TravelDesk() {
         <p className="field-explainer">Open leads with no stage update in 24 hours.</p>
         {!leadsReady ? <p className="field-pending">{loadError ? 'Lead details are unavailable.' : 'Loading leads…'}</p> : !waiting.length ? <div className="field-empty"><Check size={18}/>All open leads are up to date.</div> : <ul>{waiting.slice(0,moreAttention ? 12 : 3).map(lead => <li key={lead.id}><Link to={leadLink(lead)}>
           <LeadAvatar lead={lead} size={36} className="field-avatar"/><span className="field-person"><b>{lead.name}</b><small>{lead.tripDetails.destination || lead.status}</small></span>
-          <span className="field-age">{Math.floor((now-lastUpdate(lead))/day)}d</span><span className="field-route-arrow" aria-hidden="true"><ArrowUpRight size={14}/></span>
+          <small className="hz-agent">{lead.assignedTo}</small><span className="field-age">{Math.floor((now-lastUpdate(lead))/day)}d</span><span className="field-route-arrow" aria-hidden="true"><ArrowUpRight size={14}/></span>
         </Link></li>)}</ul>}
         {leadsReady && waiting.length > 3 && <div className="field-queue-more"><button onClick={()=>setMoreAttention(value => !value)} aria-expanded={moreAttention}>{moreAttention ? 'Show fewer' : 'Show more'}</button>{moreAttention && waiting.length>12 && <Link to="/leads">All leads <ArrowRight size={14}/></Link>}</div>}
       </section>
@@ -116,7 +137,7 @@ export function TravelDesk() {
           const start = new Date(tripDay(lead) + 'T12:00:00+05:30');
           return <li key={lead.id}><Link to={leadLink(lead)}>
             <time className="field-date" dateTime={tripDay(lead)}><b>{start.getUTCDate()}</b><small>{start.toLocaleDateString('en-IN',{month:'short',timeZone:'Asia/Kolkata'})}</small></time>
-            <span className="field-person"><b>{lead.tripDetails.destination || 'Trip departure'}</b><small>{lead.name}</small></span><span className="field-route-arrow" aria-hidden="true"><ArrowUpRight size={14}/></span>
+            <span className="field-person"><b>{lead.tripDetails.destination || 'Trip departure'}</b><small>{lead.name}</small></span><small className="hz-agent">{lead.assignedTo}</small><span className="field-route-arrow" aria-hidden="true"><ArrowUpRight size={14}/></span>
           </Link></li>;
         })}</ul>}
         {leadsReady && departures.length > 3 && <div className="field-queue-more"><button onClick={()=>setMoreDepartures(value=>!value)} aria-expanded={moreDepartures}>{moreDepartures ? 'Show fewer' : 'Show all departures'}</button></div>}

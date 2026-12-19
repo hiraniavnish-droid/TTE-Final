@@ -542,11 +542,12 @@ export const RannUtsavBuilder: React.FC = () => {
 
         {/* ─── Live quote ─── */}
         <div className="lg:col-span-2">
-          <div className={cn('rounded-2xl border p-3.5 lg:sticky lg:top-4', theme === 'light' ? 'bg-white border-slate-200 shadow-[0_8px_30px_-8px_rgba(15,23,42,0.12)]' : 'bg-white/5 border-white/10')}>
-            <div className="flex items-center gap-2 mb-2.5">
-              <IndianRupee size={15} className="opacity-60" />
-              <span className={cn('font-bold text-[13px]', getTextColor())}>Live Quotation</span>
-            </div>
+          <div className={cn('hz-quotation rounded-2xl border p-3.5 lg:sticky lg:top-4', theme === 'light' ? 'bg-white border-slate-200 shadow-[0_8px_30px_-8px_rgba(15,23,42,0.12)]' : 'bg-white/5 border-white/10')}>
+            <header className="hz-quote-head">
+              <img src="/atlas-art/quotation-128.webp" alt=""/>
+              <div><strong>Live quotation</strong>
+              <small>{product==='resort'?'Rann Tent Resort':tent} · {effNights}N / {effNights+1}D</small></div>
+            </header>
 
             {outOfSeason ? (
               <div className="flex items-start gap-2.5 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">
@@ -577,9 +578,9 @@ export const RannUtsavBuilder: React.FC = () => {
                 <div className={cn('h-px my-1.5', theme === 'light' ? 'bg-slate-200' : 'bg-white/10')} />
                 <Line label="Sub-total" value={fmtINR(quote.clientBeforeTax)} />
                 <Line label="GST @ 18%" value={fmtINR(quote.clientGst)} muted />
-                <div className={cn('flex justify-between items-center mt-2.5 p-2.5 rounded-xl', theme === 'light' ? 'bg-slate-900 text-white' : 'bg-white/10')}>
+                <div className={cn('hz-quote-total flex justify-between items-center mt-2.5 p-2.5 rounded-xl', theme === 'light' ? 'bg-slate-900 text-white' : 'bg-white/10')}>
                   <span className="text-[12px] font-bold uppercase tracking-wide">Grand Total</span>
-                  <span className="text-lg font-bold font-mono">{fmtINR(quote.sellingPrice)}</span>
+                  <span key={quote.sellingPrice} className="text-lg font-bold">{fmtINR(quote.sellingPrice)}</span>
                 </div>
 
                 {product === 'tentcity' && (

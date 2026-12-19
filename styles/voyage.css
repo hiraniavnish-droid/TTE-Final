@@ -1,0 +1,38 @@
+.crm-sidebar .crm-nav-link{position:relative}
+.voy-active{position:absolute;inset:20% auto 20% 0;width:3px;border-radius:3px;background:currentColor;box-shadow:0 0 14px currentColor}
+.voy-editor,.voy-resume{color:var(--crm-text);font-size:14px}
+.voy-editor{display:grid;gap:12px;overflow-wrap:anywhere}
+.voy-editor :is(header,footer,button,a,footer span),.voy-contact,.voy-options,.voy-resume,.voy-resume :is(span,a),.voy-steps button{display:flex;align-items:center;gap:7px}
+.voy-editor header{padding:14px;border-radius:18px;background:linear-gradient(115deg,#102848 10%,#173664db 55%,#18375984),url(/horizon/dusk.webp) center 64%/cover;color:white;gap:12px}
+.voy-editor header strong{font-size:19px;letter-spacing:-.04em;line-height:1.2}
+.voy-editor header small{display:block;margin-top:4px;color:#e5efff}
+.voy-editor header a{margin-left:auto;background:#ffffff25;padding:8px;border-radius:50%}
+.voy-editor :is(label,b){font-weight:700;margin-top:4px}
+.voy-contact,.voy-options{flex-wrap:wrap}
+.voy-contact :is(a,button),.voy-options button,.voy-steps button,.voy-resume a,.voy-quick{font-size:12px;font-weight:650;border-radius:11px;min-height:36px;padding:6px 10px;background:var(--crm-surface);border:1px solid var(--crm-border);color:var(--crm-accent);transition:background .16s,transform .18s var(--hz-ease),box-shadow .2s}
+.voy-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.voy-steps button{justify-content:center;color:var(--crm-muted);padding-inline:3px}
+.voy-steps button[aria-pressed=true]{background:var(--crm-accent-soft);border-color:var(--crm-accent);color:var(--crm-accent);opacity:1}
+.voy-editor :is(button,a):not(:disabled):hover,.voy-resume a:hover,.voy-quick:hover{box-shadow:0 4px 12px var(--crm-elevation);transform:translateY(-1px);border-color:var(--crm-accent)}
+.voy-editor details{color:var(--crm-muted);font-size:13px;white-space:pre-wrap}
+.voy-editor summary{cursor:pointer}
+.voy-editor textarea{width:100%;padding:12px;border:1px solid var(--crm-border);border-radius:14px;background:var(--crm-muted-surface);resize:vertical;font-size:16px}
+.voy-editor footer{justify-content:flex-end;padding-top:10px;border-top:1px solid var(--crm-border)}
+.voy-editor footer span{margin-right:auto;color:var(--crm-accent);font-size:12px}
+.voy-resume{min-width:0;max-width:100%;overflow:auto;padding-block:4px;scrollbar-width:thin;white-space:nowrap}
+.voy-resume span,.voy-resume small{font-size:12px;color:var(--crm-muted)}
+.voy-resume a{padding:4px 12px 4px 5px;border-radius:22px;box-shadow:var(--hz-shadow)}
+.voy-quick{display:inline-grid;place-items:center;min-width:30px;padding:4px;border-radius:9px}
+.hz-follow-tools .voy-quick{width:36px}
+.hz-card-actions .voy-quick{min-height:28px}
+@media(max-width:480px){.voy-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.voy-editor button,.voy-contact a{min-height:42px}.voy-options button{flex:auto;justify-content:center}.voy-editor{gap:9px}}
+@media(prefers-reduced-motion:no-preference){
+ html[data-motion=full] :is(.receipt-row,.hz-payment,.voy-resume a,.voy-editor>*,.crm-menu-grid a,.itinerary-link,.at-metrics>div,.customer-totals>*,.desk-kpis article):nth-child(-n+7){animation:voy-in .29s var(--hz-ease) backwards}
+ html[data-motion=full] :is(.receipt-row,.hz-payment,.voy-resume a,.voy-editor>*,.crm-menu-grid a,.itinerary-link,.at-metrics>div,.customer-totals>*,.desk-kpis article):nth-child(2){animation-delay:35ms}
+ html[data-motion=full] :is(.receipt-row,.hz-payment,.voy-resume a,.voy-editor>*,.crm-menu-grid a,.itinerary-link,.at-metrics>div,.customer-totals>*,.desk-kpis article):nth-child(3){animation-delay:70ms}
+ html[data-motion=full] :is(.receipt-row,.hz-payment,.voy-resume a,.voy-editor>*,.crm-menu-grid a,.itinerary-link,.at-metrics>div,.customer-totals>*,.desk-kpis article):nth-child(4){animation-delay:100ms}
+ html[data-motion=full] .voy-steps svg,html[data-motion=full] .voy-editor footer svg{animation:hz-tap .27s var(--hz-pop)}
+ html[data-motion=full] .hz-ring strong{animation:voy-in .19s var(--hz-ease)}
+ html[data-motion=full] .crm-dialog:has(.voy-editor){animation:voy-in .22s var(--hz-ease)}
+}
+@keyframes voy-in{from{opacity:0;translate:0 6px}}

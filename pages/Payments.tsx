@@ -1,6 +1,7 @@
 import { money } from '../lib/receipts';
 import { useReceiptActions } from '../components/ReceiptActions';
 import { staffAuthorization } from '../lib/supabase';
+import { LeadAvatar } from '../components/ui/UserAvatar';
 import { PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
 import { SegmentedControl, SearchSelect, TableToolbar } from '../components/ui/WorkspaceControls';
@@ -22,7 +23,7 @@ import {   CreditCard, IndianRupee, CheckCircle2, Clock, ExternalLink, RefreshCw
 const API_BASE = (import.meta as any).env?.DEV ? 'https://ttecrm.vercel.app' : '';
 
 interface PaymentRecord {
-  id: string; reference_id: string; short_url: string; amount: number; currency: string;
+  manual_reference?: string; id: string; reference_id: string; short_url: string; amount: number; currency: string;
   customer_name: string; customer_phone: string; customer_email: string; status: string;
   description: string; created_at: string; created_by: string; paid_at: string | null;
   razorpay_payment_id: string | null; leadId: string | null; leadName: string | null;
@@ -61,6 +62,8 @@ export const Payments = () => {
   const [records, setRecords] = useState<PaymentRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [query, setQuery] = useState('');
+  const [fetchFailed, setFetchFailed] = useState(false);
   const [filter, setFilter] = useState<FilterKey>('all');
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -81,10 +84,8 @@ export const Payments = () => {
     () => [...leads].sort((a, b) => a.name.localeCompare(b.name)),
     [leads]
   );
-  const leadName = useCallback((id: string | null) => {
-    if (!id) return null;
-    return leads.find(l => l.id === id)?.name || null;
-  }, [leads]);
+  const leadIndex = useMemo(() => new Map(leads.map(lead => [lead.id, lead] as const)), [leads]);
+  const leadName = (id: string | null) => id ? leadIndex.get(id)?.name : null;
 
   const isAdmin = user?.role === 'admin' || user?.role === 'finance';
 
@@ -95,8 +96,10 @@ export const Payments = () => {
       const q = !isAdmin && user?.name ? `?createdBy=${encodeURIComponent(user.name)}` : '';
       const res = await fetch(`${API_BASE}/api/razorpay-link${q}`, { headers: staffAuthorization() });
       const data = await res.json();
-      if (res.ok) setRecords(data.records || []);
-    } catch { /* ignore */ }
+      if (!res.ok || !Array.isArray(data.records)) throw new Error('Unavailable');
+      setRecords(data.records);
+      setFetchFailed(false);
+    } catch { setFetchFailed(true); }
     finally { setLoading(false); setRefreshing(false); }
   }, [isAdmin, user?.name]);
 
@@ -112,7 +115,15 @@ export const Payments = () => {
     paid: paidCount,
     unassigned: records.filter(r => !r.leadId).length,
   };
+  const term = query.trim().toLowerCase();
   const visible = records
+    .filter(r => {
+      if (!term) return true;
+      const lead = r.leadId ? leadIndex.get(r.leadId) : undefined;
+      return [r.customer_name, r.customer_phone, r.leadName, r.created_by,
+        r.reference_id, r.razorpay_payment_id, r.manual_reference, lead?.name,
+        lead?.leadCode, String(r.amount)].some(value=>value?.toLowerCase().includes(term));
+    })
     .filter(r => {
       if (filter === 'all') return true;
       if (filter === 'paid') return r.status === 'paid';
@@ -243,7 +254,11 @@ export const Payments = () => {
       </div>
 
       {/* Filter tabs */}
-      <div className="mb-4"><SegmentedControl label="Payment status" value={filter} onChange={value=>setFilter(value as FilterKey)} options={([['all','All'],['created','Pending'],['paid','Paid'],['unassigned','Unassigned']] as [FilterKey,string][]).map(([value,label])=>({value,label:`${label} · ${counts[value]}`}))}/></div>
+      {fetchFailed && <p className="hz-issue" role="alert">Couldn’t refresh payments. Totals may be out of date. <button onClick={()=>fetchRecords(true)}>Retry</button></p>}
+      <div className="hz-payment-tools mb-4">
+        <div className="hz-find"><Search size={17}/><input type="search" value={query} onChange={e=>setQuery(e.target.value)}
+          aria-label="Find payments" placeholder="Name, phone, agent, amount or reference"/></div>
+        <SegmentedControl label="Payment status" value={filter} onChange={value=>setFilter(value as FilterKey)} options={([['all','All'],['created','Pending'],['paid','Paid'],['unassigned','Unassigned']] as [FilterKey,string][]).map(([value,label])=>({value,label:`${label} · ${counts[value]}`}))}/></div>
 
       {/* List */}
       {loading ? (
@@ -252,28 +267,32 @@ export const Payments = () => {
             <div key={i} className={cn('h-20 rounded-2xl animate-pulse', theme === 'light' ? 'bg-slate-100' : 'bg-white/5')} />
           ))}
         </div>
+      ) : fetchFailed && !records.length ? null : term && !visible.length ? (
+        <EmptyState title="No matching payments" description="Try another name or reference, or change the payment status." icon={Search}
+          action={{label:'Clear search', onClick:()=>setQuery('')}}/>
       ) : visible.length === 0 ? (
         <EmptyState title={filter === 'all' ? 'Ready for your first payment' : 'No payments in this view'} description={filter === 'all' ? 'Create a payment link and share it when your customer is ready.' : 'Choose another status to see more payment records.'} icon={CreditCard} action={{label:filter==='all'?'New payment':'Show all payments',onClick:filter==='all'?openCreate:()=>setFilter('all')}}/>
       ) : (
         <div className="space-y-2.5">
           {visible.map(rec => {
             const m = metaFor(rec.status);
+            const guest = rec.leadId && leadIndex.get(rec.leadId);
             const displayLeadName = leadName(rec.leadId) || rec.leadName;
             return (
-              <Card key={rec.id} noPadding className="p-3.5 md:p-4">
+              <Card key={rec.id} noPadding className="hz-payment p-3.5 md:p-4">
                 <div className="flex flex-col xl:flex-row xl:items-center gap-3">
                   {/* Left: status + customer + amount */}
                   <div className="flex items-center gap-3 min-w-0 flex-1">
-                    <span className={cn('w-2.5 h-2.5 rounded-full shrink-0', m.dot)} />
+                    {guest ? <LeadAvatar lead={guest} size={38}/> : <span className="hz-payment-icon"><CreditCard size={18}/></span>}
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className={cn('font-bold text-sm truncate', getTextColor())}>{rec.customer_name}</span>
+                        <span className={cn('font-bold text-sm truncate', getTextColor())}>{rec.customer_name || displayLeadName || 'Unassigned'}</span>
                         <span className={cn('inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border', m.chip)}>
                           {m.icon} {m.label}
                         </span>
                       </div>
                       <div className={cn('text-[11px] font-mono mt-0.5 truncate', 'text-[color:var(--crm-muted)]')}>
-                        {rec.reference_id} · {fmtDate(rec.created_at)}{rec.created_by ? ' · ' + rec.created_by : ''}
+                        {rec.manual_reference || rec.reference_id || rec.razorpay_payment_id || 'Payment'} · {fmtDate(rec.created_at)}{rec.created_by ? ' · ' + rec.created_by : ''}
                       </div>
                     </div>
                   </div>

@@ -426,13 +426,8 @@ export const Suppliers = () => {
             {/* Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 {filteredSuppliers.length === 0 ? (
-                    <div className="col-span-full py-20 flex flex-col items-center text-center">
-                        <div className={cn(
-                            "w-14 h-14 rounded-2xl flex items-center justify-center mb-4",
-                            theme === 'light' ? 'bg-slate-100 text-slate-400' : 'bg-white/5 text-white/40'
-                        )}>
-                            <Briefcase size={24} strokeWidth={2} />
-                        </div>
+                    <div className="col-span-full hz-empty">
+                        <img src="/atlas-art/hotel-key.webp" alt=""/>
                         <p className={cn("text-base font-semibold", getTextColor())}>
                             {searchQuery ? `No partners match "${searchQuery}"` : 'No suppliers yet'}
                         </p>

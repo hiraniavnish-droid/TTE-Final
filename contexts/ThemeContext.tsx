@@ -6,6 +6,8 @@ import { localStore } from '../lib/browserStorage';
 export type ThemePreference = 'light' | 'dark' | 'luxe' | 'system';
 
 interface ThemeContextType {
+  quiet: boolean;
+  setQuiet: (value:boolean) => void;
   theme: ThemeMode;
   preference: ThemePreference;
   setTheme: (theme: ThemePreference) => void;
@@ -26,6 +28,18 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     if (stored === 'light' || stored === 'luxe' || stored === 'system') return stored;
     return window.location.hostname === 'ttecrm-luxe-preview.vercel.app' ? 'luxe' : 'system';
   });
+  const [quiet, setQuiet] = useState(() => localStore.getItem('tte:quiet') === 'true');
+  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => setReduced(query.matches);
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+  React.useLayoutEffect(() => {
+    document.documentElement.dataset.motion = quiet || reduced ? 'quiet' : 'full';
+    localStore.setItem('tte:quiet', String(quiet));
+  }, [quiet, reduced]);
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: dark)');
@@ -50,7 +64,7 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
   return (
     <ThemeContext.Provider value={{
-      theme,
+      quiet, setQuiet, theme,
       preference,
       setTheme,
       getGlassClass,

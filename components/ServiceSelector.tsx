@@ -1,7 +1,13 @@
 
 import React from 'react';
-import { Palmtree, Plane, BedDouble, FileCheck, Car, Shield } from 'lucide-react';
+import { Check, Palmtree, Plane, BedDouble, FileCheck, Car, Shield } from 'lucide-react';
 import { cn } from '../utils/helpers';
+
+const serviceArt: Record<string,string> = {
+  'Holiday Package':'/atlas-art/luggage-128.webp', 'Flight Booking':'/travel-objects/plane-96.webp',
+  'Hotel Booking':'/atlas-art/resort-128.webp', 'Visa Service':'/travel-objects/passport-96.webp',
+  'Cab/Transfer':'/atlas-art/route-128.webp',
+};
 
 export const SERVICE_OPTIONS = [
   { id: 'Holiday Package', icon: Palmtree },
@@ -86,7 +92,7 @@ export const ServiceSelector: React.FC<ServiceSelectorProps> = ({
 
   // Edit/Select Mode (Grid Style)
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="hz-services grid grid-cols-3 gap-2">
       {SERVICE_OPTIONS.map((option) => {
         const isSelected = selectedServices.includes(option.id);
         const Icon = option.icon;
@@ -109,7 +115,8 @@ export const ServiceSelector: React.FC<ServiceSelectorProps> = ({
                 : "bg-[var(--crm-muted-surface)] border-[var(--crm-border)] text-[color:var(--crm-muted)]"
             )}
           >
-            <Icon size={20} className={cn(isSelected ? "opacity-100" : "opacity-60")} />
+            {serviceArt[option.id] ? <img src={serviceArt[option.id]} alt=""/> : <Icon size={25}/>}
+            {isSelected && <b><Check size={12}/></b>}
             <span className="text-[10px] font-bold text-center leading-tight">{option.id}</span>
           </button>
         );

@@ -1,0 +1,64 @@
+/* Reserve the strongest elevation for the brief and the next action. */
+:root:not([data-appearance="luxe"]) .field-workspace {
+  --dashboard-lit-edge: inset 0 1px 0 rgb(187 217 255 / .24);
+}
+
+:root:not([data-appearance="luxe"]) .field-workspace :is(.desk-brief, .field-next, .desk-bookings .crm-kpi) {
+  box-shadow: var(--dashboard-lit-edge), var(--crm-depth-shadow);
+}
+
+:root:not([data-appearance="luxe"]) .field-workspace .brief-metric {
+  background: linear-gradient(155deg, #254573aa, #102749d9);
+  box-shadow: var(--dashboard-lit-edge), 0 6px 14px -9px #030e21a6;
+}
+
+:root:not([data-appearance="luxe"]) .field-workspace :is(
+  .field-progress,
+  .insights-heading,
+  .desk-secondary-metrics .crm-kpi
+) {
+  box-shadow: var(--crm-depth-inset), var(--crm-depth-shadow);
+}
+
+:root:not([data-appearance="luxe"]) :is(
+  .field-workspace .field-queues > section,
+  .insights .insights-card,
+  .insights-team-metrics .ui-metric,
+  .field-reports :is(.desk-profit .crm-kpi, .desk-trend, .desk-journey, .desk-secondary-report)
+) {
+  background: var(--crm-depth-panel);
+  border-color: var(--crm-depth-rim);
+  box-shadow: var(--crm-depth-inset), var(--crm-depth-shadow);
+}
+
+:root:not([data-appearance="luxe"]) .field-workspace .field-queues li a,
+:root:not([data-appearance="luxe"]) .field-reports .desk-journey button {
+  box-shadow: var(--crm-depth-inset);
+}
+
+:root:not([data-appearance="luxe"]) .field-workspace .field-mode-switch,
+:root:not([data-appearance="luxe"]) .field-reports :is(.desk-periods, .desk-analysis-tabs) {
+  box-shadow: inset 0 1px 4px var(--crm-elevation);
+}
+
+:root:not([data-appearance="luxe"]) .field-workspace .field-mode-switch button[aria-pressed="true"],
+:root:not([data-appearance="luxe"]) .field-reports :is(.desk-periods, .desk-analysis-tabs) > button[aria-pressed="true"] {
+  box-shadow: var(--dashboard-lit-edge), 0 2px 5px var(--crm-elevation);
+}
+
+:root:not([data-appearance="luxe"]) :is(.insights-trend, .field-reports .desk-trend) .ui-chart {
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--crm-recess), var(--crm-surface));
+  box-shadow: inset 0 0 0 1px var(--crm-border), inset 0 2px 5px var(--crm-elevation);
+}
+
+:root:not([data-appearance="luxe"]) .field-reports .desk-performance .crm-kpi[role="button"]:is(:hover, :focus-visible) {
+  border-color: var(--report-blue);
+  box-shadow: var(--crm-depth-inset), var(--crm-depth-hover-shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-appearance="luxe"]) .field-reports .desk-performance .crm-kpi[role="button"] {
+    transition: border-color .14s ease, box-shadow .14s ease;
+  }
+}
