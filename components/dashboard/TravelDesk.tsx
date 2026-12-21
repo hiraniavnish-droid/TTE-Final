@@ -10,7 +10,7 @@ import { useLeads } from '../../contexts/LeadContext';
 import { useTasks } from '../../contexts/TaskContext';
 import { businessDate } from '../../lib/dashboardPeriods';
 import type { Lead } from '../../types';
-import { Horizon } from '../ui/Horizon';
+import { DeskBrief } from './DeskBrief';
 
 const HomeInsights = lazy(() => import('./HomeInsights').then(module => ({ default: module.HomeInsights })));
 
@@ -89,10 +89,9 @@ export function TravelDesk() {
   },[leads,today]);
   const peak=Math.max(1,...week.map(d=>d.count));
   return <div className="field-day studio">
-    <div className="st-mast">
-      <div><time>{fullDate.format(date)}</time><h1>{greeting}, <em>{firstName}.</em></h1></div>
-      <ResumeGuests/>
-    </div>
+    <DeskBrief date={today} dateLabel={fullDate.format(date)} greeting={greeting} name={firstName}
+      enquiries={leadsReady ? queues.enquiriesToday : null} departures={leadsReady ? departures.length : null} unavailable={!!loadError}/>
+    <ResumeGuests/>
     <div className="st-grid">
     <div className="st-column">
     <section className="st-graph">
@@ -141,7 +140,7 @@ export function TravelDesk() {
     <div className="st-column">
     <div className="field-queues">
       <section id="field-departures" tabIndex={-1} aria-label="Departure list" aria-busy={isLoading}>
-        <div className="st-photo"><Horizon/><div><span>Departures · 7 days</span><strong>{leadsReady?departures.length:"—"}</strong></div></div><header className="field-section-head"><div><PageArt object="terminal" size={42}/><h2>Departure list</h2></div>{leadsReady && <span className="field-count">{departures.length}</span>}</header>
+        <header className="field-section-head"><div><PageArt object="terminal" size={42}/><h2>Upcoming departures</h2></div>{leadsReady && <span className="field-count">{departures.length}</span>}</header>
         <p className="field-explainer">Confirmed trips departing in the next 7 days.</p>
         {!leadsReady ? <p className="field-pending">{loadError ? 'Departure details are unavailable.' : 'Loading departures…'}</p> : !departures.length ? <div className="field-empty field-empty-trip"><PageArt object="wing" size={42}/><span>No confirmed departures this week.</span></div> : <ul>{departures.slice(0,moreDepartures ? undefined : 3).map(lead => {
           const start = new Date(tripDay(lead) + 'T12:00:00+05:30');
