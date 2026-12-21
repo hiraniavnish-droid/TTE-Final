@@ -17,31 +17,15 @@ function quietLogin(){
   return document.documentElement.dataset.motion==='quiet'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-// Only a progress step reaches the decorative sprite. No biometric input.
+// Keep one texture in place and move the light continuously across its ridges.
 function LoginMotion({step,state}:{step:number;state:'typing'|'checking'|'error'|'verified'}){
-  const tile=useRef<HTMLDivElement>(null);
-  const frame=useRef(4);
-  useEffect(()=>{
-    const target=state==='verified'?91:state==='error'?41:state==='checking'?26:4+step*3;
-    let start=state==='verified'?71:state==='error'?28:frame.current>26||!step?4:frame.current;
-    const paint=(i:number)=>{
-      frame.current=i;
-      if(tile.current)tile.current.style.backgroundPosition=(i%10*100/9)+'% '+(Math.floor(i/10)*100/9)+'%';
-    };
-    if(quietLogin()){paint(state==='error'?32:target);return}
-    const duration=state==='verified'?610:state==='error'?700:Math.min(450,Math.abs(target-start)*50);
-    if(!duration){paint(target);return}
-    const began=performance.now();
-    let id=0;
-    const tick=(now:number)=>{
-      const t=Math.min(1,Math.max(0,(now-began)/duration));
-      paint(Math.round(start+(target-start)*t));
-      if(t<1)id=requestAnimationFrame(tick);
-    };
-    tick(began);
-    return ()=>cancelAnimationFrame(id);
-  },[step,state]);
-  return <div ref={tile} className="identity-tile" aria-hidden="true"/>;
+  const progress=state==='typing'?step/7:1;
+  return <div className="identity-tile" data-state={state} aria-hidden="true">
+    <div className="identity-ridges">
+      <div style={{transform:'translateY('+((1-progress)*52)+'%)'}}/>
+    </div>
+    <Check className="identity-check" strokeWidth={2.3}/>
+  </div>;
 }
 
 export const Login = () => {
@@ -57,6 +41,11 @@ export const Login = () => {
   const [verified,setVerified]=useState(false);
   const selected=account!==null||codeOnly;
   const [loading, setLoading] = useState(false);
+  useEffect(()=>{
+    const texture=new Image();
+    texture.src='/horizon/ridges.jpg';
+    void texture.decode().catch(()=>{});
+  },[]);
   const passwordInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -80,13 +69,12 @@ export const Login = () => {
       if (await login(passcode, account ?? undefined, async()=>{
         setVerified(true);
         setVisible(false);
-        if(!quietLogin())await new Promise(resolve=>setTimeout(resolve,790));
+        if(!quietLogin())await new Promise(resolve=>setTimeout(resolve,390));
       })) return;
       setVisible(false);
-      passwordInput.current?.select();
-      setError('Check your password and profile, then try again.');
+      setError('Check your profile and password.');
     } catch {
-      setError('We couldn’t connect to the CRM. Check your connection and try again.');
+      setError('Connection failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -142,22 +130,22 @@ export const Login = () => {
                 else chooseProfile(null);
               }}>Use access code instead</button>
           </fieldset></>}
-          {selected && !verified && <form onSubmit={submit} aria-busy={loading}>
+          {selected && <form aria-hidden={verified || undefined} onSubmit={submit} aria-busy={loading}>
             {account && <input className="sr-only" name="username" autoComplete="username" tabIndex={-1}
               aria-hidden="true" value={account} readOnly/>}
             <label htmlFor="access-code">{account ? `Password for ${account}` : codeOnly ? 'Team access code' : 'Password'}</label>
             <div className="entry-field">
               <KeyRound size={17} aria-hidden="true" />
               <input ref={passwordInput} id="access-code" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password"
-                disabled={loading || (!account && !codeOnly)} value={passcode}
+                readOnly={loading} disabled={verified} value={passcode}
                 onChange={event => { setPasscode(event.target.value); setError(''); }}
                 required aria-invalid={!!error} aria-describedby={error ? 'login-error' : undefined}
                 placeholder={account || codeOnly ? 'Enter your password' : 'Select a profile'} />
-              <button type="button" disabled={loading || (!account && !codeOnly)} aria-label={visible ? 'Hide password' : 'Show password'}
+              <button type="button" disabled={loading || verified} aria-label={visible ? 'Hide password' : 'Show password'}
                 onClick={() => setVisible(value => !value)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button>
             </div>
-            {error && <p id="login-error" role="alert">{error}</p>}
-            <Button type="submit" className="entry-submit" disabled={loading || !passcode.trim()} size="lg">{loading ? 'Signing in…' : 'Sign in'}<ArrowRight size={18} aria-hidden="true" /></Button>
+            <p id="login-error" role="alert">{error}</p>
+            <Button type="submit" className="entry-submit" disabled={verified || loading || !passcode.trim()} size="lg">{loading ? 'Signing in…' : 'Sign in'}<ArrowRight size={18} aria-hidden="true" /></Button>
           </form>}
         </div>
         <p className="entry-help">{import.meta.env.VITE_HORIZON_TRIAL === 'true' ? 'Design preview · Changes here update live CRM records.' : 'Need help signing in? Ask your team administrator.'}</p>
