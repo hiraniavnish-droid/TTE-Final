@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, MapPin, Diamond, Eye, EyeOff, KeyRound, Monitor, Moon, Sun } from 'lucide-react';
+import { keyError,supportsPasskeys } from '../lib/adminPasskeys';
+import { Fingerprint, ArrowLeft, ArrowRight, Check, MapPin, Diamond, Eye, EyeOff, KeyRound, Monitor, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { Button } from '../components/ui/Button';
 import { Modal } from '../components/ui/Modal';
@@ -37,7 +38,7 @@ function LoginMotion({step,state}:{step:number;state:'typing'|'checking'|'error'
 }
 
 export const Login = () => {
-  const { login } = useAuth();
+  const { login,loginWithPasskey } = useAuth();
   const { theme, preference } = useTheme();
   const ThemeIcon = appearanceIcons[preference];
   const [account, setAccount] = useState<string | null>(null);
@@ -69,23 +70,19 @@ export const Login = () => {
     setError('');
   }
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    if (verified || loading || (!account && !codeOnly) || !passcode.trim()) return;
-    setLoading(true);
-    setVisible(false);
-    setError('');
-    try {
-      if (await login(passcode, account ?? undefined, async()=>{
-        setVerified(true);
-        if(!quietLogin())await new Promise(resolve=>setTimeout(resolve,740));
-      })) return;
-      setError('Check your profile and password.');
-    } catch {
-      setError('Connection failed. Please try again.');
-    } finally {
-      setLoading(false);
-    }
+  async function signIn(withKey=false){
+    if(loading||verified)return;
+    if(withKey ? account!=='Admin' : ((!account&&!codeOnly)||!passcode.trim()))return;
+    setLoading(true);setVisible(false);setError('');
+    const success=async()=>{
+      setVerified(true);
+      if(!quietLogin())await new Promise(resolve=>setTimeout(resolve,740));
+    };
+    try{
+      const ok=withKey?await loginWithPasskey(success):await login(passcode,account??undefined,success);
+      if(!ok)setError('Check your profile and password.');
+    }catch(e){setError(withKey?keyError(e):'Connection failed. Please try again.')}
+    finally{setLoading(false)}
   }
 
   useEffect(()=>{
@@ -141,7 +138,10 @@ export const Login = () => {
                 else chooseProfile(null);
               }}>Use access code instead</button>
           </fieldset></>}
-          {selected && <form aria-hidden={verified || undefined} onSubmit={submit} aria-busy={loading}>
+          {selected && <form aria-hidden={verified || undefined} onSubmit={e=>{e.preventDefault();void signIn()}} aria-busy={loading}>
+            {account==='Admin'&&supportsPasskeys()&&<button type="button" disabled={loading||verified} className="entry-passkey" onClick={()=>void signIn(true)}>
+              <Fingerprint size={21}/>Sign in with a passkey
+            </button>}
             {account && <input className="sr-only" name="username" autoComplete="username" tabIndex={-1}
               aria-hidden="true" value={account} readOnly/>}
             <label htmlFor="access-code">{account ? `Password for ${account}` : codeOnly ? 'Team access code' : 'Password'}</label>

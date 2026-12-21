@@ -284,3 +284,7 @@ html .hz-entry .entry-fields .identity-welcome h1{font-size:clamp(21px,3.1vh,30p
    transform:translateY(min(7svh,56px));transition:transform .38s .065s cubic-bezier(.2,.7,.3,1)
  }
 }
+.entry-form .entry-passkey{display:flex;justify-content:center;align-items:center;gap:9px;width:100%;background:var(--crm-accent-soft);color:var(--crm-accent);border:1px solid var(--crm-border);font-size:14px;font-weight:700;min-height:46px;border-radius:14px;margin-bottom:15px}
+.entry-form .entry-passkey:hover{border-color:currentColor}
+.entry-form:has(.entry-passkey) .identity-tile{width:clamp(92px,17svh,155px)}
+.entry-form:has(.entry-passkey) form{margin-top:16px}

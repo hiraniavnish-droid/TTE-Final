@@ -1,3 +1,4 @@
+import {AdminPasskeys} from '../components/AdminPasskeys';
 import { PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
 import { TicketsTimedRouting } from '../components/TicketsTimedRouting';
@@ -287,7 +288,7 @@ export const TeamSettings = () => {
 
   const [params, setParams] = useSearchParams();
   const selectedSection = params.get('section');
-  const section = selectedSection && ['insights','routing','integrations'].includes(selectedSection) ? selectedSection : 'people';
+  const section = selectedSection && ['insights','routing','integrations','passkeys'].includes(selectedSection) ? selectedSection : 'people';
   const setSection = (value: string) => setParams(previous => {
       const next = new URLSearchParams(previous);
       if (value === 'people') next.delete('section');
@@ -411,8 +412,11 @@ export const TeamSettings = () => {
         </div>
 
         <WorkspaceTabs id="team-settings" label="Team settings sections" value={section} onChange={setSection}
-            options={[{value:'people', label:'People'}, {value:'insights', label:'Team insights'}, {value:'routing', label:'Lead routing'}, {value:'integrations', label:'Integrations'}]} />
+            options={[{value:'people', label:'People'}, {value:'insights', label:'Team insights'}, {value:'routing', label:'Lead routing'}, {value:'integrations', label:'Integrations'},{value:'passkeys',label:'Passkeys'}]} />
 
+        <TabPanel id="team-settings" value="passkeys" active={section}>
+          {section==='passkeys' && <AdminPasskeys/>}
+        </TabPanel>
         <TabPanel id="team-settings" value="insights" active={section}>
             {section === 'insights' && <Suspense fallback={<p role="status">Opening team insights…</p>}><TeamInsights/></Suspense>}
         </TabPanel>

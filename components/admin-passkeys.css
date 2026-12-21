@@ -1,0 +1,11 @@
+.key-settings,.key-form{display:grid;gap:18px;color:var(--crm-text);font-size:14px}
+.key-settings{background:var(--crm-surface);border:1px solid var(--crm-border);padding:clamp(16px,3vw,32px);max-width:810px;border-radius:22px}
+.key-settings :is(header,article),.key-settings article button{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.key-settings :is(header,article)>div{flex:1;min-width:155px;overflow-wrap:anywhere}
+.key-settings h2{font-size:21px;font-weight:740;letter-spacing:-.04em}
+.key-settings p{color:var(--crm-muted);line-height:1.55}
+.key-settings article{padding-top:16px;border-top:1px solid var(--crm-border)}
+.key-settings article button,.key-settings header>svg{color:var(--crm-accent)}
+.key-form label{display:grid;gap:6px;font-weight:650}
+.key-form input{padding:12px;border-radius:12px;border:1px solid var(--crm-border);color:var(--crm-text);background:var(--crm-surface);width:100%}
+.key-form [role=alert]{color:var(--guide-danger)}

@@ -64,6 +64,92 @@ function mintToken(user: { id: string; name: string; role: string; session_versi
   return `${data}.${sig}`;
 }
 
+async function passkeyRequest(req:any,res:any,body:any) {
+  // Never derive a trusted origin from a request header or a wildcard preview.
+  const rpID = process.env.VERCEL_ENV === 'production' ? 'ttecrm.vercel.app'
+    : process.env.VERCEL_ENV === 'preview' ? 'ttecrm-voyage-trial.vercel.app' : 'localhost';
+  const origin = rpID === 'localhost' ? 'http://localhost:3187' : 'https://'+rpID;
+  const reject = (error='Passkey verification failed. Try again or use your password.',status=403) =>
+    res.status(status).json({error});
+  if(req.headers.origin!==origin || req.headers.host!==new URL(origin).host ||
+      !/^application\/json\b/i.test(req.headers['content-type']||'')) return reject('Open the CRM on its registered website.');
+  const {action,response,challenge}=body;
+  const registering=action==='passkey.register'||action==='passkey.save';
+  const managing=registering||action==='passkey.list'||action==='passkey.remove';
+  if(!managing && action!=='passkey.start' && action!=='passkey.finish')return reject();
+  const session=managing ? verifyAdminSession(req.headers.authorization,JWT_SECRET) : null;
+  if(managing&&!session)return reject('Sign in again as Admin.');
+  const db=async(path:string,method='GET',data?:unknown)=>{
+    const r=await fetch(SUPABASE_URL+'/rest/v1/'+path,{
+      method,headers:{apikey:SUPABASE_SERVICE_KEY,Authorization:'Bearer '+SUPABASE_SERVICE_KEY,
+        'Content-Type':'application/json',Prefer:'return=representation'},
+      body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(8000)
+    });
+    if(!r.ok)throw new Error('Passkey storage unavailable');
+    return await r.json();
+  };
+  const requirePassword=action==='passkey.register'||action==='passkey.remove';
+  const admins=await db('users?name=eq.Admin&role=eq.admin&select=id,name,role,session_version'+(requirePassword?',passcode':'')+'&limit=2');
+  const admin=admins[0];
+  if(admins.length!==1||!admin?.id||!Number.isInteger(admin.session_version)||
+    (session&&(session.id!==admin.id||session.version!==admin.session_version)))return reject();
+  if(requirePassword){
+    if(!body.password||typeof body.password!=='string'||admin.passcode!==body.password)
+      return reject('Enter your current Admin password.');
+    delete admin.passcode;
+  }
+  const scope='user_id=eq.'+encodeURIComponent(admin.id)+'&rp=eq.'+rpID;
+  const table='crm_admin_keys?'+scope;
+  if(action==='passkey.list')return res.status(200).json({keys:await db(table+'&select=id,label,created_at,last_used&order=created_at.desc')});
+  if(action==='passkey.remove'){
+    if(typeof body.id!=='string'||!/^[a-f0-9-]{36}$/.test(body.id))return reject();
+    const removed=await db(table+'&id=eq.'+body.id+'&select=id','DELETE');
+    if(!removed.length)return reject('Passkey already removed.');
+    return res.status(200).json({removed:true});
+  }
+  const webauthn=await import('@simplewebauthn/server');
+  const binding=crypto.createHash('sha256').update(JSON.stringify([admin.id,admin.session_version,
+    registering?req.headers.authorization:'signin'])).digest('hex');
+  const handle=crypto.createHash('sha256').update('tte-admin:'+admin.id).digest();
+  if(action==='passkey.start'||action==='passkey.register'){
+    const options=registering?await webauthn.generateRegistrationOptions({
+      rpID,rpName:'The Tourism Experts',userID:new Uint8Array(handle),userName:'Admin',userDisplayName:'Avnish · Admin',
+      attestationType:'none',timeout:90000,authenticatorSelection:{residentKey:'required',userVerification:'required',authenticatorAttachment:'platform'},
+      excludeCredentials:(await db(table+'&select=credential_id')).map((row:any)=>({id:row.credential_id}))
+    }):await webauthn.generateAuthenticationOptions({rpID,timeout:90000,userVerification:'required'});
+    await db('crm_key_challenges?expires_at=lte.'+new Date().toISOString()+'&select=expires_at','DELETE');
+    await db('crm_key_challenges','POST',{rp:rpID,binding,challenge:options.challenge});
+    return res.status(200).json(options);
+  }
+  if(typeof challenge!=='string'||!/^[a-zA-Z0-9_-]{32,128}$/.test(challenge)||
+      typeof response?.id!=='string'||!/^[a-zA-Z0-9_-]{1,2048}$/.test(response.id))return reject();
+  // Only one concurrent request can consume a live, session-bound challenge.
+  const consumed=await db('crm_key_challenges?challenge=eq.'+challenge+'&binding=eq.'+binding+
+    '&rp=eq.'+rpID+'&expires_at=gt.'+new Date().toISOString(),'DELETE');
+  if(consumed.length!==1)return reject('This request expired. Please try again.');
+  const expected={expectedChallenge:challenge,expectedRPID:rpID,expectedOrigin:origin,requireUserVerification:true};
+  if(registering){
+    const label=typeof body.label==='string'?body.label.trim().slice(0,48):'';
+    if(!label)return reject('Enter a name for this passkey.');
+    const result=await webauthn.verifyRegistrationResponse({...expected,response}).catch(()=>null);
+    if(!result?.verified||!result.registrationInfo?.userVerified)return reject();
+    const key=result.registrationInfo.credential;
+    await db('crm_admin_keys','POST',{rp:rpID,user_id:admin.id,label,credential_id:key.id,
+      public_key:b64url(Buffer.from(key.publicKey)),signature_count:key.counter});
+    return res.status(200).json({registered:true});
+  }
+  const [row]=await db(table+'&credential_id=eq.'+response.id);
+  if(!row||response.response?.userHandle!==b64url(handle))return reject();
+  const result=await webauthn.verifyAuthenticationResponse({...expected,response,credential:{
+    id:row.credential_id,publicKey:new Uint8Array(Buffer.from(row.public_key,'base64url')),counter:row.signature_count
+  }}).catch(()=>null);
+  if(!result?.verified||!result.authenticationInfo.userVerified)return reject();
+  const updated=await db(table+'&id=eq.'+row.id+'&signature_count=eq.'+row.signature_count+'&select=id','PATCH',
+    {signature_count:result.authenticationInfo.newCounter,last_used:new Date().toISOString()});
+  if(updated.length!==1)return reject();
+  return res.status(200).json({user:{id:admin.id,name:admin.name,role:admin.role},token:mintToken(admin)});
+}
+
 export default async function handler(req: any, res: any) {
   const allowed = corsOrigin(req.headers?.origin || '');
   if (allowed) res.setHeader('Access-Control-Allow-Origin', allowed);
@@ -80,6 +166,10 @@ export default async function handler(req: any, res: any) {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    if (typeof body.action==='string' && body.action.startsWith('passkey.')) {
+      try { return await passkeyRequest(req,res,body); }
+      catch { return res.status(503).json({error:'Passkeys are temporarily unavailable. Use your password.'}); }
+    }
     if (body.action === 'reveal_employee_passcode') {
       const session = verifyAdminSession(req.headers?.authorization, JWT_SECRET);
       if (!session) return res.status(401).json({ error: 'Sign in again to view a passcode.' });

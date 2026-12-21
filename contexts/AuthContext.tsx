@@ -1,5 +1,6 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { authenticateAdmin } from '../lib/adminPasskeys';
 import { User } from '../types';
 import { generateId } from '../utils/helpers';
 import { supabase, TTE_TOKEN_KEY } from '../lib/supabase';
@@ -10,6 +11,7 @@ import { reopenSession } from '../lib/appRecovery';
 interface AuthContextType {
   user: User | null;
   users: User[];
+  loginWithPasskey: (onVerified:()=>Promise<void>)=>Promise<boolean>;
   login: (passcode: string, accountName?: string, onVerified?: () => Promise<void>) => Promise<boolean>;
   logout: () => void;
   addUser: (name: string, passcode: string) => void;
@@ -117,7 +119,12 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }, 20_000);
     if (res.status >= 500) throw new Error('Sign-in service unavailable');
     if (!res.ok) return false;
-    const { user: u, token } = await res.json();
+    return acceptSession(await res.json(),onVerified);
+  };
+
+  const loginWithPasskey=async(onVerified:()=>Promise<void>)=>acceptSession(await authenticateAdmin(),onVerified);
+
+  async function acceptSession({user:u,token}:{user:User;token:string},onVerified?:()=>Promise<void>){
     if (!u || !token) return false;
 
     const matchedUser: User = { id: u.id, name: u.name, role: u.role, passcode: '' };
@@ -192,7 +199,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   return (
     <AuthContext.Provider value={{
-      user, users, login, logout, addUser, removeUser, updateUserPasscode, updateUserPhone, logoutAllDevices,
+      user, users, login, loginWithPasskey, logout, addUser, removeUser, updateUserPasscode, updateUserPhone, logoutAllDevices,
       isAuthenticated: !!user,
     }}>
       {children}
