@@ -82,3 +82,27 @@ html[data-theme=light]:not([data-appearance=luxe]) .studio .st-grid .field-actio
 @media(min-width:1250px){
 .studio .field-next .hz-follow{background:url('/travel-objects/plane.webp') no-repeat right center/auto 100%;padding-right:85px}
 }
+
+/* Four equal hit targets. Reveal the active label inside the existing row. */
+.lead-board-card .hz-card-actions{container-type:inline-size;padding:0;border-radius:11px;bottom:4px}
+.lead-tools{display:flex;align-items:center;gap:2px;border-radius:11px;background:color-mix(in srgb,var(--crm-accent) 8%,var(--crm-surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--crm-accent) 13%,transparent);padding:2px}
+.hz-card-actions .lead-tools :is(a,button){
+ display:flex;align-items:center;justify-content:center;position:relative;flex:1 1 0;min-width:0;height:28px;min-height:28px;
+ border:0;border-radius:9px;background:transparent;padding:0;color:var(--crm-accent);box-shadow:none;transform:none;font-size:11px;font-weight:700;
+}
+.lead-tools svg{flex:none}
+.hz-card-actions .lead-tools :is(a,button)+*::before{content:'';position:absolute;left:-1px;height:13px;width:1px;background:var(--crm-border)}
+.lead-tools span{overflow:hidden;width:0;white-space:nowrap}
+.hz-card-actions .lead-tools :is(a,button):is(:hover,:focus-visible){
+ background:var(--crm-accent);color:var(--crm-surface);box-shadow:0 2px 5px #10264924
+}
+.hz-card-actions .lead-tools :is(a,button):focus-visible{outline:2px solid var(--crm-text);outline-offset:1px}
+@container (min-width:163px){
+ .lead-tools :is(a,button):is(:hover,:focus-visible){flex-basis:46px}
+ .lead-tools :is(a,button):is(:hover,:focus-visible) span{width:auto;margin-left:4px}
+}
+@container (min-width:260px){
+ .lead-tools :is(a,button) span{width:auto;margin-left:4px}
+ .lead-tools :is(a,button):is(:hover,:focus-visible){flex-basis:0}
+}
+@media(hover:none){.hz-card-actions .lead-tools :is(a,button){height:44px}}

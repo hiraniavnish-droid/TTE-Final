@@ -1,3 +1,4 @@
+import { WhatsappLogoIcon } from '@phosphor-icons/react/dist/csr/WhatsappLogo';
 import {AgentInbox,QuickButton} from '../components/QuickDesk';
 import './mobile-leads.css';
 import { PageArt } from '../components/ui/AtlasArt';
@@ -332,38 +333,20 @@ const LeadCard: React.FC<{ lead: Lead; isOverlay?: boolean; isDragging?: boolean
       {/* Hover actions (hidden when compact) */}
       {!compact && (
         <div className="hz-card-actions" onPointerDown={event=>event.stopPropagation()}>
-          <div className="flex gap-1.5">
-            <a
-              href={`tel:${lead.contact.phone}`}
-              onClick={e => e.stopPropagation()}
-              className={cn(
-                'flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-bold border transition-colors',
-                theme === 'light' ? 'bg-green-50 text-green-700 border-green-200 hover:bg-green-100' : 'bg-green-500/10 text-green-400 border-green-500/20 hover:bg-green-500/20'
-              )}
-            >
-              <Phone size={10} /> Call
+          <div className="lead-tools" role="group" aria-label={'Actions for '+lead.name} onKeyDown={e=>e.stopPropagation()}>
+            <a href={`tel:${lead.contact.phone}`} aria-label={'Call '+lead.name} title="Call"
+              onClick={e=>e.stopPropagation()}>
+              <Phone size={16}/><span>Call</span>
             </a>
-            <a
-              href={waLink}
-              target="_blank"
-              rel="noreferrer"
-              onClick={e => e.stopPropagation()}
-              className={cn(
-                'flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-bold border transition-colors',
-                theme === 'light' ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20'
-              )}
-            >
-              <MessageCircle size={10} /> WA
+            <a href={waLink} target="_blank" rel="noreferrer" aria-label={'WhatsApp '+lead.name}
+              title="WhatsApp" onClick={e=>e.stopPropagation()}>
+              <WhatsappLogoIcon size={19} weight="bold"/><span>Chat</span>
             </a>
-            <button
-              onClick={e => { e.stopPropagation(); jumpToBuilder(lead); }}
-              className={cn(
-                'flex-1 flex items-center justify-center gap-1 py-1.5 rounded-lg text-[10px] font-bold border transition-colors',
-                theme === 'light' ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100' : 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20 hover:bg-indigo-500/20'
-              )}
-            >
-              <ClipboardList size={10} /> Quote
-            </button><QuickButton lead={lead}/>
+            <button type="button" title="Build quotation" aria-label={'Build quotation for '+lead.name}
+              onClick={e=>{e.stopPropagation();jumpToBuilder(lead)}}>
+              <ClipboardList size={17}/><span>Quote</span>
+            </button>
+            <QuickButton lead={lead} label="Update"/>
           </div>
         </div>
       )}

@@ -11,11 +11,11 @@ import {generateId} from '../utils/helpers';
 import type {Lead} from '../types';
 import toast from 'react-hot-toast';
 
-export function QuickButton({lead}:{lead:Lead}){
+export function QuickButton({lead,label}:{lead:Lead;label?:string}){
   return <button title="Quick update" aria-label={'Quick update for '+lead.name} type="button" className="voy-quick"
     onPointerDown={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}
     onClick={e=>{e.stopPropagation();window.dispatchEvent(new CustomEvent('voy:update',{detail:lead.id}));}}>
-    <NotebookPen size={15}/>
+    <NotebookPen size={label?17:15}/>{label&&<span>{label}</span>}
   </button>
 }
 export function useRememberGuest(id?:string){
