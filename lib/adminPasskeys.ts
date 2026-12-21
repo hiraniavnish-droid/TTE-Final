@@ -24,8 +24,10 @@ export async function keyRequest(action:string,data:Record<string,unknown>={}){
   if(!result.ok) throw new KeyRequestError(json.error||'Please sign in with your password.');
   return json;
 }
-export async function authenticateAdmin(){
-  const optionsJSON=await keyRequest('start');
+export async function authenticateAdmin(localOnly=false){
+  const optionsJSON=await keyRequest('start',{localOnly});
+  if(optionsJSON.unavailable)return null;
+  if(localOnly)optionsJSON.hints=['client-device'];
   const response=await startAuthentication({optionsJSON});
   return keyRequest('finish',{response,challenge:optionsJSON.challenge});
 }

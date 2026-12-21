@@ -59,7 +59,7 @@ export const Login = () => {
   const passwordInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (account || codeOnly) passwordInput.current?.focus({ preventScroll: true });
+    if ((account && account!=='Admin') || codeOnly) passwordInput.current?.focus({ preventScroll: true });
   }, [account, codeOnly]);
 
   function chooseProfile(name: string | null) {
@@ -68,20 +68,24 @@ export const Login = () => {
     setPasscode('');
     setVisible(false);
     setError('');
+    // Start directly from the profile click, never from a render or retry loop.
+    if(name==='Admin'&&supportsPasskeys())void signIn(true,name,true);
   }
 
-  async function signIn(withKey=false){
+  async function signIn(withKey=false,profileName=account,automatic=false){
     if(loading||verified)return;
-    if(withKey ? account!=='Admin' : ((!account&&!codeOnly)||!passcode.trim()))return;
+    if(withKey ? profileName!=='Admin' : ((!account&&!codeOnly)||!passcode.trim()))return;
     setLoading(true);setVisible(false);setError('');
     const success=async()=>{
       setVerified(true);
       if(!quietLogin())await new Promise(resolve=>setTimeout(resolve,740));
     };
     try{
-      const ok=withKey?await loginWithPasskey(success):await login(passcode,account??undefined,success);
-      if(!ok)setError('Check your profile and password.');
-    }catch(e){setError(withKey?keyError(e):'Connection failed. Please try again.')}
+      const ok=withKey?await loginWithPasskey(success,automatic):await login(passcode,account??undefined,success);
+      if(!ok&&!automatic)setError('Check your profile and password.');
+    }catch(e){
+      if(!automatic)setError(withKey?keyError(e):'Connection failed. Please try again.');
+    }
     finally{setLoading(false)}
   }
 
@@ -139,12 +143,14 @@ export const Login = () => {
               }}>Use access code instead</button>
           </fieldset></>}
           {selected && <form aria-hidden={verified || undefined} onSubmit={e=>{e.preventDefault();void signIn()}} aria-busy={loading}>
-            {account==='Admin'&&supportsPasskeys()&&<button type="button" disabled={loading||verified} className="entry-passkey" onClick={()=>void signIn(true)}>
-              <Fingerprint size={21}/>Sign in with a passkey
-            </button>}
             {account && <input className="sr-only" name="username" autoComplete="username" tabIndex={-1}
               aria-hidden="true" value={account} readOnly/>}
-            <label htmlFor="access-code">{account ? `Password for ${account}` : codeOnly ? 'Team access code' : 'Password'}</label>
+            <div className="entry-password-label">
+              <label htmlFor="access-code">{account ? `Password for ${account}` : codeOnly ? 'Team access code' : 'Password'}</label>
+              {account==='Admin'&&supportsPasskeys()&&<button type="button" disabled={loading||verified} className="entry-passkey" onClick={()=>void signIn(true)}>
+                <Fingerprint size={16}/>Retry passkey
+              </button>}
+            </div>
             <div className="entry-field">
               <KeyRound size={17} aria-hidden="true" />
               <input ref={passwordInput} id="access-code" name="password" type={visible ? 'text' : 'password'} autoComplete="current-password"

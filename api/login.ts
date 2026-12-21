@@ -112,11 +112,19 @@ async function passkeyRequest(req:any,res:any,body:any) {
     registering?req.headers.authorization:'signin'])).digest('hex');
   const handle=crypto.createHash('sha256').update('tte-admin:'+admin.id).digest();
   if(action==='passkey.start'||action==='passkey.register'){
+    // Admin is a named profile. Restrict the automatic prompt to its platform
+    // credentials so a single saved passkey can bypass the account chooser.
+    const localOnly=!registering && body.localOnly===true;
+    const known=localOnly?await db(table+'&select=credential_id'):null;
+    if(localOnly&&!known.length)return res.status(200).json({unavailable:true});
     const options=registering?await webauthn.generateRegistrationOptions({
       rpID,rpName:'The Tourism Experts',userID:new Uint8Array(handle),userName:'Admin',userDisplayName:'Avnish · Admin',
       attestationType:'none',timeout:90000,authenticatorSelection:{residentKey:'required',userVerification:'required',authenticatorAttachment:'platform'},
       excludeCredentials:(await db(table+'&select=credential_id')).map((row:any)=>({id:row.credential_id}))
-    }):await webauthn.generateAuthenticationOptions({rpID,timeout:90000,userVerification:'required'});
+    }):await webauthn.generateAuthenticationOptions({
+      rpID,timeout:localOnly?30000:90000,userVerification:'required',
+      allowCredentials:known?.map((row:{credential_id:string})=>({id:row.credential_id,transports:['internal']}))
+    });
     await db('crm_key_challenges?expires_at=lte.'+new Date().toISOString()+'&select=expires_at','DELETE');
     await db('crm_key_challenges','POST',{rp:rpID,binding,challenge:options.challenge});
     return res.status(200).json(options);
@@ -139,7 +147,10 @@ async function passkeyRequest(req:any,res:any,body:any) {
     return res.status(200).json({registered:true});
   }
   const [row]=await db(table+'&credential_id=eq.'+response.id);
-  if(!row||response.response?.userHandle!==b64url(handle))return reject();
+  // With an explicit allow list, authenticators may omit the user handle.
+  // The credential lookup above is always scoped to this Admin and RP.
+  const returnedHandle=response.response?.userHandle;
+  if(!row||(returnedHandle!=null&&returnedHandle!==b64url(handle)))return reject();
   const result=await webauthn.verifyAuthenticationResponse({...expected,response,credential:{
     id:row.credential_id,publicKey:new Uint8Array(Buffer.from(row.public_key,'base64url')),counter:row.signature_count
   }}).catch(()=>null);

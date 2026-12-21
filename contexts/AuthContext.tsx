@@ -11,7 +11,7 @@ import { reopenSession } from '../lib/appRecovery';
 interface AuthContextType {
   user: User | null;
   users: User[];
-  loginWithPasskey: (onVerified:()=>Promise<void>)=>Promise<boolean>;
+  loginWithPasskey: (onVerified:()=>Promise<void>,localOnly?:boolean)=>Promise<boolean>;
   login: (passcode: string, accountName?: string, onVerified?: () => Promise<void>) => Promise<boolean>;
   logout: () => void;
   addUser: (name: string, passcode: string) => void;
@@ -122,7 +122,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return acceptSession(await res.json(),onVerified);
   };
 
-  const loginWithPasskey=async(onVerified:()=>Promise<void>)=>acceptSession(await authenticateAdmin(),onVerified);
+  const loginWithPasskey=async(onVerified:()=>Promise<void>,localOnly=false)=>{
+    const session=await authenticateAdmin(localOnly);
+    return session ? acceptSession(session,onVerified) : false;
+  };
 
   async function acceptSession({user:u,token}:{user:User;token:string},onVerified?:()=>Promise<void>){
     if (!u || !token) return false;
