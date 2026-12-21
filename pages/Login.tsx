@@ -24,6 +24,10 @@ function LoginMotion({step,state}:{step:number;state:'typing'|'checking'|'error'
     <div className="identity-ridges">
       <div style={{transform:'translateY('+((1-progress)*52)+'%)'}}/>
     </div>
+    {state!=='typing' && <div key={state} className="identity-scan">
+      <div className="identity-ridges"/>
+      <div className="identity-beam"/>
+    </div>}
     <Check className="identity-check" strokeWidth={2.3}/>
   </div>;
 }
@@ -64,12 +68,13 @@ export const Login = () => {
     event.preventDefault();
     if (verified || loading || (!account && !codeOnly) || !passcode.trim()) return;
     setLoading(true);
+    setVisible(false);
     setError('');
     try {
       if (await login(passcode, account ?? undefined, async()=>{
         setVerified(true);
         setVisible(false);
-        if(!quietLogin())await new Promise(resolve=>setTimeout(resolve,390));
+        if(!quietLogin())await new Promise(resolve=>setTimeout(resolve,740));
       })) return;
       setVisible(false);
       setError('Check your profile and password.');
