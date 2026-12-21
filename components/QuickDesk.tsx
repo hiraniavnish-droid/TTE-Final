@@ -50,10 +50,11 @@ export function QuickDesk(){
   },[]);
   return guest?<Editor key={id} lead={guest} close={()=>select('')}/>:null;
 }
-function Editor({lead,close}:{key?:string;lead:Lead;close:()=>void}){
-  useRememberGuest(lead.id);
+function Editor({lead,close,drafts}:{drafts?:Map<string,string>;key?:string;lead:Lead;close:()=>void}){
+  useRememberGuest(drafts?undefined:lead.id);
   const {interactions,updateLeadStatus,addInteraction}=useLeads();
-  const [note,setNote]=useState('');
+  const [note,setNote]=useState(drafts?.get(lead.id)||'');
+  useEffect(()=>{if(note) drafts?.set(lead.id,note);else drafts?.delete(lead.id)},[note,lead.id,drafts]);
   const [busy,setBusy]=useState(false);
   const [saved,setSaved]=useState(false);
   const [error,setError]=useState('');
@@ -67,11 +68,11 @@ function Editor({lead,close}:{key?:string;lead:Lead;close:()=>void}){
     try{
       const ok=await addInteraction({id:generateId(),type:'Note',timestamp:new Date().toISOString(),content:note.trim(),leadId:lead.id});
       if(!ok)throw Error();
-      setNote('');setSaved(true);
+      if(drafts?.get(lead.id)===note)drafts.delete(lead.id);setNote('');setSaved(true);
     }catch{setError('Note not saved. Your draft is still here. Please retry.')}
     finally{setBusy(false)}
   }
-  return <Modal isOpen title="Quick update" onClose={()=>{if(leave())close()}}>
+  const content = (
     <div className="voy-editor">
       <header><LeadAvatar lead={lead} size={52}/><div><strong>{lead.name}</strong><small>{[lead.leadCode,lead.tripDetails.destination,lead.assignedTo].filter(Boolean).join(' · ')}</small></div>
       <Link aria-label="Open full lead" to={'/leads/'+lead.id} onClick={e=>leave()?close():e.preventDefault()}><ArrowUpRight size={19}/></Link></header>
@@ -86,7 +87,24 @@ function Editor({lead,close}:{key?:string;lead:Lead;close:()=>void}){
       <textarea id="voy-note" rows={3} disabled={busy} value={note} placeholder="What happened with this enquiry?" onChange={e=>{setSaved(false);setNote(e.target.value)}} onKeyDown={e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')save()}}/>
       <div className="voy-options">{['No answer','Call back requested','Quote shared'].map(t=><button key={t} disabled={busy} onClick={()=>{setSaved(false);setNote(v=>v?v+' · '+t:t)}}>{t}</button>)}</div>
       {error&&<p role="alert">{error}</p>}
-      <footer><span aria-live="polite">{saved?<><Check size={16}/>Note saved</>:busy?'Saving…':''}</span><Button variant="secondary" disabled={busy} onClick={()=>{if(leave())close()}}>Done</Button><Button disabled={busy||!note.trim()} onClick={save}>Save note</Button></footer>
+      <footer><span aria-live="polite">{saved?<><Check size={16}/>Note saved</>:busy?'Saving…':''}</span>{drafts?<Link to={'/leads/'+lead.id}>Full lead <ArrowUpRight size={14}/></Link>:<Button variant="secondary" disabled={busy} onClick={()=>{if(leave())close()}}>Done</Button>}<Button disabled={busy||!note.trim()} onClick={save}>Save note</Button></footer>
+    </div>);
+  return drafts?content:<Modal isOpen title="Quick update" onClose={()=>{if(leave())close()}}>{content}</Modal>
+}
+
+export function AgentInbox({items,drafts}:{items:Lead[];drafts:Map<string,string>}){
+  const [id,select]=useState('');
+  const [limit,show]=useState(60);
+  const current=items.slice(0,limit).find(l=>l.id===id)||items[0];
+  if(!current)return null;
+  return <div className="st-inbox">
+    <div className="st-list" data-workspace-scroll="inbox">
+      {items.slice(0,limit).map(l=><button key={l.id} aria-pressed={current.id===l.id} onClick={()=>select(l.id)}>
+        <LeadAvatar lead={l} size={42}/><span><strong>{l.name}</strong><small>{[l.leadCode,l.tripDetails.destination].filter(Boolean).join(' · ')}</small></span>
+        <span><b>{l.status}</b><small>{l.assignedTo||'Unassigned'}</small></span>
+      </button>)}
+      {items.length>limit&&<button onClick={()=>show(limit+60)}>Load more guests</button>}
     </div>
-  </Modal>
+    <section><Editor key={current.id} lead={current} close={()=>{}} drafts={drafts}/></section>
+  </div>
 }

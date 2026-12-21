@@ -1,4 +1,4 @@
-import {QuickButton} from '../components/QuickDesk';
+import {AgentInbox,QuickButton} from '../components/QuickDesk';
 import './mobile-leads.css';
 import { PageArt } from '../components/ui/AtlasArt';
 import { LeadAvatar } from '../components/ui/UserAvatar';
@@ -1056,11 +1056,13 @@ export const Leads = () => {
   const changeQuery = (changes: Record<string,string>) => setSearchParams(previous => {
     const next = new URLSearchParams(cleanLeadWorkspaceQuery(previous.toString()));
     Object.entries(changes).forEach(([key,value]) => value ? next.set(key,value) : next.delete(key));
-    if (!next.has('view')) next.set('view', previous.get('status') || previous.get('from') ? 'overview' : 'kanban');
+    if (!next.has('view')) next.set('view', inbox ? 'inbox' : previous.get('status') || previous.get('from') ? 'overview' : 'kanban');
     return next;
   }, {replace:true});
+  const inboxDrafts=React.useRef(new Map<string,string>());
+  const inbox=isDesktop && (searchParams.get('view')==='inbox'||(!searchParams.get('view')&&!searchParams.get('status')&&!searchParams.get('from')));
   const view = (searchParams.get('view') || (searchParams.get('status') || searchParams.get('from') ? 'overview' : 'kanban')) as 'kanban' | 'overview';
-  const setView = (value: 'kanban' | 'overview') => changeQuery({view:value});
+  const setView = (value: 'kanban' | 'overview' | 'inbox') => changeQuery({view:value});
   const stageFilter = searchParams.get('status') || '';
   const setStageFilter = (value:string) => changeQuery({status:value,mobile:''});
   const financialReport = searchParams.get('report') === 'financial';
@@ -1364,7 +1366,7 @@ export const Leads = () => {
   const panelHost = panelLead ? rootRef.current?.closest('.crm-app') : null;
 
   return (
-    <LeadWorkspaceOpen.Provider value={openLead}><div ref={rootRef} onClickCapture={e=>{const link=(e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');if(link && !link.hasAttribute('data-full-page') && !e.ctrlKey && !e.metaKey){const match=link.getAttribute('href')?.match(/#\/leads\/([^?]+)/);if(match){e.preventDefault();e.stopPropagation();openLead(match[1], link);}}}} className={cn('lead-workspace lg:h-full min-w-0 flex flex-col relative', view === 'kanban' ? 'gap-3' : 'gap-0')}>
+    <LeadWorkspaceOpen.Provider value={openLead}><div ref={rootRef} onClickCapture={e=>{const link=(e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');if(link && !link.hasAttribute('data-full-page') && !e.ctrlKey && !e.metaKey){const match=link.getAttribute('href')?.match(/#\/leads\/([^?]+)/);if(match){e.preventDefault();e.stopPropagation();openLead(match[1], link);}}}} className={cn('lead-workspace lg:h-full min-w-0 flex flex-col relative', inbox||view === 'kanban' ? 'gap-3' : 'gap-0')}>
 
       {/* Toast */}
       {showToast && (
@@ -1390,7 +1392,7 @@ export const Leads = () => {
         {/* Buttons */}
         <div className="crm-lead-actions flex flex-wrap items-center gap-2 shrink-0">
           <div className={cn("crm-saved-views flex gap-1.5 items-center",moreFilters && "is-visible")}><select aria-label="Saved views" value="" onChange={e=>{if(!e.target.value)return;const v=savedViews[Number(e.target.value)];if(v)setSearchParams(v.query || 'view=kanban',{replace:true});}} className={cn(filterControlClass,'w-[148px] text-xs')}><option value="">Saved views ({savedViews.length})</option>{savedViews.map((v,i)=><option key={v.name} value={i}>{v.name}</option>)}</select><button title="Save current view" aria-label="Save view" onClick={()=>setSavingView(true)} className={cn('h-10 w-10 rounded-xl border flex items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500',theme==='light'?'border-slate-200 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200':'border-slate-700 text-slate-300 hover:bg-slate-800')}><Bookmark size={17}/></button></div>
-          <SegmentedControl label="Lead view" value={view} onChange={value => setView(value as 'kanban' | 'overview')} options={[{value:'kanban',label:isDesktop?'Board':'Pipeline'},{value:'overview',label:'List'}]}/>
+          <SegmentedControl label="Lead view" value={inbox?'inbox':view==='overview'?'overview':'kanban'} onChange={value => setView(value as 'kanban' | 'overview' | 'inbox')} options={[...(isDesktop?[{value:'inbox',label:'Inbox'}]:[]),{value:'kanban',label:isDesktop?'Board':'Pipeline'},{value:'overview',label:'List'}]}/>
 
 
         </div>
@@ -1440,7 +1442,7 @@ export const Leads = () => {
       {(isLoading || loadError) && <div role="status" className="shrink-0 flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2 text-xs mb-2">{loadError || (leads.length ? `Loaded ${leads.length} leads. Loading older leads; counts and filters will update…` : 'Loading your leads…')}{loadError && <button className="font-bold underline" onClick={retryLoad}>Retry</button>}</div>}
       {isLoading && filteredLeads.length === 0 ? <div role="status">Loading leads…</div> : loadError && leads.length === 0 ? <div>Unable to load leads. Use Retry above.</div> : filteredLeads.length === 0 ? (
         <EmptyState title={hasActiveFilters ? 'No leads match this view' : 'Your next journey starts here'} description={hasActiveFilters ? 'Try another search or clear your filters to see more enquiries.' : 'Add your first enquiry and keep every conversation, quotation and follow-up together.'} icon={hasActiveFilters ? SearchX : Users} action={{label:hasActiveFilters ? 'Clear filters' : 'Create first lead',onClick:hasActiveFilters ? clearFilters : handleOpenModal}}/>
-      ) : view === 'overview' ? (
+      ) : inbox ? <AgentInbox items={filteredLeads} drafts={inboxDrafts.current}/> : view === 'overview' ? (
         <OverviewGrid
           allLeads={leads}
           leads={filteredLeads}
