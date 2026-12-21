@@ -10,7 +10,7 @@ import { reopenSession } from '../lib/appRecovery';
 interface AuthContextType {
   user: User | null;
   users: User[];
-  login: (passcode: string, accountName?: string) => Promise<boolean>;
+  login: (passcode: string, accountName?: string, onVerified?: () => Promise<void>) => Promise<boolean>;
   logout: () => void;
   addUser: (name: string, passcode: string) => void;
   removeUser: (id: string) => void;
@@ -109,7 +109,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     };
   }, [user]);
 
-  const login = async (passcode: string, accountName?: string): Promise<boolean> => {
+  const login = async (passcode: string, accountName?: string, onVerified?: () => Promise<void>): Promise<boolean> => {
     const res = await fetchWithTimeout(`${API_BASE}/api/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -126,6 +126,9 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     localStorage.setItem('voyageos_user', JSON.stringify(matchedUser));
     localStorage.setItem('is_authenticated', 'true');
     localStorage.setItem('auth_expiry', expiryTime.toString());
+    if (onVerified) {
+      try { await onVerified(); } catch { /* Visual feedback must never block entry. */ }
+    }
     reopenSession('#/');
     return true;
   };

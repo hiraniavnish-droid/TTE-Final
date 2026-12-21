@@ -157,3 +157,18 @@
   .entry-profile { transition: background-color .16s, border-color .16s, transform .16s; }
   .entry-profile:active { transform: scale(.97); }
 }
+
+.identity-panel{text-align:center;position:relative}
+.identity-back{display:flex;align-items:center;gap:5px;color:var(--crm-accent);font-size:13px;font-weight:650;min-height:32px;margin-bottom:6px}
+html .hz-entry .entry-fields .identity-panel h1{font-size:clamp(26px,4vh,36px);letter-spacing:-.04em}
+.identity-tile{
+ width:clamp(116px,23svh,202px);aspect-ratio:224/260;
+ margin:18px auto 0;border-radius:32% / 28%;
+ background:#0a0a0c url('/horizon/identity.webp') 44.444% 0/1000% 1000% no-repeat;
+ box-shadow:0 20px 30px -14px #040e296e,inset 0 1px 1px #ffffff35;
+}
+@media(max-height:620px){
+ .identity-tile{width:83px;margin-top:8px}
+ .identity-back{margin:0}
+ html .hz-entry .entry-form:has(.identity-panel){gap:8px;padding-block:14px}
+}
