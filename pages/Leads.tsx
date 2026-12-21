@@ -1056,12 +1056,12 @@ export const Leads = () => {
   const changeQuery = (changes: Record<string,string>) => setSearchParams(previous => {
     const next = new URLSearchParams(cleanLeadWorkspaceQuery(previous.toString()));
     Object.entries(changes).forEach(([key,value]) => value ? next.set(key,value) : next.delete(key));
-    if (!next.has('view')) next.set('view', inbox ? 'inbox' : previous.get('status') || previous.get('from') ? 'overview' : 'kanban');
+    if (!next.has('view')) next.set('view', previous.get('status') || previous.get('from') ? 'overview' : 'kanban');
     return next;
   }, {replace:true});
   const inboxDrafts=React.useRef(new Map<string,string>());
-  const inbox=isDesktop && (searchParams.get('view')==='inbox'||(!searchParams.get('view')&&!searchParams.get('status')&&!searchParams.get('from')));
-  const view = (searchParams.get('view') || (searchParams.get('status') || searchParams.get('from') ? 'overview' : 'kanban')) as 'kanban' | 'overview';
+  const inbox = isDesktop && searchParams.get('view') === 'inbox';
+  const view = (searchParams.get('view') || (searchParams.get('status') || searchParams.get('from') ? 'overview' : 'kanban')) as 'kanban' | 'overview' | 'inbox';
   const setView = (value: 'kanban' | 'overview' | 'inbox') => changeQuery({view:value});
   const stageFilter = searchParams.get('status') || '';
   const setStageFilter = (value:string) => changeQuery({status:value,mobile:''});
@@ -1392,7 +1392,7 @@ export const Leads = () => {
         {/* Buttons */}
         <div className="crm-lead-actions flex flex-wrap items-center gap-2 shrink-0">
           <div className={cn("crm-saved-views flex gap-1.5 items-center",moreFilters && "is-visible")}><select aria-label="Saved views" value="" onChange={e=>{if(!e.target.value)return;const v=savedViews[Number(e.target.value)];if(v)setSearchParams(v.query || 'view=kanban',{replace:true});}} className={cn(filterControlClass,'w-[148px] text-xs')}><option value="">Saved views ({savedViews.length})</option>{savedViews.map((v,i)=><option key={v.name} value={i}>{v.name}</option>)}</select><button title="Save current view" aria-label="Save view" onClick={()=>setSavingView(true)} className={cn('h-10 w-10 rounded-xl border flex items-center justify-center transition-colors focus-visible:ring-2 focus-visible:ring-indigo-500',theme==='light'?'border-slate-200 text-slate-500 hover:bg-indigo-50 hover:text-indigo-600 hover:border-indigo-200':'border-slate-700 text-slate-300 hover:bg-slate-800')}><Bookmark size={17}/></button></div>
-          <SegmentedControl label="Lead view" value={inbox?'inbox':view==='overview'?'overview':'kanban'} onChange={value => setView(value as 'kanban' | 'overview' | 'inbox')} options={[...(isDesktop?[{value:'inbox',label:'Inbox'}]:[]),{value:'kanban',label:isDesktop?'Board':'Pipeline'},{value:'overview',label:'List'}]}/>
+          <SegmentedControl label="Lead view" value={inbox?'inbox':view==='overview'?'overview':'kanban'} onChange={value => setView(value as 'kanban' | 'overview' | 'inbox')} options={[{value:'kanban',label:isDesktop?'Board':'Pipeline'},...(isDesktop?[{value:'inbox',label:'Inbox'}]:[]),{value:'overview',label:'List'}]}/>
 
 
         </div>
