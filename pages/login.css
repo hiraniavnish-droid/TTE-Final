@@ -232,3 +232,55 @@ html .hz-entry .entry-fields .identity-panel h1{font-size:clamp(26px,4vh,36px);l
   100%{transform:translateY(-9%);opacity:0}
 }
 @keyframes identity-dim{from{opacity:1}to{opacity:0}}
+
+.identity-welcome{display:flex;align-items:center;gap:12px}
+html .hz-entry .entry-fields .identity-welcome h1{font-size:clamp(21px,3.1vh,30px);text-align:left}
+.identity-welcome .identity-back{margin:0 0 0 auto;padding:4px 10px;border-radius:20px;background:var(--crm-accent-soft);font-size:12px}
+.identity-stage{
+ --light:#639fff;position:relative;isolation:isolate;display:grid;place-items:center;
+ margin:18px auto 0;padding:12px 0;overflow:hidden;border-radius:25px;
+ background:radial-gradient(ellipse at center,#152e51,#080f1e 82%);
+ box-shadow:0 14px 28px -18px #040e2988,inset 0 1px 2px #bfdcff60,inset 0 -1px 1px #ffffff29;
+}
+[data-appearance=luxe] .identity-stage{--light:#f8bc71;background:radial-gradient(ellipse at center,#372b20,#100f11 80%)}
+.identity-stage[data-state=verified]{--light:#3bffae}
+.identity-stage[data-state=error]{--light:#ff6464}
+.identity-stage::before,.identity-stage::after{content:'';position:absolute;inset:0;z-index:-1}
+.identity-stage::before{
+ background:repeating-radial-gradient(ellipse 75% 150% at 50% 50%,transparent 0 14px,color-mix(in srgb,var(--light) 17%,transparent) 14.5px,transparent 15.5px 18px);
+ mask-image:linear-gradient(90deg,#000,transparent 42% 58%,#000);
+}
+.identity-stage::after{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--light) 18%,transparent),transparent 67%)}
+.identity-stage .identity-tile{
+ width:clamp(118px,22svh,188px);margin:0;overflow:visible;background:none;box-shadow:none;
+ color:color-mix(in srgb,var(--light) 22%,white);
+}
+.identity-stage .identity-tile[data-state=error]{color:#ff656c}
+.identity-stage .identity-tile[data-state=verified]{color:#59eaab}
+.identity-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.identity-beam::before{
+ content:'';position:absolute;inset:76% -8% 0;
+ background:radial-gradient(ellipse at bottom,color-mix(in srgb,var(--beam) 45%,transparent),transparent 70%);
+}
+.identity-stage .identity-beam::after{height:1.5px;box-shadow:0 0 8px 1px var(--beam)}
+.identity-stage .identity-check{filter:drop-shadow(0 0 10px #40ef9950)}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=quiet]) .identity-stage{animation:identity-enter .3s ease-out both}
+ html:not([data-motion=quiet]) .identity-tile[data-state=verified] .identity-check path{stroke-dasharray:24;animation:identity-sign .235s .41s ease-out both}
+}
+@keyframes identity-sign{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@keyframes identity-enter{from{opacity:0}}
+@media(max-width:420px){
+ .identity-welcome{gap:8px}
+ .identity-welcome .identity-back{padding:4px 7px;font-size:11px}
+ .identity-welcome .identity-back svg{display:none}
+ html .hz-entry .entry-fields .identity-welcome h1{font-size:20px}
+}
+@media(max-height:620px){.identity-stage .identity-tile{width:82px}.identity-stage{margin-top:8px;padding:4px}}
+.identity-stage .identity-tile[data-state=typing]>.identity-ridges{color:#eff6ff}
+.identity-panel:has([data-state=verified]) .identity-back{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-motion=quiet]) .identity-panel:has([data-state=verified]){
+   transform:translateY(min(7svh,56px));transition:transform .38s .065s cubic-bezier(.2,.7,.3,1)
+ }
+}

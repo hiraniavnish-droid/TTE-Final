@@ -9,6 +9,7 @@ import { BrandLogo } from '../components/ui/BrandLogo';
 import { Horizon } from '../components/ui/Horizon';
 import { UserAvatar } from '../components/ui/UserAvatar';
 import { loginProfiles } from '../lib/staffProfiles';
+import { IdentityDust } from './IdentityDust';
 import './login.css';
 
 const appearanceIcons = { light: Sun, dark: Moon, luxe: Diamond, system: Monitor };
@@ -20,7 +21,8 @@ function quietLogin(){
 // Keep one texture in place and move the light continuously across its ridges.
 function LoginMotion({step,state}:{step:number;state:'typing'|'checking'|'error'|'verified'}){
   const progress=state==='typing'?step/7:1;
-  return <div className="identity-tile" data-state={state} aria-hidden="true">
+  return <div className="identity-stage" data-state={state} aria-hidden="true">
+    <div className="identity-tile" data-state={state}>
     <div className="identity-ridges">
       <div style={{transform:'translateY('+((1-progress)*52)+'%)'}}/>
     </div>
@@ -28,7 +30,9 @@ function LoginMotion({step,state}:{step:number;state:'typing'|'checking'|'error'
       <div className="identity-ridges"/>
       <div className="identity-beam"/>
     </div>}
+    <IdentityDust step={step} state={state}/>
     <Check className="identity-check" strokeWidth={2.3}/>
+    </div>
   </div>;
 }
 
@@ -43,6 +47,7 @@ export const Login = () => {
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
   const [verified,setVerified]=useState(false);
+  const profile=loginProfiles.find(item=>item.name===account);
   const selected=account!==null||codeOnly;
   const [loading, setLoading] = useState(false);
   useEffect(()=>{
@@ -73,10 +78,8 @@ export const Login = () => {
     try {
       if (await login(passcode, account ?? undefined, async()=>{
         setVerified(true);
-        setVisible(false);
         if(!quietLogin())await new Promise(resolve=>setTimeout(resolve,740));
       })) return;
-      setVisible(false);
       setError('Check your profile and password.');
     } catch {
       setError('Connection failed. Please try again.');
@@ -101,8 +104,11 @@ export const Login = () => {
         </div>
         <div className="entry-fields">
           {selected ? <div className="identity-panel">
-            <button className="identity-back" type="button" disabled={loading||verified} onClick={()=>{chooseProfile(null);setCodeOnly(false)}}><ArrowLeft size={15}/>Change profile</button>
-            <h1 id="sign-in-title" aria-live="polite">{verified?'Verified':loading?'Signing in…':error?'Sign-in failed':account?'Hello, '+account+'.':'Team sign-in'}</h1>
+            <div className="identity-welcome">
+              {profile&&<UserAvatar name={profile.name} selectedPortrait={profile.placeholderPortrait} imageSrc={profile.portraitSrc} size={52}/>}
+              <h1 id="sign-in-title" aria-live="polite">{verified?'Verified':loading?'Verifying…':error?'Try again':account?'Hello, '+account+'.':'Team sign-in'}</h1>
+              <button className="identity-back" type="button" aria-label="Change profile" disabled={loading||verified} onClick={()=>{chooseProfile(null);setCodeOnly(false)}}><ArrowLeft size={14}/>Switch</button>
+            </div>
             <LoginMotion step={Math.min(7,passcode.length)} state={verified?'verified':error?'error':loading?'checking':'typing'}/>
           </div> : <>
           <h1 id="sign-in-title">Welcome back.</h1>
