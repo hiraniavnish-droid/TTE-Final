@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { VendorDetail, VendorPayment, VendorPaymentChange } from '../types';
 import { cn, formatCurrency, generateId } from '../utils/helpers';
 import { IndianRupee, Loader2, Banknote, AlertTriangle, Pencil, Trash2, Plus, X } from 'lucide-react';
+import { VendorPaymentConflict } from '../lib/vendorPaymentConflict';
 import toast from 'react-hot-toast';
 
 const METHODS = ['Cash', 'Cheque', 'Bank Transfer', 'UPI', 'Other'] as const;
@@ -37,6 +38,7 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
   const [reference, setReference] = useState('');
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
+  const [conflict, setConflict] = useState<VendorPaymentConflict | null>(null);
   const [expectedVendor, setExpectedVendor] = useState<VendorDetail | null>(null);
 
   const payments = vendor?.payments || [];
@@ -54,6 +56,7 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
 
   useEffect(() => {
     if (isOpen) {
+      setConflict(null);
       // Open straight into the add-payment form only if nothing's been paid yet;
       // otherwise show the history first so existing entries aren't hidden behind the form.
       setFormOpen(payments.length === 0);
@@ -64,12 +67,14 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
   }, [isOpen, vendor?.id]);
 
   const openAddForm = () => {
+    setConflict(null);
     setExpectedVendor(vendor);
     resetForNew();
     setFormOpen(true);
   };
 
   const openEditForm = (p: VendorPayment) => {
+    setConflict(null);
     setExpectedVendor(vendor);
     setEditingId(p.id);
     setAmount(String(p.amount));
@@ -80,14 +85,26 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
     setFormOpen(true);
   };
 
+  const handleError = (error: unknown) => {
+    if (error instanceof VendorPaymentConflict) {
+      setFormOpen(false);
+      setEditingId(null);
+      setExpectedVendor(null);
+      setConflict(error);
+      return;
+    }
+    toast.error(error instanceof Error ? error.message : 'Could not confirm this payment change. Check the history before trying again.');
+  };
+
   const handleDelete = async (id: string) => {
     if (!vendor || saving || !window.confirm('Delete this payment entry? This cannot be undone.')) return;
     setSaving(true);
     try {
+      setConflict(null);
       await onSave(vendor, { action: 'delete', id });
       toast.success('Payment entry deleted.');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not delete this payment.');
+      handleError(error);
     } finally {
       setSaving(false);
     }
@@ -118,7 +135,7 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
       setFormOpen(false);
       setEditingId(null);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not save this payment.');
+      handleError(error);
     } finally {
       setSaving(false);
     }
@@ -134,6 +151,10 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
           <div className="flex justify-between font-bold border-t border-gray-500/10 pt-1.5"><span className={getTextColor()}>Balance due</span><span className={cn('font-mono', owed > 0 ? 'text-rose-600' : 'text-emerald-600')}>₹{owed.toLocaleString('en-IN')}</span></div>
         </div>
 
+        {conflict && <p role="alert" className={cn('rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm', getTextColor())}>
+          {conflict.message}
+        </p>}
+
         {payments.length > 0 && (
           <div className="space-y-2">
             <label className={cn('text-xs font-bold uppercase tracking-wider opacity-60', getTextColor())}>Payment history</label>
@@ -146,10 +167,10 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
                   </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <button disabled={saving} onClick={() => openEditForm(p)} className="p-1.5 rounded-md opacity-60 hover:opacity-100 hover:bg-black/5 transition">
+                  <button disabled={saving || conflict?.refreshed === false} onClick={() => openEditForm(p)} className="p-1.5 rounded-md opacity-60 hover:opacity-100 hover:bg-black/5 transition">
                     <Pencil size={13} />
                   </button>
-                  {user?.role !== 'finance' && <button disabled={saving} onClick={() => handleDelete(p.id)} className="p-1.5 rounded-md text-rose-500 opacity-60 hover:opacity-100 hover:bg-rose-50 transition">
+                  {user?.role !== 'finance' && <button disabled={saving || conflict?.refreshed === false} onClick={() => handleDelete(p.id)} className="p-1.5 rounded-md text-rose-500 opacity-60 hover:opacity-100 hover:bg-rose-50 transition">
                     <Trash2 size={13} />
                   </button>}
                 </div>
@@ -159,7 +180,7 @@ export const VendorPaymentModal: React.FC<VendorPaymentModalProps> = ({ isOpen, 
         )}
 
         {!formOpen ? (
-          <Button variant="secondary" onClick={openAddForm} className="w-full justify-center border-dashed border-2">
+          <Button variant="secondary" disabled={saving || conflict?.refreshed === false} onClick={openAddForm} className="w-full justify-center border-dashed border-2">
             <Plus size={16} /> Add Payment
           </Button>
         ) : (

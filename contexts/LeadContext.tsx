@@ -6,6 +6,7 @@ import { readWorkspacePages } from '../lib/workspacePages';
 import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
 import { normalizeLeadTripDetails } from '../lib/leadTripDetails';
+import { VendorPaymentConflict } from '../lib/vendorPaymentConflict';
 import { useRealtime } from '../hooks/useRealtime';
 
 interface LeadContextType {
@@ -466,10 +467,14 @@ const SessionLeadProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     });
 
     if (error) {
-      if (error.code === '40001') {
-        throw new Error('Vendor payments changed. Refresh the lead and try again.');
+      if (error.code === 'PT409' || error.code === '40001') {
+        // Read only the affected lead. Never replay a stale payment mutation.
+        const { data: current } = await supabase.from('leads').select('vendors').eq('id', id).single();
+        if (!Array.isArray(current?.vendors)) throw new VendorPaymentConflict(false);
+        setInternalLeads(prev => prev.map(lead => lead.id === id ? { ...lead, vendors: current.vendors } : lead));
+        throw new VendorPaymentConflict(true);
       }
-      throw new Error('Could not save the vendor payment. Check the details and try again.');
+      throw new Error('Could not confirm this payment change. Refresh and check the payment history before trying again.');
     }
 
     setInternalLeads(prev => prev.map(lead => lead.id === id ? { ...lead, vendors: data } : lead));
