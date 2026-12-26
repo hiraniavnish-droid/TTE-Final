@@ -1,6 +1,7 @@
 import {AdminPasskeys} from '../components/AdminPasskeys';
 import { PageArt } from '../components/ui/AtlasArt';
 import '../styles/work-areas.css';
+import { SouTimedRouting } from '../components/SouTimedRouting';
 import { TicketsTimedRouting } from '../components/TicketsTimedRouting';
 import TeamRannWebhookSettings from '../components/TeamRannWebhookSettings';
 import SonaliWebhookSettings from '../components/SonaliWebhookSettings';
@@ -424,6 +425,7 @@ export const TeamSettings = () => {
             <div className="space-y-4">
                 <LeadRoutingCard agents={users.filter(u => u.role === 'agent')} />
                 <TicketsTimedRouting agents={users.filter(u => u.role === 'agent')} />
+                <SouTimedRouting agents={users.filter(u => u.role === 'agent')} />
             </div>
         </TabPanel>
         <TabPanel id="team-settings" value="integrations" active={section}>

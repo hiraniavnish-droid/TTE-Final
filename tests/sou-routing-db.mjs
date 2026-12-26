@@ -1,0 +1,36 @@
+// Isolated PostgreSQL test. PGLITE_MODULE points to an installed @electric-sql/pglite module.
+import {readFile} from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const {PGlite}=await import(process.env.PGLITE_MODULE || '@electric-sql/pglite');
+const db=new PGlite();
+await db.exec(`create role service_role bypassrls;create role anon;create role authenticated;
+create table public.app_settings(id boolean primary key,tickets_timed_enabled boolean,tickets_timed_minutes integer,tickets_timed_employee_ids text[]);
+insert into app_settings values(true,true,30,array['a','b']);
+create table users(id text,name text,role text);insert into users values('a','Agent A','agent'),('b','Agent B','agent');
+create table leads(id text primary key default gen_random_uuid()::text,created_at timestamptz default now(),name text,phone text,status text,temperature text,source text,destination text,pax integer,travel_date date,budget numeric,trip_details jsonb,preferences jsonb,vendors jsonb,tags text[],interested_services text[],assigned_to text);
+grant all on all tables in schema public to service_role;`);
+await db.exec(await readFile(new URL('../supabase/migrations/20261226090000_sou_whatsapp_routing.sql',import.meta.url),'utf8'));
+const copy=async(map)=>(await db.query('select crm_copy_tickets_team_to_sou($1) result',[map])).rows[0].result;
+const row={name:'Fixture',status:'New',temperature:'Warm',destination:'Statue of Unity',pax:2,travel_date:'2026-12-26',budget:0,trip_details:{},preferences:{},vendors:[],interested_services:[]};
+const route=async(id='id-1',phone='9999999991',lead=row)=>(await db.query('select crm_route_sou_whatsapp($1,$2,$3,$4) result',[id,phone,lead,{}])).rows[0].result;
+await db.exec('set role anon');await assert.rejects(route(),/permission denied/);await assert.rejects(copy({}),/permission denied/);
+await db.exec('set role authenticated');await assert.rejects(route(),/permission denied/);
+await db.exec('set role service_role');
+assert.equal((await route()).error,'routing_disabled');
+assert.equal((await copy({a:'bad'})).error,'destination_unconfigured');
+assert.equal((await copy({a:'919999999992',b:'919999999993'})).ok,true);
+const before=(await db.query('select tickets_timed_enabled,tickets_timed_employee_ids from app_settings')).rows[0];
+// Another site's lead must not become the SOU owner.
+await db.exec(`insert into leads(name,phone,tags,assigned_to) values('Other site','+919999999991',array['rannutsavtickets.in'],'Other owner')`);
+const first=await route();assert.equal(first.ok,true);assert.equal(first.created,true);assert.equal(first.assignment.kind,'employee');
+assert.deepEqual(await route(),first);
+assert.equal((await route('id-1','9999999992')).error,'request_conflict');
+const returning=await route('id-2');assert.equal(returning.leadId,first.leadId);assert.equal(returning.created,false);
+assert.equal((await db.query("select count(*)::int n from leads where tags @> array['soubooking.in']")).rows[0].n,1);
+await db.exec(`update app_settings set sou_whatsapp_destinations='{"shared":"919328413439"}'`);
+assert.equal((await route('id-3')).error,'destination_unconfigured');
+assert.equal((await db.query('select count(*)::int n from crm_sou_routing_requests')).rows[0].n,2);
+assert.deepEqual((await db.query('select tickets_timed_enabled,tickets_timed_employee_ids from app_settings')).rows[0],before);
+await db.exec('update app_settings set sou_timed_employee_ids=array[]::text[]');
+const shared=await route('id-4','9999999994');assert.equal(shared.assignment.whatsappNumber,'919328413439');assert.equal(shared.assignment.kind,'shared');
+await db.close();console.log('SOU isolated database checks passed: permissions, independent team, copy, retry, returning owner, shared queue, failure rollback.');

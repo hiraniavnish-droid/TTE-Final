@@ -67,9 +67,17 @@ export default async function handler(req: any, res: any) {
   // Hidden-field honeypot. Legitimate forms leave this empty.
   if (text(body.company_website, 200)) return res.status(200).json({ ok: true, accepted: true });
 
+  const routing = body.routing === true;
+  if (routing && (typeof body.requestId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(body.requestId))) {
+    return res.status(400).json({ ok: false, error: 'Invalid request ID' });
+  }
   const name = text(body.name, 80);
   const rawPhone = text(body.phone, 30);
-  const phoneDigits = rawPhone.replace(/\D/g, '').slice(-10);
+  const allDigits = rawPhone.replace(/\D/g, '');
+  if (!/^[+0-9 ()-]+$/.test(rawPhone) || !/^(91)?[6-9][0-9]{9}$/.test(allDigits)) {
+    return res.status(400).json({ ok: false, error: 'Enter a valid Indian mobile number' });
+  }
+  const phoneDigits = allDigits.slice(-10);
   if (name.length < 2) return res.status(400).json({ ok: false, error: 'name is required' });
   if (phoneDigits.length !== 10) return res.status(400).json({ ok: false, error: 'a valid 10-digit mobile number is required' });
 
@@ -82,7 +90,9 @@ export default async function handler(req: any, res: any) {
       name,
       phone: `+91${phoneDigits}`,
       email: text(body.email, 160) || null,
-      source: `soubooking_${sourceSuffix}`,
+      source: routing ? 'soubooking_whatsapp_click' : `soubooking_${sourceSuffix}`,
+      website: 'soubooking.in',
+      ...(routing ? { requestId: body.requestId } : {}),
       destination: 'Statue of Unity',
       message: text(body.message, 2000) || null,
       package: text(body.package || body.interest, 160) || null,
@@ -96,9 +106,9 @@ export default async function handler(req: any, res: any) {
       submitted_at: new Date().toISOString(),
     };
 
-    const host = String(req.headers.host || 'ttecrm.vercel.app');
-    const protocol = host.includes('localhost') ? 'http' : 'https';
-    const upstream = await fetch(`${protocol}://${host}/api/leads`, {
+    const upstream = await fetch('https://ttecrm.vercel.app/api/leads', {
+      redirect: 'error',
+      signal: AbortSignal.timeout(12000),
       method: 'POST',
       headers: {
         Authorization: `Bearer ${WEBSITE_WEBHOOK_SECRET}`,
@@ -108,11 +118,16 @@ export default async function handler(req: any, res: any) {
     });
     const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok || !result?.ok) {
-      console.error('soubooking lead forward failed', upstream.status, result);
+      console.error('soubooking lead forward failed', upstream.status);
       return res.status(502).json({ ok: false, error: 'Could not create CRM lead' });
     }
 
-    return res.status(200).json({ ok: true, leadId: result.leadId, created: Boolean(result.created) });
+    if (routing && (!result.leadId || !['employee','shared'].includes(result.assignment?.kind) ||
+      !/^91[6-9][0-9]{9}$/.test(result.assignment?.whatsappNumber || ''))) {
+      return res.status(502).json({ ok: false, error: 'No confirmed WhatsApp destination' });
+    }
+    return res.status(200).json({ ok: true, leadId: result.leadId, created: Boolean(result.created),
+      ...(routing ? { assignment: result.assignment } : {}) });
   } catch (error: any) {
     console.error('/api/soubooking-lead error', error);
     return res.status(500).json({ ok: false, error: 'Could not create CRM lead' });

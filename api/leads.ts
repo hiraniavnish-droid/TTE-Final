@@ -20,6 +20,7 @@
 // interrupt inbound leads.
 // ============================================================
 
+import { verifyAttendanceSession } from './attendance.ts';
 import { createHash, timingSafeEqual } from 'node:crypto';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || '';
@@ -300,6 +301,24 @@ export default async function handler(req: any, res: any) {
   if (req.method === 'OPTIONS') return res.status(200).end();
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
 
+  // Admin-only, narrow copy: no environment credentials leave the server.
+  if (req.body?.action === 'copy_sou_tickets_team') {
+    res.setHeader('Cache-Control', 'no-store');
+    const session = verifyAttendanceSession(req.headers.authorization, process.env.SUPABASE_JWT_SECRET || '');
+    if (!session) return res.status(401).json({ ok: false, error: 'Please sign in again' });
+    try {
+      const userResponse = await sb(`users?id=eq.${encodeURIComponent(session.id)}&select=id,role,session_version&limit=1`);
+      const user = (await userResponse.json())?.[0];
+      if (!userResponse.ok || !user || Number(user.session_version) !== session.version) return res.status(401).json({ ok: false });
+      if (user.role !== 'admin') return res.status(403).json({ ok: false });
+      const destinations = JSON.parse(process.env.TICKETS_WHATSAPP_DESTINATIONS || '{}');
+      const result = await sb('rpc/crm_copy_tickets_team_to_sou', { method: 'POST', body: JSON.stringify({ p_destinations: destinations }) });
+      const outcome = await result.json();
+      if (!result.ok || outcome?.ok !== true) return res.status(503).json({ ok: false, error: 'Tickets roster or business numbers are unavailable' });
+      return res.status(200).json({ ok: true });
+    } catch { return res.status(503).json({ ok: false, error: 'Could not copy SOU team settings' }); }
+  }
+
   const auth = String(req.headers.authorization || '');
   // Header authentication is preferred. The query fallback is for WordPress
   // form builders such as Elementor's native Webhook action, which only
@@ -348,8 +367,10 @@ export default async function handler(req: any, res: any) {
     Object.prototype.hasOwnProperty.call(req.body || {}, 'requestId');
   const mainHandoff = sourceKey === 'tte_whatsapp_click' && req.body?.website === 'rannutsav.in' &&
     Object.prototype.hasOwnProperty.call(req.body || {}, 'requestId');
-  const timed = ticketsHandoff || mainHandoff;
-  const handoffSecret = mainHandoff
+  const souHandoff = sourceKey === 'soubooking_whatsapp_click' && req.body?.website === 'soubooking.in' &&
+    Object.prototype.hasOwnProperty.call(req.body || {}, 'requestId');
+  const timed = ticketsHandoff || mainHandoff || souHandoff;
+  const handoffSecret = (mainHandoff || souHandoff)
     ? (WEBSITE_WEBHOOK_SECRET !== WEBHOOK_SECRET ? WEBSITE_WEBHOOK_SECRET : '')
     : WEBHOOK_SECRET;
   const requestId = req.body?.requestId;
@@ -407,7 +428,7 @@ export default async function handler(req: any, res: any) {
     if (timed) {
       let destinations: unknown;
       try {
-        const configured = mainHandoff ? process.env.MAIN_WHATSAPP_DESTINATIONS : process.env.TICKETS_WHATSAPP_DESTINATIONS;
+        const configured = souHandoff ? '{}' : mainHandoff ? process.env.MAIN_WHATSAPP_DESTINATIONS : process.env.TICKETS_WHATSAPP_DESTINATIONS;
         destinations = JSON.parse(configured || '{}');
         if (mainHandoff && (!destinations || typeof destinations !== 'object' || Array.isArray(destinations) ||
           !Object.values(destinations).some(value => typeof value === 'string' && /^91[6-9][0-9]{9}$/.test(value)))) {
@@ -415,7 +436,7 @@ export default async function handler(req: any, res: any) {
         }
       }
       catch { return res.status(503).json({ ok: false, error: 'destination_unconfigured' }); }
-      const result = await sb(mainHandoff ? 'rpc/crm_route_main_whatsapp' : 'rpc/crm_route_tickets_whatsapp', {
+      const result = await sb(souHandoff ? 'rpc/crm_route_sou_whatsapp' : mainHandoff ? 'rpc/crm_route_main_whatsapp' : 'rpc/crm_route_tickets_whatsapp', {
         method: 'POST',
         body: JSON.stringify({ p_request_id: requestId, p_phone: mainHandoff ? body.phone : phone10, p_lead: row, p_destinations: destinations }),
       });
