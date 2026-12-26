@@ -32,3 +32,21 @@ export function bookingTotals(
     margin: price === null || cost === null ? null : (price - cost) / 100,
   };
 }
+
+// A payout changes cash collected. Only an explicit cancellation settlement changes price.
+export function refundPreview(price: number | null, net: number | null, amount: number, finalCharge: string | null) {
+  const cents = (v: number) => Math.round(v * 100);
+  const charge = finalCharge === null ? price : Number(finalCharge);
+  if (finalCharge !== null && (price === null || !/^\d+(\.\d{1,2})?$/.test(finalCharge) ||
+    charge === null || charge < 0 || charge > price || price - charge > 100000000)) return null;
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 100000000 ||
+      (net !== null && cents(amount) > cents(net))) return null;
+  const left = net === null ? null : cents(net) - cents(amount);
+  const diff = charge === null || left === null ? null : cents(charge) - left;
+  return {
+    change: price === null || charge === null ? 0 : (cents(charge) - cents(price)) / 100,
+    net: left === null ? null : left / 100,
+    due: diff === null ? null : Math.max(0, diff) / 100,
+    pending: diff === null ? null : Math.max(0, -diff) / 100,
+  };
+}
