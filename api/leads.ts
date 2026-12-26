@@ -20,8 +20,24 @@
 // interrupt inbound leads.
 // ============================================================
 
-import { verifyAttendanceSession } from './attendance.ts';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
+
+// Keep this Vercel handler independent of other API entry points.
+function verifyCopySession(header: string | undefined, secret: string) {
+  try {
+    if (!secret || !/^Bearer /i.test(header || '')) return null;
+    const parts = header!.slice(7).trim().split('.');
+    if (parts.length !== 3) return null;
+    const [head, body, signature] = parts;
+    if (JSON.parse(Buffer.from(head, 'base64url').toString()).alg !== 'HS256') return null;
+    const expected = createHmac('sha256', secret).update(`${head}.${body}`).digest();
+    const received = Buffer.from(signature, 'base64url');
+    if (received.length !== expected.length || !timingSafeEqual(received, expected)) return null;
+    const claims = JSON.parse(Buffer.from(body, 'base64url').toString());
+    if (!Number.isFinite(claims.exp) || claims.exp * 1000 <= Date.now() || !claims.app_user_id || claims.app_role !== 'admin' || !Number.isInteger(claims.session_version)) return null;
+    return { id: String(claims.app_user_id), version: claims.session_version };
+  } catch { return null; }
+}
 
 const SUPABASE_URL = process.env.SUPABASE_URL || '';
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
@@ -304,7 +320,7 @@ export default async function handler(req: any, res: any) {
   // Admin-only, narrow copy: no environment credentials leave the server.
   if (req.body?.action === 'copy_sou_tickets_team') {
     res.setHeader('Cache-Control', 'no-store');
-    const session = verifyAttendanceSession(req.headers.authorization, process.env.SUPABASE_JWT_SECRET || '');
+    const session = verifyCopySession(req.headers.authorization, process.env.SUPABASE_JWT_SECRET || '');
     if (!session) return res.status(401).json({ ok: false, error: 'Please sign in again' });
     try {
       const userResponse = await sb(`users?id=eq.${encodeURIComponent(session.id)}&select=id,role,session_version&limit=1`);
